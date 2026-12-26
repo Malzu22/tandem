@@ -8,6 +8,8 @@ import android.graphics.Point
 import android.hardware.display.DisplayManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.HandlerThread
 import android.os.SystemClock
 import android.view.Display
 import android.view.KeyCharacterMap
@@ -26,8 +28,7 @@ class TouchService : AccessibilityService() {
     }
 
     override fun onUnbind(i: android.content.Intent?): Boolean { live = null; Hub.info(); return super.onUnbind(i) }
-    override fun onDestroy() { if (live === this) live = null; super.onDestroy() }
-    override fun onAccessibilityEvent(e: AccessibilityEvent?) {}
+    override fun onDestroy() { if (live === this) live = null; thread.quitSafely(); super.onDestroy() }
     override fun onInterrupt() {}
 
     private fun at(p: JSONObject): Point {
@@ -115,26 +116,34 @@ class TouchService : AccessibilityService() {
 
     // ---- typing ----
 
-    private fun look(): AccessibilityNodeInfo? =
-        (rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: windows.firstNotNullOfOrNull { it.root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) })
-            ?.takeIf { it.refresh() && it.isEditable }
-
-    /** The field that is being written in. Android remembers old screens, so when there's none, look again afresh. */
-    private fun field(): AccessibilityNodeInfo? = look() ?: run { serviceInfo = serviceInfo; look() }
-
-    private val waiting = ArrayDeque<(String, Int, Int) -> Pair<String, Int>>() // typed before the field was ready
+    // Reading another app's screen can take a while, so it never happens on the main thread.
+    private val thread = HandlerThread("typing").apply { start() }
+    private val typing = Handler(thread.looper)
+    @Volatile private var focused: AccessibilityNodeInfo? = null // the field that was last tapped
+    private val waiting = ArrayDeque<(String, Int, Int) -> Pair<String, Int>>() // typed, not written yet
     private var tries = 0
-    private val later = Runnable { flush() }
+    private val write = Runnable { flush() }
+
+    override fun onAccessibilityEvent(e: AccessibilityEvent?) {
+        if (Build.VERSION.SDK_INT >= 33 || e?.eventType != AccessibilityEvent.TYPE_VIEW_FOCUSED) return
+        runCatching { e.source }.getOrNull()?.let { if (it.isEditable) focused = it }
+    }
+
+    private fun usable(n: AccessibilityNodeInfo?) = n?.takeIf { it.refresh() && it.isFocused && it.isEditable }
+    private fun field() = usable(focused) ?: usable(rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT))?.also { focused = it }
 
     private fun flush() {
-        App.main.removeCallbacks(later)
-        val n = if (waiting.isEmpty()) return else field()
+        typing.removeCallbacks(write)
+        if (waiting.isEmpty()) return
+        val n = field()
         if (n == null) {
-            if (++tries > 8) { waiting.clear(); tries = 0 } else App.main.postDelayed(later, 150)
+            // Android remembers old screens; setting the service up again makes it look afresh.
+            if (tries == 0) runCatching { serviceInfo = serviceInfo }
+            if (++tries > 8) { waiting.clear(); tries = 0 } else typing.postDelayed(write, 150)
             return
         }
         tries = 0
-        while (waiting.isNotEmpty()) change(n, waiting.removeFirst())
+        change(n)
     }
 
     private fun type(s: String) {
@@ -161,21 +170,25 @@ class TouchService : AccessibilityService() {
             "Delete" -> edit { t, a, b -> if (a != b) t.removeRange(a, b) to a else if (a < t.length) t.removeRange(a, a + 1) to a else t to a }
             "ArrowLeft" -> edit { t, a, _ -> t to maxOf(0, a - 1) }
             "ArrowRight" -> edit { t, _, b -> t to minOf(t.length, b + 1) }
-            "Enter" -> if (Build.VERSION.SDK_INT >= 30) field()?.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id)
+            "Enter" -> if (Build.VERSION.SDK_INT >= 30) typing.post { flush(); field()?.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.id) }
         }
     }
 
     /** Older phones: change the text of the field that is being written in. */
-    private fun edit(f: (String, Int, Int) -> Pair<String, Int>) { waiting.addLast(f); flush() }
+    private fun edit(f: (String, Int, Int) -> Pair<String, Int>) { typing.post { waiting.addLast(f); flush() } }
 
-    private fun change(n: AccessibilityNodeInfo, f: (String, Int, Int) -> Pair<String, Int>) {
-        n.refresh()
-        val t = if (n.isShowingHintText) "" else n.text?.toString() ?: ""
-        val a = n.textSelectionStart.let { if (it in 0..t.length) it else t.length }
-        val b = n.textSelectionEnd.let { if (it in 0..t.length) it else t.length }
-        val (next, cursor) = f(t, minOf(a, b), maxOf(a, b))
-        if (next != t) n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, next) })
-        n.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, Bundle().apply { putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, cursor); putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, cursor) })
+    /** Writes everything that was typed since the last time in one go. */
+    private fun change(n: AccessibilityNodeInfo) {
+        val before = if (n.isShowingHintText) "" else n.text?.toString() ?: ""
+        var t = before
+        var a = n.textSelectionStart.let { if (it in 0..t.length) it else t.length }
+        var b = n.textSelectionEnd.let { if (it in 0..t.length) it else t.length }
+        while (waiting.isNotEmpty()) {
+            val (next, cursor) = waiting.removeFirst()(t, minOf(a, b), maxOf(a, b))
+            t = next; a = cursor; b = cursor
+        }
+        if (t != before) n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, t) })
+        n.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, Bundle().apply { putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, a); putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, a) })
     }
 
     companion object {
