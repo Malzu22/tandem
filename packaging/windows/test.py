@@ -52,7 +52,8 @@ big = os.path.join(W, 'report.bin'); open(big, 'wb').write(os.urandom(12_000_000
 t = until(lambda: [t for t in state()['transfers'] if t['state'] == 'done'], 40); check('a file from the phone', t and open(t[0]['path'], 'rb').read() == open(big, 'rb').read(), t and t[0]['path'])
 if t: os.remove(t[0]['path'])
 r = call(f"send?d={state()['devices'][0]['id']}&name=x.bin&size=3000000", raw=b'x' * 3000000); check('a file to the phone', r['state'] == 'done')
-say({'t': 'notif', 'p': {'key': 'z', 'app': 'Messages', 'title': 'Sam', 'text': 'Pop-up test', 'time': int(time.time() * 1000)}}); time.sleep(2); shot('3-popup')
+h = u32.FindWindowW('Chrome_WidgetWin_1', 'Tandem'); u32.ShowWindow(h, 6); time.sleep(1)
+say({'t': 'notif', 'p': {'key': 'z', 'app': 'Messages', 'title': 'Sam', 'text': 'Pop-up test', 'time': int(time.time() * 1000)}}); time.sleep(2.5); shot('3-popup'); call('do/show'); time.sleep(1.5); check('comes back to the front', not u32.IsIconic(h))
 import winreg
 def startup():
     try: return winreg.QueryValueEx(winreg.OpenKey(winreg.HKEY_CURRENT_USER, r'Software\Microsoft\Windows\CurrentVersion\Run'), 'Tandem')[0]

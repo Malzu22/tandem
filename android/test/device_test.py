@@ -78,6 +78,9 @@ def call(path, body=None, raw=None, get=False):
 def dev():
     d = call('state', get=True)['devices']; return d[0] if d else {'online': False, 'notifs': []}
 def ask(m, **p): return call(f"phone/{dev()['id']}/{m}", p)
+def do(m, **p): # an action whose effect is checked right after it
+    try: return ask(m, **p)
+    except Exception as e: print('info ', e, flush=True)
 def img(kind, id, s=200):
     r = urllib.request.Request(URL + f"img/{kind}?d={dev()['id']}&id={urllib.request.quote(str(id))}&s={s}", headers={'X-Tandem-Token': I['token']})
     return urllib.request.urlopen(r, timeout=30).read()
@@ -92,8 +95,8 @@ start_pc()
 # pairing, through the same link that the page after the code opens
 sh(f'am start -W -n {PKG}/app.tandem.MainActivity'); time.sleep(4); shot('1-first')
 u = call('do/pair')['addresses'][0]['url']; code, fp = u.split('/j/')[1].split('#')
-sh(f"am start -a android.intent.action.VIEW -d 'tandem://pair?h=10.0.2.2\\&p=47820\\&c={code}\\&f={fp}' {PKG}")
-if not check('pairs and connects', until(lambda: dev()['online'], 40)): print(adb('logcat', '-d', '-s', 'Tandem:*', 'AndroidRuntime:*')[-3000:])
+sh(f"am start -a android.intent.action.VIEW -d 'tandem://pair?h=10.0.2.2&p=47820&c={code}&f={fp}' {PKG}")
+if not check('pairs and connects', until(lambda: dev()['online'], 40)): print(adb('logcat', '-d', '-s', 'Tandem:*', 'AndroidRuntime:*')[-3000:]); sys.exit(1)
 until(lambda: dev().get('info'), 10); print('info ', dev().get('name'), dev().get('info'))
 time.sleep(2); shot('2-connected')
 sh('input keyevent HOME')
@@ -106,7 +109,7 @@ n = until(lambda: [n for n in dev()['notifs'] if n['title'] == 'Delivery today']
 check('a notification reaches the computer', n and n[0]['text'] == 'The package arrives at four', n and n[0])
 if n:
     check('its app icon', len(img('icon', n[0]['pkg'], 96)) > 200)
-    ask('notif.dismiss', key=n[0]['key']); check('dismissing it on the computer', until(lambda: not [x for x in dev()['notifs'] if x['title'] == 'Delivery today'], 10))
+    do('notif.dismiss', key=n[0]['key']); check('dismissing it on the computer', until(lambda: not [x for x in dev()['notifs'] if x['title'] == 'Delivery today'], 10))
 
 # contacts and texts
 sh('content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:')
@@ -117,7 +120,7 @@ check('contacts', until(lambda: [c for c in ask('contacts') if c['name'] == 'Len
 adb('emu', 'sms', 'send', '2105550144', 'Hello from the emulator')
 t = until(lambda: [t for t in ask('sms.threads') if 'emulator' in t['snippet']], 25)
 if check('a text arrives, with the name', t and t[0]['name'] == 'Lena Ortiz', t or getattr(until, 'why', '')):
-    ask('sms.send', number=t[0]['numbers'][0], text='Answer from the computer صباح الخير')
+    do('sms.send', number=t[0]['numbers'][0], text='Answer from the computer صباح الخير')
     m = until(lambda: [m for m in ask('sms.messages', thread=t[0]['id']) if m['me']], 15)
     check('answering from the computer', m and m[-1]['text'].startswith('Answer from the computer صباح'), m)
 
@@ -125,11 +128,11 @@ if check('a text arrives, with the name', t and t[0]['name'] == 'Lena Ortiz', t 
 adb('emu', 'gsm', 'call', '2105550144')
 c = until(lambda: (dev().get('call') or {}).get('number') and dev()['call'], 20)
 check('an incoming call shows who it is', c and c['state'] == 'ringing' and c['name'] == 'Lena Ortiz', c)
-ask('call.answer'); check('answering', until(lambda: (dev().get('call') or {}).get('state') == 'active', 15), dev().get('call'))
-ask('call.end'); check('hanging up', until(lambda: not dev().get('call'), 15), dev().get('call'))
+do('call.answer'); check('answering', until(lambda: (dev().get('call') or {}).get('state') == 'active', 15), dev().get('call'))
+do('call.end'); check('hanging up', until(lambda: not dev().get('call'), 15), dev().get('call'))
 l = until(lambda: ask('calls.log'), 15); check('recent calls', l and l[0]['name'] == 'Lena Ortiz', l and l[0])
-ask('call.dial', number='8305550190'); c = until(lambda: dev().get('call'), 15); check('starting a call', c and c['state'] == 'active' and '0190' in c['number'], c)
-time.sleep(2); ask('call.end'); until(lambda: not dev().get('call'), 15); sh('input keyevent HOME')
+do('call.dial', number='8305550190'); c = until(lambda: dev().get('call'), 15); check('starting a call', c and c['state'] == 'active' and '0190' in c['number'], c)
+time.sleep(2); do('call.end'); until(lambda: not dev().get('call'), 15); sh('input keyevent HOME')
 
 # files and photos
 photo = open(os.path.join(os.path.dirname(__file__), 'photo.jpg'), 'rb').read(); blob = os.urandom(30_000_000)
@@ -142,7 +145,7 @@ check('they arrive identical', open(W + '/back.bin', 'rb').read() == blob and op
 p = until(lambda: [p for p in ask('photos', offset=0, limit=20) if p['name'] == 'lot.jpg'], 20)
 if check('the photo is in the list', p, getattr(until, 'why', '')):
     check('its small and large picture', img('thumb', p[0]['id'])[:2] == b'\xff\xd8' and img('photo', p[0]['id'], 1200)[:2] == b'\xff\xd8')
-    ask('photo.get', id=p[0]['id']); f = W + '/home/Downloads/Tandem/lot.jpg'
+    do('photo.get', id=p[0]['id']); f = W + '/home/Downloads/Tandem/lot.jpg'
     check('saving it on the computer', until(lambda: os.path.exists(f) and open(f, 'rb').read() == photo, 30))
 
 # clipboard, there and back
@@ -158,9 +161,9 @@ a = ask('apps'); check('the list of apps', any(x['name'] == 'Settings' for x in 
 sh(f'settings put secure enabled_accessibility_services {PKG}/app.tandem.TouchService'); sh('settings put secure accessibility_enabled 1')
 check('screen control', until(lambda: dev()['info']['caps']['access'], 20))
 sh('input keyevent HOME'); time.sleep(1)
-ask('app.open', pkg='com.android.settings')
+do('app.open', pkg='com.android.settings')
 check('opening an app from the computer', until(lambda: 'com.android.settings' in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 20))
-ask('mirror.start', size=1280, fps=30); time.sleep(2); shot('3-ask')
+do('mirror.start', size=1280, fps=30); time.sleep(2); shot('3-ask')
 tap('Start', 'Start now', 'Share screen', 'Start recording', 'Share entire screen'); on = until(lambda: (dev().get('mirror') or {}).get('state') == 'on', 20)
 check('sharing the screen', on, dev().get('mirror'))
 until(lambda: dev()['info']['caps']['access'], 20)
@@ -189,12 +192,12 @@ with sync_playwright() as p:
         typed = [t for t, _, _ in nodes()]; check('typing on the phone', 'batter' in typed, typed[:12]); until(lambda: dev()['info']['caps']['access'], 20)
         g.evaluate("view.leave && 0"); g.locator('.tools button').nth(1).click(); g.wait_for_timeout(2500)
         check('the home button', 'launcher' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower())
-        sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); ask('app.open', pkg='com.android.settings'); g.wait_for_timeout(4000)
+        sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); do('app.open', pkg='com.android.settings'); g.wait_for_timeout(4000)
         w = g.evaluate("[document.querySelector('.device canvas').width,document.querySelector('.device canvas').height]"); check('turning the phone', w[0] > w[1], w); g.screenshot(path=f'{logs}/android{API}-computer-turned.png')
         sh('settings put system user_rotation 0'); g.wait_for_timeout(2500)
     bad = [c for c in con if 'ERROR' in c or 'Failed to load' not in c and 'video' not in c]; check('no errors in the window', not bad, bad[:4])
     b.close()
-ask('mirror.stop'); check('stopping', until(lambda: (dev().get('mirror') or {}).get('state') == 'off', 15))
+do('mirror.stop'); check('stopping', until(lambda: (dev().get('mirror') or {}).get('state') == 'off', 15))
 
 # staying connected
 pc.kill(); pc.wait(); time.sleep(4); start_pc(); check('reconnects after the computer restarts', until(lambda: dev()['online'], 45))
