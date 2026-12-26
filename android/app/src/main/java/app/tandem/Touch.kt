@@ -138,8 +138,8 @@ class TouchService : AccessibilityService() {
         val n = field()
         if (n == null) {
             // Android remembers old screens; setting the service up again makes it look afresh.
-            if (tries == 0) runCatching { serviceInfo = serviceInfo }
-            if (++tries > 8) { waiting.clear(); tries = 0 } else typing.postDelayed(write, 150)
+            if (tries % 8 == 0) runCatching { serviceInfo = serviceInfo }
+            if (++tries > 40) { waiting.clear(); tries = 0 } else typing.postDelayed(write, 150)
             return
         }
         tries = 0

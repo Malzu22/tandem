@@ -186,7 +186,7 @@ if not m: shot('music')
 else:
     do('media.cmd', cmd='pause'); check('pausing it', until(lambda: not dev()['media']['playing'], 10)); do('media.cmd', cmd='play'); check('playing it', until(lambda: dev()['media']['playing'], 10)); do('media.cmd', cmd='pause')
 do('volume.set', v=11); check('volume', until(lambda: dev()['info']['volume'] == 11, 10), dev()['info']['volume'])
-do('ring', on=True); check('find my phone rings', until(lambda: 'state:started' in sh('dumpsys audio | grep USAGE_ALARM'), 20)); do('ring', on=False)
+do('ring', on=True); check('find my phone rings', until(lambda: 'state:started' in sh('dumpsys audio | grep USAGE_ALARM'), 20), adb('logcat', '-d', '-s', 'Tandem:*')[-800:] if failed else ''); do('ring', on=False)
 
 # apps, the screen, clicking and typing
 a = ask('apps'); check('the list of apps', any(x['name'] == 'Settings' for x in a), len(a))
@@ -219,7 +219,7 @@ with sync_playwright() as p:
         g.mouse.up(); g.wait_for_timeout(1500); check('dragging scrolls the phone', g.evaluate('view.frames') - f0 > 5, g.evaluate('view.frames') - f0)
         g.screenshot(path=f'{logs}/android{API}-computer-scrolled.png')
         # Android's own search box, to click and type in
-        sh('am start -a android.settings.APP_SEARCH_SETTINGS'); g.wait_for_timeout(4000); g.locator('.device canvas').focus(); g.keyboard.type('battery', delay=60); g.wait_for_timeout(2500)
+        sh('am start -W -a android.settings.APP_SEARCH_SETTINGS'); g.wait_for_timeout(5000); g.locator('.device canvas').focus(); g.keyboard.type('battery', delay=60); g.wait_for_timeout(5000)
         g.keyboard.press('Backspace'); g.wait_for_timeout(800); g.screenshot(path=f'{logs}/android{API}-computer-typed.png')
         typed = until(lambda: [t for t, _, _ in nodes()], 40) or re.findall(r'mText="?([^"\n]*)|text=([a-z]+)', sh('dumpsys activity top | grep -iE "search_src_text|open_search_view_edit_text"')) or []; check('typing on the phone', 'batter' in typed, typed[:12]) if typed else print('info  this screen could not be read; see the picture of the typed text', flush=True); time.sleep(4); until(lambda: dev()['info']['caps']['access'], 20)
         g.evaluate("view.leave && 0"); g.locator('.tools button').nth(1).click(); g.wait_for_timeout(2500)

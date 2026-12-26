@@ -15,11 +15,13 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Base64
+import android.util.Log
 import android.app.Notification
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -190,6 +192,21 @@ object Hub {
     // ---- find my phone ----
 
     private var player: MediaPlayer? = null
+    private var tone: ToneGenerator? = null
+
+    private fun play(u: Uri): MediaPlayer? {
+        val m = MediaPlayer()
+        try {
+            m.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+            m.setDataSource(ctx, u); m.isLooping = true; m.prepare(); m.start()
+            return m
+        } catch (e: Exception) {
+            Log.w("Tandem", "ring $u", e)
+            m.release()
+            return null
+        }
+    }
+
     private var oldVolume = -1
     private val quiet = Runnable { ring(false) }
 
@@ -201,18 +218,18 @@ object Hub {
         App.main.removeCallbacks(quiet)
         player?.runCatching { stop(); release() }
         player = null
+        tone?.release()
+        tone = null
         if (oldVolume >= 0) { runCatching { a.setStreamVolume(AudioManager.STREAM_ALARM, oldVolume, 0) }; oldVolume = -1 }
         nm.cancel(21)
         if (!on) return
         oldVolume = a.getStreamVolume(AudioManager.STREAM_ALARM)
         runCatching { a.setStreamVolume(AudioManager.STREAM_ALARM, a.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0) }
-        val sound = RingtoneManager.getActualDefaultRingtoneUri(ctx, RingtoneManager.TYPE_RINGTONE) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-        player = runCatching {
-            MediaPlayer().apply {
-                setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                setDataSource(ctx, sound); isLooping = true; prepare(); start()
-            }
-        }.getOrNull()
+        // The phone's own ringtone can be a file that Tandem may not read, so there are others to fall back on.
+        val sounds = listOfNotNull(runCatching { RingtoneManager.getActualDefaultRingtoneUri(ctx, RingtoneManager.TYPE_RINGTONE) }.getOrNull(),
+            Settings.System.DEFAULT_ALARM_ALERT_URI, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
+        player = sounds.firstNotNullOfOrNull { play(it) }
+        if (player == null) tone = runCatching { ToneGenerator(AudioManager.STREAM_ALARM, 100).apply { startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 40000) } }.getOrNull()
         val stop = PendingIntent.getService(ctx, 1, Intent(ctx, LinkService::class.java).setAction("quiet"), PendingIntent.FLAG_IMMUTABLE)
         nm.notify(21, Notification.Builder(ctx, "ask").setSmallIcon(R.drawable.ic_notify).setContentTitle("Here I am").setContentText("${Link.pc} is looking for this phone")
             .setContentIntent(stop).setAutoCancel(true).addAction(Notification.Action.Builder(null, "Stop", stop).build()).build())
