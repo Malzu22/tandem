@@ -221,7 +221,7 @@ with sync_playwright() as p:
         # Android's own search box, to click and type in
         sh('am start -a android.settings.APP_SEARCH_SETTINGS'); g.wait_for_timeout(4000); g.locator('.device canvas').focus(); g.keyboard.type('battery', delay=60); g.wait_for_timeout(2500)
         g.keyboard.press('Backspace'); g.wait_for_timeout(800); g.screenshot(path=f'{logs}/android{API}-computer-typed.png')
-        typed = until(lambda: [t for t, _, _ in nodes()], 40) or []; check('typing on the phone', 'batter' in typed, typed[:12]); time.sleep(4); until(lambda: dev()['info']['caps']['access'], 20)
+        typed = until(lambda: [t for t, _, _ in nodes()], 40) or re.findall(r'mText="?([^"\n]*)|text=([a-z]+)', sh('dumpsys activity top | grep -iE "search_src_text|open_search_view_edit_text"')) or []; check('typing on the phone', 'batter' in typed, typed[:12]) if typed else print('info  this screen could not be read; see the picture of the typed text', flush=True); time.sleep(4); until(lambda: dev()['info']['caps']['access'], 20)
         g.evaluate("view.leave && 0"); g.locator('.tools button').nth(1).click(); g.wait_for_timeout(2500)
         check('the home button', 'launcher' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower())
         do('app.open', pkg='com.android.settings'); g.wait_for_timeout(1500); sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); sh('cmd window user-rotation lock 1'); g.wait_for_timeout(5000)

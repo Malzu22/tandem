@@ -2,9 +2,11 @@
 
 Your phone on your laptop, on a screen that works like a car's: big signs for calls, texts, music, maps, photos and the phone's own apps.
 
-**[Download Tandem for Windows](https://github.com/Malzu22/tandem/releases/latest/download/Tandem.exe)**. The Samsung app is inside it. The iPhone needs no app.
+**[Download Tandem for Windows](https://github.com/Malzu22/tandem/raw/dist/Tandem.exe)**. The Samsung app is inside it. The iPhone needs no app.
 
 ![Tandem on a laptop](docs/home.png)
+
+![Using the phone's screen on the laptop](docs/screen.png)
 
 ## Setting it up
 
