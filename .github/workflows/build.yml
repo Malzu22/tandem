@@ -1,0 +1,119 @@
+name: Build Tandem
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  android:
+    name: Samsung app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: Build
+        working-directory: android
+        env: { TANDEM_BUILD: "${{ github.run_number }}" }
+        run: |
+          mkdir -p ../out ../logs
+          gradle assembleRelease --no-daemon --stacktrace > ../logs/android.log 2>&1 || (grep -E "^e: |error:|FAILED|What went wrong" -A4 ../logs/android.log | head -80; exit 1)
+          grep -E "^w: " ../logs/android.log | head -20 || true
+          cp app/build/outputs/apk/release/app-release-unsigned.apk ../out/Tandem-unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: out/ }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: log-android, path: logs/ }
+
+  android-test:
+    name: Test on Android
+    runs-on: ubuntu-latest
+    needs: android
+    strategy:
+      fail-fast: false
+      matrix: { api: [31, 34, 36] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24.x", cache: false }
+      - uses: actions/download-artifact@v4
+        with: { name: android, path: apk }
+      - name: Prepare
+        run: |
+          mkdir -p logs
+          go build -o tandem-pc ./cmd/tandem
+          pip install -q playwright pillow
+          keytool -genkeypair -keystore t.keystore -storepass testtest -alias t -keyalg RSA -validity 2 -dname "CN=test" 2>/dev/null
+          B="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          "$B/zipalign" -f -p 4 apk/Tandem-unsigned.apk a.apk && "$B/apksigner" sign --ks t.keystore --ks-pass pass:testtest --out test.apk a.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Run
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: python3 android/test/device_test.py test.apk ./tandem-pc logs > logs/android-test-${{ matrix.api }}.log 2>&1 || (cat logs/android-test-${{ matrix.api }}.log; exit 1)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "log-android-test-${{ matrix.api }}", path: logs/ }
+
+  windows:
+    name: Windows program
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.24.x", cache: false }
+      - name: Build and test
+        env: { PYTHONIOENCODING: utf-8, PYTHONUTF8: "1" }
+        run: |
+          mkdir -p out logs
+          go vet ./engine ./cmd/tandem 2>&1 | grep -v "possible misuse of unsafe" || true
+          go test ./engine 2>&1 | tee logs/windows.log | tail -20
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o out/Tandem.exe ./cmd/tandem
+          go build -o simphone.exe ./cmd/simphone
+          pip install -q pillow
+          python packaging/windows/test.py out/Tandem.exe simphone.exe logs 2>&1 | tee -a logs/windows.log
+          exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: out/ }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: log-windows, path: logs/ }
+
+  results:
+    name: Publish results
+    needs: [android, android-test, windows]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: art }
+      - name: Push to the "builds" branch
+        run: |
+          mkdir -p b/logs
+          cp art/windows/Tandem.exe b/ 2>/dev/null || true
+          cp art/android/Tandem-unsigned.apk b/ 2>/dev/null || true
+          for d in art/log-*; do cp "$d"/* b/logs/ 2>/dev/null || true; done
+          printf 'run: %s\ncommit: %s\nandroid: %s\nandroid-test: %s\nwindows: %s\n' "${{ github.run_number }}" "${{ github.sha }}" "${{ needs.android.result }}" "${{ needs.android-test.result }}" "${{ needs.windows.result }}" > b/STATUS.txt
+          cd b && git init -q -b builds && git config user.name tandem-ci && git config user.email tandem-ci@users.noreply.github.com
+          git add -A && git commit -qm "Build ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" builds

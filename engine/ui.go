@@ -1,0 +1,501 @@
+package engine
+
+import (
+	"bytes"
+	"context"
+	"crypto/subtle"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/Malzu22/tandem/third_party/qrcode"
+	"github.com/Malzu22/tandem/third_party/websocket"
+)
+
+// The interface on the computer. It is only reachable from this computer, and
+// only with the token that Tandem gives to its own window: it can read texts.
+
+// view is an open window.
+type view struct {
+	ch    chan []byte
+	focus bool
+}
+
+func (e *Engine) focused() bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	for v := range e.views {
+		if v.focus {
+			return true
+		}
+	}
+	return false
+}
+
+func (e *Engine) broadcast(b []byte) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	for v := range e.views {
+		select {
+		case v.ch <- b:
+		default:
+		}
+	}
+}
+
+func (e *Engine) broadcastJSON(v any) {
+	if b, err := json.Marshal(v); err == nil {
+		e.broadcast(b)
+	}
+}
+
+// HasWindow reports whether the interface is open somewhere.
+func (e *Engine) HasWindow() bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return len(e.views) > 0
+}
+
+func (e *Engine) cookieName() string { return fmt.Sprintf("tandem-%d", e.UIPort()) }
+
+func (e *Engine) allowed(r *http.Request) bool {
+	t := r.Header.Get("X-Tandem-Token")
+	if c, err := r.Cookie(e.cookieName()); t == "" && err == nil {
+		t = c.Value
+	}
+	return subtle.ConstantTimeCompare([]byte(t), []byte(e.opt.Token)) == 1
+}
+
+func (e *Engine) uiHandler() http.Handler {
+	ui, _ := fs.Sub(e.opt.Web, "ui")
+	files := http.FileServerFS(ui)
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /ws", e.serveView)
+	mux.HandleFunc("GET /video", e.serveVideo)
+	mux.HandleFunc("GET /img/{kind}", e.serveImage)
+	mux.HandleFunc("POST /send", e.uiSend)
+	mux.HandleFunc("POST /phone/{device}/{method}", e.uiPhone)
+	mux.HandleFunc("POST /do/{what}", e.uiDo)
+	mux.HandleFunc("GET /state", func(w http.ResponseWriter, r *http.Request) { reply(w, e.state(), nil) })
+	mux.Handle("GET /", files)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host := fmt.Sprintf("127.0.0.1:%d", e.UIPort())
+		// A web page elsewhere must not reach this, whatever name it uses.
+		if r.Host != host {
+			http.Error(w, "wrong address", http.StatusForbidden)
+			return
+		}
+		if o := r.Header.Get("Origin"); o != "" && o != "http://"+host {
+			http.Error(w, "wrong origin", http.StatusForbidden)
+			return
+		}
+		h := w.Header()
+		h.Set("X-Content-Type-Options", "nosniff")
+		h.Set("X-Frame-Options", "DENY")
+		h.Set("Referrer-Policy", "no-referrer")
+		h.Set("Cache-Control", "no-store")
+		h.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; connect-src 'self' ws://"+host+"; frame-ancestors 'none'")
+		if k := r.URL.Query().Get("k"); r.URL.Path == "/" && k != "" {
+			if subtle.ConstantTimeCompare([]byte(k), []byte(e.opt.Token)) == 1 {
+				http.SetCookie(w, &http.Cookie{Name: e.cookieName(), Value: k, Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode})
+			}
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+			return
+		}
+		if !e.allowed(r) {
+			http.Error(w, "Open Tandem from its icon next to the clock.", http.StatusForbidden)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
+}
+
+func reply(w http.ResponseWriter, v any, err error) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	if err != nil {
+		w.WriteHeader(http.StatusBadGateway)
+		v = map[string]string{"error": err.Error()}
+	}
+	if v == nil {
+		v = map[string]bool{"ok": true}
+	}
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+var upgrader = websocket.Upgrader{ReadBufferSize: 4 << 10, WriteBufferSize: 64 << 10} // same origin only, by default
+
+func (e *Engine) serveView(w http.ResponseWriter, r *http.Request) {
+	c, err := upgrader.Upgrade(w, r, nil)
+	if err != nil {
+		return
+	}
+	v := &view{ch: make(chan []byte, 64)}
+	e.mu.Lock()
+	e.views[v] = true
+	e.mu.Unlock()
+	if b, err := json.Marshal(e.state()); err == nil {
+		v.ch <- b
+	}
+	done := make(chan struct{})
+	go func() {
+		for {
+			select {
+			case b := <-v.ch:
+				_ = c.SetWriteDeadline(time.Now().Add(10 * time.Second))
+				if c.WriteMessage(websocket.TextMessage, b) != nil {
+					c.Close()
+					return
+				}
+			case <-done:
+				return
+			}
+		}
+	}()
+	for {
+		_, b, err := c.ReadMessage()
+		if err != nil {
+			break
+		}
+		var m struct {
+			T      string          `json:"t"`
+			On     bool            `json:"on"`
+			Device string          `json:"device"`
+			P      json.RawMessage `json:"p"`
+		}
+		if json.Unmarshal(b, &m) != nil {
+			continue
+		}
+		switch m.T {
+		case "focus":
+			e.mu.Lock()
+			v.focus = m.On
+			e.mu.Unlock()
+		case "input":
+			if s := e.session(m.Device); s != nil {
+				s.input(m.P)
+			}
+		}
+	}
+	close(done)
+	c.Close()
+	e.mu.Lock()
+	delete(e.views, v)
+	e.mu.Unlock()
+}
+
+func (e *Engine) serveVideo(w http.ResponseWriter, r *http.Request) {
+	s := e.session(r.URL.Query().Get("d"))
+	if s == nil {
+		http.Error(w, "offline", http.StatusNotFound)
+		return
+	}
+	c, err := upgrader.Upgrade(w, r, nil)
+	if err != nil {
+		return
+	}
+	defer c.Close()
+	v := s.watch()
+	defer s.unwatch(v)
+	gone := make(chan struct{})
+	go func() {
+		for {
+			if _, _, err := c.ReadMessage(); err != nil {
+				close(gone)
+				return
+			}
+		}
+	}()
+	for {
+		select {
+		case b := <-v.ch:
+			_ = c.SetWriteDeadline(time.Now().Add(10 * time.Second))
+			if c.WriteMessage(websocket.BinaryMessage, b) != nil {
+				return
+			}
+		case <-gone:
+			return
+		}
+	}
+}
+
+// serveImage shows app icons, photos and pictures in texts.
+func (e *Engine) serveImage(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	kind, dev, id := r.PathValue("kind"), q.Get("d"), q.Get("id")
+	size, _ := strconv.Atoi(q.Get("s"))
+	key := strings.Join([]string{dev, kind, id, q.Get("s"), q.Get("v")}, "|")
+	img, mime, ok := e.thumbs.get(key)
+	if !ok {
+		s := e.session(dev)
+		if s == nil {
+			http.Error(w, "offline", http.StatusNotFound)
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+		defer cancel()
+		b, err := s.request(ctx, "image", map[string]any{"kind": kind, "id": id, "size": size})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusNotFound)
+			return
+		}
+		var p struct{ Data, Mime string }
+		if json.Unmarshal(b, &p) == nil {
+			img, err = base64.StdEncoding.DecodeString(p.Data)
+		}
+		if err != nil || len(img) == 0 || !strings.HasPrefix(p.Mime, "image/") || strings.Contains(p.Mime, "svg") {
+			http.Error(w, "no picture", http.StatusNotFound)
+			return
+		}
+		mime = p.Mime
+		e.thumbs.put(key, img, mime)
+	}
+	w.Header().Set("Content-Type", mime)
+	w.Header().Set("Cache-Control", "private, max-age=86400")
+	_, _ = w.Write(img)
+}
+
+func (e *Engine) uiPhone(w http.ResponseWriter, r *http.Request) {
+	s := e.session(r.PathValue("device"))
+	if s == nil {
+		reply(w, nil, errOffline)
+		return
+	}
+	b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
+	if err != nil {
+		reply(w, nil, err)
+		return
+	}
+	if len(b) == 0 {
+		b = []byte("{}")
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	defer cancel()
+	res, err := s.request(ctx, r.PathValue("method"), json.RawMessage(b))
+	reply(w, res, err)
+}
+
+// uiSend sends one file, whose bytes are the request itself.
+func (e *Engine) uiSend(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	id, name := q.Get("d"), q.Get("name")
+	size, err := strconv.ParseInt(q.Get("size"), 10, 64)
+	if err != nil || size < 0 {
+		reply(w, nil, errors.New("bad size"))
+		return
+	}
+	if s := e.session(id); s != nil {
+		t, err := e.sendFile(s, name, q.Get("mime"), size, r.Body)
+		reply(w, t.snapshot(), err)
+		return
+	}
+	e.mu.Lock()
+	wp := e.web[id]
+	e.mu.Unlock()
+	if d := e.cfg.device(id); wp == nil && d != nil && d.Kind == "iphone" {
+		wp = e.webPhone(d)
+	}
+	if wp != nil {
+		reply(w, nil, wp.share(name, q.Get("mime"), size, r.Body))
+		return
+	}
+	reply(w, nil, errOffline)
+}
+
+func (e *Engine) uiDo(w http.ResponseWriter, r *http.Request) {
+	var p struct {
+		ID     string `json:"id"`
+		Device string `json:"device"`
+		Text   string `json:"text"`
+		Settings
+	}
+	p.Settings = e.cfg.settings()
+	if b, _ := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20)); len(b) > 0 {
+		if err := json.Unmarshal(b, &p); err != nil {
+			reply(w, nil, err)
+			return
+		}
+	}
+	switch r.PathValue("what") {
+	case "pair":
+		pr := e.startPairing()
+		hosts := e.hosts()
+		type addr struct {
+			Host string   `json:"host"`
+			URL  string   `json:"url"`
+			QR   []string `json:"qr"`
+		}
+		var as []addr
+		for _, h := range hosts {
+			u := fmt.Sprintf("http://%s:%d/j/%s#%s", h, e.opt.Port+1, pr.Code, e.fp)
+			as = append(as, addr{h, u, qrRows(u)})
+		}
+		reply(w, map[string]any{"addresses": as, "expires": pr.Expires}, nil)
+	case "forget":
+		reply(w, nil, e.forget(p.Device))
+	case "rename":
+		d := e.cfg.device(p.Device)
+		if d == nil {
+			reply(w, nil, errors.New("no such phone"))
+			return
+		}
+		d.Name = clean(p.Text, d.Name)
+		err := e.cfg.put(*d)
+		e.changed()
+		reply(w, nil, err)
+	case "clip":
+		if n := e.sendClip(p.Text, p.Device); n == 0 {
+			reply(w, nil, errors.New("no phone is connected"))
+			return
+		}
+		e.addClip(Clip{Text: p.Text, From: "pc", At: time.Now()})
+		reply(w, nil, nil)
+	case "copy": // from the list of clips to this computer's clipboard
+		e.mu.Lock()
+		e.lastClip = p.Text
+		e.mu.Unlock()
+		reply(w, nil, e.opt.Desktop.SetClipboard(p.Text))
+	case "cancel":
+		e.cancelTransfer(p.ID)
+		reply(w, nil, nil)
+	case "unshare":
+		e.mu.Lock()
+		wp := e.web[p.Device]
+		e.mu.Unlock()
+		if wp != nil {
+			wp.unshare(p.ID)
+		}
+		reply(w, nil, nil)
+	case "open", "reveal":
+		path := ""
+		e.mu.Lock()
+		for _, t := range e.transfers {
+			if s := t.snapshot(); s.ID == p.ID {
+				path = s.Path
+			}
+		}
+		e.mu.Unlock()
+		if path == "" || !exists(path) {
+			reply(w, nil, errors.New("that file was moved or deleted"))
+			return
+		}
+		if r.PathValue("what") == "open" {
+			reply(w, nil, e.opt.Desktop.Open(path))
+		} else {
+			reply(w, nil, e.opt.Desktop.Reveal(path))
+		}
+	case "folder":
+		dir := e.cfg.settings().DownloadDir
+		_ = os.MkdirAll(dir, 0o755)
+		reply(w, nil, e.opt.Desktop.Open(dir))
+	case "pickfolder":
+		dir, err := e.opt.Desktop.PickFolder("Choose where files from your phone are saved")
+		if err == nil && dir != "" {
+			e.cfg.mu.Lock()
+			e.cfg.Settings.DownloadDir = filepath.Clean(dir)
+			e.cfg.mu.Unlock()
+			err = e.cfg.save()
+			e.changed()
+		}
+		reply(w, nil, err)
+	case "settings":
+		n := p.Settings
+		old := e.cfg.settings()
+		n.Name = clean(n.Name, old.Name)
+		n.DownloadDir = old.DownloadDir // only changed with the folder picker
+		if n.Appearance != "day" && n.Appearance != "night" {
+			n.Appearance = "auto"
+		}
+		if n.StartWithPC != old.StartWithPC {
+			if err := e.opt.Desktop.SetStartup(n.StartWithPC); err != nil {
+				reply(w, nil, err)
+				return
+			}
+		}
+		e.cfg.mu.Lock()
+		e.cfg.Settings = n
+		e.cfg.mu.Unlock()
+		err := e.cfg.save()
+		e.changed()
+		reply(w, nil, err)
+	case "show":
+		e.opt.Desktop.ShowWindow()
+		reply(w, nil, nil)
+	case "quit":
+		reply(w, nil, nil)
+		time.AfterFunc(200*time.Millisecond, e.opt.Desktop.Quit)
+	default:
+		http.NotFound(w, r)
+	}
+}
+
+func qrRows(s string) []string {
+	q, err := qrcode.New(s, qrcode.Medium)
+	if err != nil {
+		return nil
+	}
+	q.DisableBorder = true
+	var rows []string
+	for _, r := range q.Bitmap() {
+		var b strings.Builder
+		for _, on := range r {
+			if on {
+				b.WriteByte('1')
+			} else {
+				b.WriteByte('0')
+			}
+		}
+		rows = append(rows, b.String())
+	}
+	return rows
+}
+
+// byteCache keeps recent pictures in memory.
+type byteCache struct {
+	mu    sync.Mutex
+	max   int
+	size  int
+	items map[string]*cached
+	order []string
+}
+
+type cached struct {
+	b    []byte
+	mime string
+}
+
+func newByteCache(max int) *byteCache { return &byteCache{max: max, items: map[string]*cached{}} }
+
+func (c *byteCache) get(k string) ([]byte, string, bool) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if i := c.items[k]; i != nil {
+		return i.b, i.mime, true
+	}
+	return nil, "", false
+}
+
+func (c *byteCache) put(k string, b []byte, mime string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.items[k] != nil {
+		return
+	}
+	c.items[k] = &cached{bytes.Clone(b), mime}
+	c.order = append(c.order, k)
+	c.size += len(b)
+	for c.size > c.max && len(c.order) > 1 {
+		c.size -= len(c.items[c.order[0]].b)
+		delete(c.items, c.order[0])
+		c.order = c.order[1:]
+	}
+}

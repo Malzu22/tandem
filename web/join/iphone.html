@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tandem</title><link rel="icon" href="/s/icon.svg"><link rel="apple-touch-icon" href="/s/touch.png"><link rel="stylesheet" href="/s/page.css">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tandem"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head>
+<body>
+<header class="top"><b>Tandem</b><p><i id="dot"></i><span id="pc">Connecting</span></p>
+<svg class="hills" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C60 14 120 26 190 40S320 10 400 34V96H0Z" fill="#23305c"/><path d="M0 96 168 46h64L400 96Z" fill="#0c1530"/><path d="M112 96 186 46h5L150 96Z" fill="#ffd25e"/><path d="M288 96 214 46h-5L250 96Z" fill="#ff5a4e"/></svg></header>
+<main id="app">
+  <button class="big" id="pick"><svg class="i"><use href="/s/icons.svg#photos"/></svg>Send photos or files</button>
+  <input type="file" id="file" multiple hidden>
+  <div id="sending" style="margin-top:12px"></div>
+  <section id="got" hidden><h2>From your computer</h2><div id="files"></div></section>
+  <h2>Copied on your computer</h2>
+  <div class="clip" id="clip" dir="auto"></div>
+  <button class="big alt" id="copy"><svg class="i"><use href="/s/icons.svg#copy"/></svg>Copy</button>
+  <h2>Put text on your computer</h2>
+  <textarea id="text" dir="auto" placeholder="Paste or type here"></textarea>
+  <button class="big alt" id="send"><svg class="i"><use href="/s/icons.svg#send"/></svg>Send to computer</button>
+  <details id="save" style="margin-top:32px"><summary>Keep Tandem on your home screen</summary><p>Tap Share in Safari, then Add to Home Screen. It opens like an app when your iPhone is on the same Wi‑Fi as your computer.</p></details>
+</main>
+<main id="gone" hidden><h1>This iPhone isn’t connected any more</h1><p>On your computer, open Tandem, choose Add a phone, and scan the new code.</p></main>
+<div id="say" role="status" hidden></div>
+<script>
+const $ = i => document.getElementById(i), base = location.pathname.replace(/\/$/, '');
+let st = null, timer;
+const say = t => { $('say').textContent = t; $('say').hidden = false; clearTimeout(timer); timer = setTimeout(() => $('say').hidden = true, 3500); };
+const size = n => n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : n < 1e9 ? (n / 1e6).toFixed(1) + ' MB' : (n / 1e9).toFixed(1) + ' GB';
+const el = (t, p, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+function icon(n) { const d = el('span', { className: 'ph' }); d.innerHTML = `<svg class="i"><use href="/s/icons.svg#${n}"/></svg>`; return d; }
+function draw(s) {
+  st = s; $('pc').textContent = 'Connected to ' + s.pc; $('dot').className = 'on';
+  $('clip').textContent = s.clip || 'Copy something on your computer and it shows up here.'; $('copy').disabled = !s.clip;
+  $('got').hidden = !s.files.length;
+  $('files').replaceChildren(...s.files.map(f => {
+    const url = `${base}/file/${f.id}/${encodeURIComponent(f.name)}`, pic = /^image\/(?!svg)/.test(f.mime);
+    const img = pic ? el('a', { href: url + '?view', style: 'padding:0;background:none' }, el('img', { src: url + '?view', alt: '' })) : icon('files');
+    return el('div', { className: 'file' }, img, el('div', {}, el('b', { textContent: f.name, dir: 'auto' }), el('small', { textContent: size(f.size) + (pic ? '. Tap the picture, then hold it to save to Photos.' : '') })), el('a', { href: url, className: f.taken ? 'again' : '', textContent: f.taken ? 'Again' : 'Get', download: f.name }));
+  }));
+}
+function listen() {
+  const s = new EventSource(base + '/events');
+  s.onmessage = e => draw(JSON.parse(e.data));
+  s.onerror = async () => {
+    $('dot').className = ''; $('pc').textContent = 'Looking for your computer';
+    if (s.readyState === 2) { const r = await fetch(base + '/state').catch(() => null); if (r?.status === 410) { $('app').hidden = true; $('gone').hidden = false; $('pc').textContent = 'Not connected'; } else setTimeout(listen, 2500); }
+  };
+}
+listen();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fetch(base + '/state').then(r => r.ok && r.json()).then(s => s && draw(s)).catch(() => {}); });
+$('pick').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const files = [...$('file').files]; $('file').value = ''; let ok = 0;
+  for (const f of files) {
+    const bar = el('i', {}), note = el('small', { textContent: 'Waiting' }), row = el('div', { className: 'file' }, icon(f.type.startsWith('image') ? 'photos' : f.type.startsWith('video') ? 'video' : 'files'), el('div', {}, el('b', { textContent: f.name, dir: 'auto' }), note, el('div', { className: 'meter' }, bar)), el('span', {}));
+    f.row = row; f.bar = bar; f.note = note; $('sending').append(row);
+  }
+  for (const f of files) {
+    const why = await new Promise(done => {
+      const x = new XMLHttpRequest(); x.open('POST', `${base}/upload?name=${encodeURIComponent(f.name)}`); x.setRequestHeader('Content-Type', 'application/octet-stream');
+      x.upload.onprogress = e => { f.bar.style.width = e.loaded / (e.total || 1) * 100 + '%'; f.note.textContent = `Sending, ${size(e.loaded)} of ${size(f.size)}`; };
+      x.onload = () => { let m = ''; try { m = JSON.parse(x.responseText).error; } catch {} done(x.status === 200 ? '' : m || 'Your computer couldn’t save it.'); };
+      x.onerror = () => done('The connection was lost. Keep Tandem open while it sends.'); x.send(f);
+    });
+    if (why) f.note.textContent = why[0].toUpperCase() + why.slice(1); else { ok++; f.note.textContent = 'On your computer'; f.bar.style.width = '100%'; setTimeout(() => f.row.remove(), 5000); }
+  }
+  if (ok) say(ok === 1 ? 'Saved on your computer' : `${ok} files saved on your computer`);
+};
+$('copy').onclick = async () => {
+  const t = st?.clip; if (!t) return;
+  let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch {}
+  if (!ok) { // Safari only offers this older way on a local address
+    const a = el('textarea', { value: t, readOnly: true, style: 'position:fixed;top:0;opacity:0' }); document.body.append(a); a.select(); a.setSelectionRange(0, t.length); ok = document.execCommand('copy'); a.remove();
+  }
+  say(ok ? 'Copied. Paste it anywhere.' : 'Hold the text to copy it.');
+};
+$('send').onclick = async () => {
+  const t = $('text').value; if (!t.trim()) return say('Paste or type something first.');
+  const r = await fetch(base + '/clip', { method: 'POST', body: t }).catch(() => null);
+  if (r?.ok) { $('text').value = ''; say('Ready to paste on your computer'); } else say('Your computer didn’t answer.');
+};
+// If the computer also answers to its name, move there: that address keeps
+// working when the network hands out new numbers, so a home screen icon does too.
+if (!navigator.standalone) fetch(base + '/state').then(r => r.json()).then(async s => {
+  if (!s.local || location.host.includes('.local')) return;
+  const c = new AbortController(); setTimeout(() => c.abort(), 2500);
+  const id = await fetch(s.local + '/ping', { signal: c.signal }).then(r => r.text()).catch(() => '');
+  if (id === s.pcid) location.replace(s.local + base);
+});
+if (navigator.standalone) $('save').hidden = true;
+</script>
+</body></html>

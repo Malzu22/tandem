@@ -1,0 +1,210 @@
+"""Pairs the real Android app, on an emulator, with the real computer program and tries everything.
+usage: python device_test.py Tandem.apk ./tandem log-folder"""
+import hashlib, json, os, re, shutil, struct, subprocess, sys, time, urllib.error, urllib.request
+
+apk, prog, logs = map(os.path.abspath, sys.argv[1:4])
+PKG, W = 'com.malzu.tandem', '/tmp/tandem-test'
+shutil.rmtree(W, ignore_errors=True); os.makedirs(W); os.makedirs(logs, exist_ok=True)
+failed = []
+
+
+def adb(*a, timeout=120):
+    return subprocess.run(['adb', *a], capture_output=True, text=True, errors='replace', timeout=timeout).stdout
+
+
+sh = lambda c, **k: adb('shell', c, **k)
+API = sh('getprop ro.build.version.sdk').strip()
+
+
+def check(name, ok, extra=''):
+    print(('PASS  ' if ok else 'FAIL  ') + name, str(extra)[:600] if extra != '' else '', flush=True)
+    if not ok: failed.append(name)
+    return ok
+
+
+def until(f, secs=30):
+    end = time.time() + secs
+    while True:
+        try: r = f()
+        except Exception as e: r = None; until.why = e
+        if r or time.time() > end: return r
+        time.sleep(.4)
+
+
+def nodes():
+    sh('uiautomator dump /sdcard/ui.xml'); x = sh('cat /sdcard/ui.xml'); out = []
+    for n in re.findall(r'<node [^>]*>', x):
+        t = re.search(r' text="([^"]*)"', n).group(1) or re.search(r' content-desc="([^"]*)"', n).group(1)
+        b = list(map(int, re.findall(r'\d+', re.search(r'bounds="([^"]*)"', n).group(1))))
+        if t: out.append((t.replace('&apos;', "'").replace('&#10;', '\n'), (b[0] + b[2]) // 2, (b[1] + b[3]) // 2))
+    return out
+
+
+def tap(*words, secs=30):
+    def f():
+        l = nodes(); f.seen = [t for t, _, _ in l]
+        for t, x, y in l:
+            if "isn't responding" in t:
+                for t2, x2, y2 in l:
+                    if t2 == 'Wait': sh(f'input tap {x2} {y2}')
+        for w in words:
+            for t, x, y in l:
+                if t.lower() == w.lower(): sh(f'input tap {x} {y}'); return t
+    r = until(f, secs)
+    if not r: print('info  on the screen:', f.seen[:40], flush=True)
+    return r
+
+
+def shot(name):
+    open(f'{logs}/android{API}-{name}.png', 'wb').write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
+
+
+# ---- the computer ----
+def start_pc():
+    global pc, I, URL
+    try: os.remove(W + '/data/running.json')
+    except OSError: pass
+    pc = subprocess.Popen([prog, '-background', '-data', W + '/data', '-hosts', '10.0.2.2'], env=dict(os.environ, HOME=W + '/home'), stderr=open(f'{logs}/computer{API}.log', 'a'))
+    until(lambda: os.path.getsize(W + '/data/running.json') > 5, 10)
+    I = json.load(open(W + '/data/running.json')); URL = f"http://127.0.0.1:{I['port']}/"
+
+
+def call(path, body=None, raw=None, get=False):
+    r = urllib.request.Request(URL + path, data=None if get else raw if raw is not None else json.dumps(body or {}).encode(), headers={'X-Tandem-Token': I['token']})
+    try: return json.loads(urllib.request.urlopen(r, timeout=60).read())
+    except urllib.error.HTTPError as e: raise Exception(path + ': ' + e.read().decode()[:300])
+
+
+def dev():
+    d = call('state', get=True)['devices']; return d[0] if d else {'online': False, 'notifs': []}
+def ask(m, **p): return call(f"phone/{dev()['id']}/{m}", p)
+def img(kind, id, s=200):
+    r = urllib.request.Request(URL + f"img/{kind}?d={dev()['id']}&id={urllib.request.quote(str(id))}&s={s}", headers={'X-Tandem-Token': I['token']})
+    return urllib.request.urlopen(r, timeout=30).read()
+
+
+print('Android API', API)
+sh('settings put global hide_error_dialogs 1'); sh('settings put system screen_off_timeout 1800000'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard')
+check('installs', 'Success' in adb('install', '-r', '-g', apk, timeout=300))
+adb('logcat', '-c')
+start_pc()
+
+# pairing, through the same link that the page after the code opens
+sh(f'am start -W -n {PKG}/app.tandem.MainActivity'); time.sleep(4); shot('1-first')
+u = call('do/pair')['addresses'][0]['url']; code, fp = u.split('/j/')[1].split('#')
+sh(f"am start -a android.intent.action.VIEW -d 'tandem://pair?h=10.0.2.2\\&p=47820\\&c={code}\\&f={fp}' {PKG}")
+if not check('pairs and connects', until(lambda: dev()['online'], 40)): print(adb('logcat', '-d', '-s', 'Tandem:*', 'AndroidRuntime:*')[-3000:])
+until(lambda: dev().get('info'), 10); print('info ', dev().get('name'), dev().get('info'))
+time.sleep(2); shot('2-connected')
+sh('input keyevent HOME')
+
+# notifications
+sh(f'cmd notification allow_listener {PKG}/app.tandem.NotifService')
+check('notification access', until(lambda: dev()['info']['caps']['notifs'], 20))
+sh("cmd notification post -S bigtext -t 'Delivery today' box 'The package arrives at four'")
+n = until(lambda: [n for n in dev()['notifs'] if n['title'] == 'Delivery today'], 20)
+check('a notification reaches the computer', n and n[0]['text'] == 'The package arrives at four', n and n[0])
+if n:
+    check('its app icon', len(img('icon', n[0]['pkg'], 96)) > 200)
+    ask('notif.dismiss', key=n[0]['key']); check('dismissing it on the computer', until(lambda: not [x for x in dev()['notifs'] if x['title'] == 'Delivery today'], 10))
+
+# contacts and texts
+sh('content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:')
+rid = re.findall(r'_id=(\d+)', sh('content query --uri content://com.android.contacts/raw_contacts --projection _id'))[-1]
+D = 'content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:%s ' % rid
+sh(D + "--bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'Lena Ortiz'"); sh(D + '--bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:2105550144 --bind data2:i:2')
+check('contacts', until(lambda: [c for c in ask('contacts') if c['name'] == 'Lena Ortiz' and c['number'].endswith('0144')], 10), getattr(until, 'why', ''))
+adb('emu', 'sms', 'send', '2105550144', 'Hello from the emulator')
+t = until(lambda: [t for t in ask('sms.threads') if 'emulator' in t['snippet']], 25)
+if check('a text arrives, with the name', t and t[0]['name'] == 'Lena Ortiz', t or getattr(until, 'why', '')):
+    ask('sms.send', number=t[0]['numbers'][0], text='Answer from the computer صباح الخير')
+    m = until(lambda: [m for m in ask('sms.messages', thread=t[0]['id']) if m['me']], 15)
+    check('answering from the computer', m and m[-1]['text'].startswith('Answer from the computer صباح'), m)
+
+# calls
+adb('emu', 'gsm', 'call', '2105550144')
+c = until(lambda: (dev().get('call') or {}).get('number') and dev()['call'], 20)
+check('an incoming call shows who it is', c and c['state'] == 'ringing' and c['name'] == 'Lena Ortiz', c)
+ask('call.answer'); check('answering', until(lambda: (dev().get('call') or {}).get('state') == 'active', 15), dev().get('call'))
+ask('call.end'); check('hanging up', until(lambda: not dev().get('call'), 15), dev().get('call'))
+l = until(lambda: ask('calls.log'), 15); check('recent calls', l and l[0]['name'] == 'Lena Ortiz', l and l[0])
+ask('call.dial', number='8305550190'); c = until(lambda: dev().get('call'), 15); check('starting a call', c and c['state'] == 'active' and '0190' in c['number'], c)
+time.sleep(2); ask('call.end'); until(lambda: not dev().get('call'), 15); sh('input keyevent HOME')
+
+# files and photos
+photo = open(os.path.join(os.path.dirname(__file__), 'photo.jpg'), 'rb').read(); blob = os.urandom(30_000_000)
+i = dev()['id']
+t0 = time.time(); r = call(f'send?d={i}&name=big%20file.bin&size={len(blob)}&mime=application/octet-stream', raw=blob); print('info  30 MB in %.1f s' % (time.time() - t0))
+r2 = call(f'send?d={i}&name=lot.jpg&size={len(photo)}&mime=image/jpeg', raw=photo)
+check('sending files to the phone', r['state'] == 'done' and r2['state'] == 'done')
+adb('pull', '/sdcard/Download/Tandem/big file.bin', W + '/back.bin'); adb('pull', '/sdcard/Pictures/Tandem/lot.jpg', W + '/back.jpg')
+check('they arrive identical', open(W + '/back.bin', 'rb').read() == blob and open(W + '/back.jpg', 'rb').read() == photo)
+p = until(lambda: [p for p in ask('photos', offset=0, limit=20) if p['name'] == 'lot.jpg'], 20)
+if check('the photo is in the list', p, getattr(until, 'why', '')):
+    check('its small and large picture', img('thumb', p[0]['id'])[:2] == b'\xff\xd8' and img('photo', p[0]['id'], 1200)[:2] == b'\xff\xd8')
+    ask('photo.get', id=p[0]['id']); f = W + '/home/Downloads/Tandem/lot.jpg'
+    check('saving it on the computer', until(lambda: os.path.exists(f) and open(f, 'rb').read() == photo, 30))
+
+# clipboard, there and back
+adb('root'); time.sleep(3); adb('wait-for-device')
+call('do/clip', {'text': 'copied on the computer ١٢٣', 'device': i}); time.sleep(1)
+before = len([c for c in call('state', get=True)['clips'] if c['from'] != 'pc'])
+sh(f'am start -n {PKG}/app.tandem.ClipActivity')
+c = until(lambda: [c for c in call('state', get=True)['clips'] if c['from'] != 'pc'], 15)
+check('copying both ways', c and c[0]['text'] == 'copied on the computer ١٢٣', c)
+
+# apps, the screen, clicking and typing
+a = ask('apps'); check('the list of apps', any(x['name'] == 'Settings' for x in a), len(a))
+sh(f'settings put secure enabled_accessibility_services {PKG}/app.tandem.TouchService'); sh('settings put secure accessibility_enabled 1')
+check('screen control', until(lambda: dev()['info']['caps']['access'], 20))
+sh('input keyevent HOME'); time.sleep(1)
+ask('app.open', pkg='com.android.settings')
+check('opening an app from the computer', until(lambda: 'com.android.settings' in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 20))
+ask('mirror.start', size=1280, fps=30); time.sleep(2); shot('3-ask')
+tap('Start', 'Start now', 'Share screen', 'Start recording', 'Share entire screen'); on = until(lambda: (dev().get('mirror') or {}).get('state') == 'on', 20)
+check('sharing the screen', on, dev().get('mirror'))
+until(lambda: dev()['info']['caps']['access'], 20)
+
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=shutil.which('google-chrome'), args=['--no-sandbox', '--disable-gpu'])
+    g = b.new_context(viewport={'width': 1240, 'height': 800}).new_page(); con = []
+    g.on('console', lambda m: con.append(m.text)); g.on('pageerror', lambda e: con.append('ERROR ' + str(e)))
+    g.goto(URL + '?k=' + I['token']); g.wait_for_timeout(1500); g.screenshot(path=f'{logs}/android{API}-computer-home.png')
+    g.evaluate("go('messages')"); g.wait_for_timeout(1500); g.locator('.row').first.click(); g.wait_for_timeout(1500); g.screenshot(path=f'{logs}/android{API}-computer-texts.png')
+    g.evaluate("go('apps')"); g.wait_for_timeout(4000); g.screenshot(path=f'{logs}/android{API}-computer-apps.png')
+    g.evaluate("go('screen')"); ok = until(lambda: g.evaluate('view.frames') > 0, 20); g.wait_for_timeout(1500)
+    check('the phone’s screen appears in the window', ok, con[-3:]); g.screenshot(path=f'{logs}/android{API}-computer-screen.png')
+    lit = g.evaluate("(()=>{const c=document.querySelector('.device canvas');if(!c)return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let s=new Set();for(let i=0;i<d.length;i+=4004)s.add(d[i]>>4<<8|d[i+1]>>4<<4|d[i+2]>>4);return s.size})()")
+    check('it is a real picture', lit > 3, f'{lit} colours')
+    if ok:
+        q = g.locator('.device canvas').bounding_box()
+        f0 = g.evaluate('view.frames'); g.mouse.move(q['x'] + q['width'] / 2, q['y'] + q['height'] * .75); g.mouse.down()
+        for k in range(12): g.mouse.move(q['x'] + q['width'] / 2, q['y'] + q['height'] * (.75 - k * .035)); g.wait_for_timeout(25)
+        g.mouse.up(); g.wait_for_timeout(1500); check('dragging scrolls the phone', g.evaluate('view.frames') - f0 > 5, g.evaluate('view.frames') - f0)
+        g.screenshot(path=f'{logs}/android{API}-computer-scrolled.png')
+        # Android's own search box, to click and type in
+        sh('am start -a android.settings.APP_SEARCH_SETTINGS'); g.wait_for_timeout(4000); g.locator('.device canvas').focus(); g.keyboard.type('battery', delay=60); g.wait_for_timeout(2500)
+        g.keyboard.press('Backspace'); g.wait_for_timeout(800); g.screenshot(path=f'{logs}/android{API}-computer-typed.png')
+        typed = [t for t, _, _ in nodes()]; check('typing on the phone', 'batter' in typed, typed[:12]); until(lambda: dev()['info']['caps']['access'], 20)
+        g.evaluate("view.leave && 0"); g.locator('.tools button').nth(1).click(); g.wait_for_timeout(2500)
+        check('the home button', 'launcher' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower())
+        sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); ask('app.open', pkg='com.android.settings'); g.wait_for_timeout(4000)
+        w = g.evaluate("[document.querySelector('.device canvas').width,document.querySelector('.device canvas').height]"); check('turning the phone', w[0] > w[1], w); g.screenshot(path=f'{logs}/android{API}-computer-turned.png')
+        sh('settings put system user_rotation 0'); g.wait_for_timeout(2500)
+    bad = [c for c in con if 'ERROR' in c or 'Failed to load' not in c and 'video' not in c]; check('no errors in the window', not bad, bad[:4])
+    b.close()
+ask('mirror.stop'); check('stopping', until(lambda: (dev().get('mirror') or {}).get('state') == 'off', 15))
+
+# staying connected
+pc.kill(); pc.wait(); time.sleep(4); start_pc(); check('reconnects after the computer restarts', until(lambda: dev()['online'], 45))
+sh('svc wifi disable'); sh('svc data disable'); time.sleep(3); sh('svc wifi enable'); sh('svc data enable')
+time.sleep(6); check('reconnects after the network drops', until(lambda: dev()['online'] and ask('apps'), 90), getattr(until, 'why', ''))
+sh(f'am start -n {PKG}/app.tandem.MainActivity'); time.sleep(3); shot('4-end')
+call('do/forget', {'device': dev()['id']}); time.sleep(3); shot('5-removed'); check('removing the phone disconnects it', 'Scan the code' in [t for t, _, _ in nodes()])
+
+log = adb('logcat', '-d'); open(f'{logs}/android{API}-logcat.txt', 'w').write('\n'.join(l for l in log.splitlines() if 'Tandem' in l or 'AndroidRuntime' in l or 'tandem' in l)[-300000:])
+crash = [l for l in log.splitlines() if f'Process: {PKG}' in l]; check('never crashed', not crash, crash)
+pc.kill()
+print(f'\n{len(failed)} failed: {failed}' if failed else '\nEverything passed')
+sys.exit(1 if failed else 0)

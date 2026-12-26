@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tandem</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<nav id="rail" aria-label="Quick access">
+  <div id="clock" role="timer"></div>
+  <div id="power"></div>
+  <div id="recent"></div>
+  <button id="homeBtn" class="railbtn" title="Home (Esc)" aria-label="Home"><svg><use href="icons.svg#home"/></svg></button>
+</nav>
+<main id="main"></main>
+<section id="callbar" hidden></section>
+<div id="toasts" role="status" aria-live="polite"></div>
+<div id="drop" hidden><div><svg><use href="icons.svg#files"/></svg><b>Drop to send to your phone</b></div></div>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page">#F7FAFB</color>
+    <string name="touch_about">Lets you click, scroll and type on this phone from your computer while you share its screen. Tandem only uses it for that, and only with the computer you connected.</string>
+    <style name="Tandem" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:statusBarColor">#1C2A57</item>
+        <item name="android:navigationBarColor">@color/page</item>
+        <item name="android:colorAccent">#00744F</item>
+    </style>
+    <style name="Tandem.Clear" parent="android:Theme.Translucent.NoTitleBar" />
+</resources>
