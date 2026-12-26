@@ -32,7 +32,7 @@ def until(f, secs=30):
 
 
 def nodes():
-    sh('uiautomator dump /sdcard/ui.xml'); x = sh('cat /sdcard/ui.xml'); out = []
+    sh('rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml'); x = sh('cat /sdcard/ui.xml'); out = []
     for n in re.findall(r'<node [^>]*>', x):
         t = re.search(r' text="([^"]*)"', n).group(1) or re.search(r' content-desc="([^"]*)"', n).group(1)
         b = list(map(int, re.findall(r'\d+', re.search(r'bounds="([^"]*)"', n).group(1))))
@@ -120,13 +120,13 @@ check('contacts', until(lambda: [c for c in ask('contacts') if c['name'] == 'Len
 adb('emu', 'sms', 'send', '2105550144', 'Hello from the emulator')
 t = until(lambda: [t for t in ask('sms.threads') if 'emulator' in t['snippet']], 25)
 if check('a text arrives, with the name', t and t[0]['name'] == 'Lena Ortiz', t or getattr(until, 'why', '')):
-    do('sms.send', number=t[0]['numbers'][0], text='Answer from the computer صباح الخير')
-    m = until(lambda: [m for m in ask('sms.messages', thread=t[0]['id']) if m['me']], 15)
-    check('answering from the computer', m and m[-1]['text'].startswith('Answer from the computer صباح'), m)
     n = until(lambda: [n for n in dev()['notifs'] if ('emulator' in n['text'] or n['title'] == 'Lena Ortiz') and any(a.get('reply') for a in n.get('actions', []))], 20)
     if check('the text also shows as a notification that can be answered', n, [(x['pkg'], x['title'], x['text'][:60], len(x.get('actions') or [])) for x in dev()['notifs']]):
         do('notif.action', key=n[0]['key'], i=[a['i'] for a in n[0]['actions'] if a.get('reply')][0], text='Answered from the notification')
         check('answering the notification', until(lambda: [m for m in ask('sms.messages', thread=t[0]['id']) if m['me'] and m['text'] == 'Answered from the notification'], 20))
+    do('sms.send', number=t[0]['numbers'][0], text='Answer from the computer صباح الخير')
+    m = until(lambda: [m for m in ask('sms.messages', thread=t[0]['id']) if m['text'].startswith('Answer from')], 15)
+    check('answering from the computer', m and [x for x in m if x['text'] == 'Answer from the computer صباح الخير'], m)
 
 # calls
 adb('emu', 'gsm', 'call', '2105550144')
@@ -219,7 +219,7 @@ with sync_playwright() as p:
         # Android's own search box, to click and type in
         sh('am start -a android.settings.APP_SEARCH_SETTINGS'); g.wait_for_timeout(4000); g.locator('.device canvas').focus(); g.keyboard.type('battery', delay=60); g.wait_for_timeout(2500)
         g.keyboard.press('Backspace'); g.wait_for_timeout(800); g.screenshot(path=f'{logs}/android{API}-computer-typed.png')
-        typed = [t for t, _, _ in nodes()]; check('typing on the phone', 'batter' in typed, typed[:12]); time.sleep(4); until(lambda: dev()['info']['caps']['access'], 20)
+        typed = until(lambda: [t for t, _, _ in nodes()], 40) or []; check('typing on the phone', 'batter' in typed, typed[:12]); time.sleep(4); until(lambda: dev()['info']['caps']['access'], 20)
         g.evaluate("view.leave && 0"); g.locator('.tools button').nth(1).click(); g.wait_for_timeout(2500)
         check('the home button', 'launcher' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower())
         do('app.open', pkg='com.android.settings'); g.wait_for_timeout(1500); sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); sh('cmd window user-rotation lock 1'); g.wait_for_timeout(5000)

@@ -255,7 +255,9 @@ func (s *Shell) Toast(title, text string) {
 	s.init()
 	select {
 	case <-s.impl.ready:
-		s.notifyIcon(1, 0x10, title, text)
+		if !s.notifyIcon(1, 0x10, title, text) {
+			log.Print("Windows didn't take a pop-up")
+		}
 	default:
 	}
 }

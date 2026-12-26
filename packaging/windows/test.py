@@ -62,6 +62,6 @@ call('do/settings', {**state()['settings'], 'startWithPC': True}); check('start 
 call('do/settings', {**state()['settings'], 'startWithPC': False}); check('start with Windows: off', startup() is None)
 two = subprocess.Popen([exe, '-data', data]); check('a second start only shows the first one', two.wait(20) == 0 and pc.poll() is None)
 call('do/quit'); check('quits', until(lambda: pc.poll() is not None, 15)); s.kill()
-print(open(os.path.join(data, 'tandem.log'), encoding='utf8').read()[-1500:])
+log = open(os.path.join(data, 'tandem.log'), encoding='utf8').read(); check('Windows accepts the pop-ups', "didn't take" not in log and "couldn't add" not in log); print(log[-1500:])
 print('failed:', failed) if failed else print('Everything passed')
 sys.exit(1 if failed else 0)

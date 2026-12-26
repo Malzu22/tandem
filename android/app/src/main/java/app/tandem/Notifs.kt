@@ -74,7 +74,7 @@ class NotifService : NotificationListenerService() {
         val rank = Ranking()
         val quiet = currentRanking?.getRanking(s.key, rank) == true && rank.importance in 1..2
         return json("key" to s.key, "pkg" to s.packageName, "app" to app, "title" to title, "text" to text.take(3000), "time" to s.postTime,
-            "kind" to n.category, "ongoing" to (s.isOngoing || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0), "silent" to quiet,
+            "kind" to n.category, "ongoing" to (s.isOngoing || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0), "silent" to (quiet || said.isNotEmpty() && said.last().first == null),
             "actions" to n.actions?.withIndex()?.filter { !it.value.title.isNullOrBlank() }?.toJson { (i, a) -> json("i" to i, "title" to a.title.toString(), "reply" to (reply(a) != null)) })
     }
 
