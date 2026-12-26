@@ -103,7 +103,8 @@ class NotifService : NotificationListenerService() {
         val c = player
         val m = c?.metadata
         val s = c?.playbackState
-        if (c == null || m == null) { if (lastMedia != "" || force) { lastMedia = ""; Link.send("media") }; return }
+        val going = s != null && s.state != PlaybackState.STATE_NONE && s.state != PlaybackState.STATE_STOPPED && s.state != PlaybackState.STATE_ERROR
+        if (c == null || m == null || !going) { if (lastMedia != "" || force) { lastMedia = ""; Link.send("media") }; return }
         val on = s?.state == PlaybackState.STATE_PLAYING
         val title = m.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE) ?: m.getString(MediaMetadata.METADATA_KEY_TITLE) ?: ""
         val artist = m.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: m.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) ?: m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
@@ -129,7 +130,7 @@ class NotifService : NotificationListenerService() {
         @Volatile private var artBitmap: Bitmap? = null
         @Volatile private var artUri: String? = null
 
-        fun allowed() = (Settings.Secure.getString(App.app.contentResolver, "enabled_notification_listeners") ?: "").contains(App.app.packageName + "/")
+        fun allowed() = live != null || (Settings.Secure.getString(App.app.contentResolver, "enabled_notification_listeners") ?: "").contains(App.app.packageName + "/")
         private fun need(): NotifService = live ?: throw Problem("permission:notifs")
 
         fun sendAll() {

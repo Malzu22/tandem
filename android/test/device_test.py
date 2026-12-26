@@ -123,6 +123,10 @@ if check('a text arrives, with the name', t and t[0]['name'] == 'Lena Ortiz', t 
     do('sms.send', number=t[0]['numbers'][0], text='Answer from the computer صباح الخير')
     m = until(lambda: [m for m in ask('sms.messages', thread=t[0]['id']) if m['me']], 15)
     check('answering from the computer', m and m[-1]['text'].startswith('Answer from the computer صباح'), m)
+    n = until(lambda: [n for n in dev()['notifs'] if 'emulator' in n['text'] and any(a.get('reply') for a in n.get('actions', []))], 20)
+    if check('the text also shows as a notification that can be answered', n, [x['title'] for x in dev()['notifs']]):
+        do('notif.action', key=n[0]['key'], i=[a['i'] for a in n[0]['actions'] if a.get('reply')][0], text='Answered from the notification')
+        check('answering the notification', until(lambda: [m for m in ask('sms.messages', thread=t[0]['id']) if m['me'] and m['text'] == 'Answered from the notification'], 20))
 
 # calls
 adb('emu', 'gsm', 'call', '2105550144')
@@ -148,6 +152,13 @@ if check('the photo is in the list', p, getattr(until, 'why', '')):
     do('photo.get', id=p[0]['id']); f = W + '/home/Downloads/Tandem/lot.jpg'
     check('saving it on the computer', until(lambda: os.path.exists(f) and open(f, 'rb').read() == photo, 30))
 
+# sharing from another app
+sh("am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'shared from an app' -n %s/app.tandem.ShareActivity" % PKG)
+check('sharing text', until(lambda: call('state', get=True)['clips'] and call('state', get=True)['clips'][0]['text'] == 'shared from an app', 15))
+if p:
+    sh('am start -a android.intent.action.SEND -t image/jpeg --eu android.intent.extra.STREAM content://media/external/images/media/%s --grant-read-uri-permission -n %s/app.tandem.ShareActivity' % (p[0]['id'][1:], PKG))
+    f2 = W + '/home/Downloads/Tandem/lot (2).jpg'; check('sharing a photo', until(lambda: os.path.exists(f2) and open(f2, 'rb').read() == photo, 25))
+
 # clipboard, there and back
 adb('root'); time.sleep(3); adb('wait-for-device')
 call('do/clip', {'text': 'copied on the computer ١٢٣', 'device': i}); time.sleep(1)
@@ -155,6 +166,23 @@ before = len([c for c in call('state', get=True)['clips'] if c['from'] != 'pc'])
 sh(f'am start -n {PKG}/app.tandem.ClipActivity')
 c = until(lambda: [c for c in call('state', get=True)['clips'] if c['from'] != 'pc'], 15)
 check('copying both ways', c and c[0]['text'] == 'copied on the computer ١٢٣', c)
+
+# music: a web page that plays a sound stands in for a music app
+import http.server, threading, wave, math, functools
+os.makedirs(W + '/web'); wv = wave.open(W + '/web/t.wav', 'wb'); wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(8000)
+wv.writeframes(b''.join(struct.pack('<h', int(3000 * math.sin(i / 6))) for i in range(8000 * 60))); wv.close()
+open(W + '/web/index.html', 'w').write("<title>Song</title><audio id=a src=t.wav autoplay loop></audio><script>navigator.mediaSession.metadata=new MediaMetadata({title:'Paper Lanterns',artist:'The Long Drive'});a.play()</script>")
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', 8077), functools.partial(Q, directory=W + '/web')).serve_forever, daemon=True).start()
+sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run --autoplay-policy=no-user-gesture-required' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line"); sh('am set-debug-app --persistent com.android.chrome')
+sh('am start -a android.intent.action.VIEW -d http://10.0.2.2:8077/index.html com.android.chrome')
+m = until(lambda: (dev().get('media') or {}).get('playing') and dev()['media'], 45); check('what is playing', m and m['title'] == 'Paper Lanterns', m or dev().get('media'))
+if not m: shot('music')
+else:
+    do('media.cmd', cmd='pause'); check('pausing it', until(lambda: not dev()['media']['playing'], 10)); do('media.cmd', cmd='play'); check('playing it', until(lambda: dev()['media']['playing'], 10)); do('media.cmd', cmd='pause')
+do('volume.set', v=11); check('volume', until(lambda: dev()['info']['volume'] == 11, 10), dev()['info']['volume'])
+do('ring', on=True); check('find my phone rings', until(lambda: 'com.malzu.tandem' in sh('dumpsys audio | grep -i "state:started"') or 'state:started' in sh('dumpsys audio | grep USAGE_ALARM'), 10)); do('ring', on=False)
 
 # apps, the screen, clicking and typing
 a = ask('apps'); check('the list of apps', any(x['name'] == 'Settings' for x in a), len(a))
@@ -166,7 +194,7 @@ check('opening an app from the computer', until(lambda: 'com.android.settings' i
 do('mirror.start', size=1280, fps=30); time.sleep(2); shot('3-ask')
 tap('Start', 'Start now', 'Share screen', 'Start recording', 'Share entire screen'); on = until(lambda: (dev().get('mirror') or {}).get('state') == 'on', 20)
 check('sharing the screen', on, dev().get('mirror'))
-until(lambda: dev()['info']['caps']['access'], 20)
+time.sleep(4); until(lambda: dev()['info']['caps']['access'], 20)
 
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
@@ -192,19 +220,22 @@ with sync_playwright() as p:
         typed = [t for t, _, _ in nodes()]; check('typing on the phone', 'batter' in typed, typed[:12]); until(lambda: dev()['info']['caps']['access'], 20)
         g.evaluate("view.leave && 0"); g.locator('.tools button').nth(1).click(); g.wait_for_timeout(2500)
         check('the home button', 'launcher' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower())
-        sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); do('app.open', pkg='com.android.settings'); g.wait_for_timeout(4000)
+        do('app.open', pkg='com.android.settings'); g.wait_for_timeout(1500); sh('cmd window user-rotation lock 1'); g.wait_for_timeout(5000)
         w = g.evaluate("[document.querySelector('.device canvas').width,document.querySelector('.device canvas').height]"); check('turning the phone', w[0] > w[1], w); g.screenshot(path=f'{logs}/android{API}-computer-turned.png')
-        sh('settings put system user_rotation 0'); g.wait_for_timeout(2500)
+        sh('cmd window user-rotation lock 0'); g.wait_for_timeout(2500)
     bad = [c for c in con if 'ERROR' in c or 'Failed to load' not in c and 'video' not in c]; check('no errors in the window', not bad, bad[:4])
     b.close()
 do('mirror.stop'); check('stopping', until(lambda: (dev().get('mirror') or {}).get('state') == 'off', 15))
 
 # staying connected
+sh('input keyevent KEYCODE_SLEEP'); sh('dumpsys battery unplug'); time.sleep(2); print('info ', sh('dumpsys deviceidle force-idle').strip()); time.sleep(30)
+sh("cmd notification post -S bigtext -t 'While asleep' box2 'still here'"); check('stays connected while the phone sleeps', until(lambda: [n for n in dev()['notifs'] if n['title'] == 'While asleep'], 15) and dev()['online'])
+sh('dumpsys deviceidle unforce'); sh('dumpsys battery reset'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard')
 pc.kill(); pc.wait(); time.sleep(4); start_pc(); check('reconnects after the computer restarts', until(lambda: dev()['online'], 45))
 sh('svc wifi disable'); sh('svc data disable'); time.sleep(3); sh('svc wifi enable'); sh('svc data enable')
 time.sleep(6); check('reconnects after the network drops', until(lambda: dev()['online'] and ask('apps'), 90), getattr(until, 'why', ''))
 sh(f'am start -n {PKG}/app.tandem.MainActivity'); time.sleep(3); shot('4-end')
-call('do/forget', {'device': dev()['id']}); time.sleep(3); shot('5-removed'); check('removing the phone disconnects it', 'Scan the code' in [t for t, _, _ in nodes()])
+call('do/forget', {'device': dev()['id']}); time.sleep(3); shot('5-removed'); check('removing the phone disconnects it', until(lambda: 'Scan the code' in [t for t, _, _ in nodes()], 20))
 
 log = adb('logcat', '-d'); open(f'{logs}/android{API}-logcat.txt', 'w').write('\n'.join(l for l in log.splitlines() if 'Tandem' in l or 'AndroidRuntime' in l or 'tandem' in l)[-300000:])
 crash = [l for l in log.splitlines() if f'Process: {PKG}' in l]; check('never crashed', not crash, crash)

@@ -136,7 +136,7 @@ function go(name, arg) {
   fill($('#main'), view.el);
   view.update?.();
   drawRail();
-  view.el.querySelector('[autofocus]')?.focus();
+  view.el.querySelector('[data-focus]')?.focus();
 }
 async function ringPhone() {
   if (await attempt(ask('ring', { on: true }))) {
@@ -331,7 +331,7 @@ VIEWS.messages = arg => {
   async function compose(to) {
     open = { id: null }; drawList();
     const hits = h('div', { style: 'flex:1;overflow:auto;padding:0 12px' });
-    const who = h('input', { placeholder: 'Name or number', autofocus: true, oninput: find, onkeydown: e => { if (e.key === 'Enter' && digits(who.value).length > 2) start('', digits(who.value)); } });
+    const who = h('input', { placeholder: 'Name or number', 'data-focus': true, oninput: find, onkeydown: e => { if (e.key === 'Enter' && digits(who.value).length > 2) start('', digits(who.value)); } });
     const start = (name, number) => { const old = threads?.find(t => t.numbers.length === 1 && digits(t.numbers[0]).slice(-9) === digits(number).slice(-9)); show(old || { id: null, name, numbers: [number], snippet: '', date: Date.now() }); if (!old) fill(log, empty('messages', name || number, 'Write the first text below.')); };
     async function find() {
       const v = who.value.toLowerCase(), all = await getContacts().catch(() => []);
@@ -373,7 +373,7 @@ VIEWS.music = () => {
 
 // ---- maps ----
 VIEWS.maps = () => {
-  const to = h('input', { placeholder: 'Address or place', autofocus: true, 'aria-label': 'Where to', onkeydown: e => e.key === 'Enter' && start('drive') });
+  const to = h('input', { placeholder: 'Address or place', 'data-focus': true, 'aria-label': 'Where to', onkeydown: e => e.key === 'Enter' && start('drive') });
   const start = mode => { const q = to.value.trim(); if (!q && mode) return toast('Type where you’re going first.', true); if (q) remember(q); startScreen({ maps: { q, mode } }); };
   const past = () => { try { return JSON.parse(store('places') || '[]'); } catch { return []; } };
   const remember = q => store('places', JSON.stringify([q, ...past().filter(x => x !== q)].slice(0, 8)));
@@ -469,7 +469,7 @@ VIEWS.alerts = key => {
 VIEWS.apps = () => {
   let all = null, q = '';
   const grid = h('div.appgrid'), body = h('div.body', grid);
-  const search = h('input', { placeholder: 'Search apps', autofocus: true, oninput: e => { q = e.target.value.toLowerCase(); draw(); }, onkeydown: e => { if (e.key === 'Enter') grid.querySelector('button')?.click(); } });
+  const search = h('input', { placeholder: 'Search apps', 'data-focus': true, oninput: e => { q = e.target.value.toLowerCase(); draw(); }, onkeydown: e => { if (e.key === 'Enter') grid.querySelector('button')?.click(); } });
   function draw() {
     const l = all.filter(a => a.name.toLowerCase().includes(q));
     fill(grid, l.map(a => h('button', { onclick: () => startScreen({ pkg: a.pkg }), title: `Open ${a.name}` }, picture('app', img('icon', a.pkg, 144)), h('span.cut', { dir: 'auto' }, a.name))));
@@ -625,7 +625,7 @@ addEventListener('drop', e => { e.preventDefault(); dragging = 0; $('#drop').hid
 // ---- clipboard ----
 VIEWS.clipboard = () => {
   const list = h('div.clips'); let sig = '';
-  const box = h('textarea', { rows: 3, placeholder: `Type or paste something to put on ${dev.name}`, dir: 'auto', autofocus: true });
+  const box = h('textarea', { rows: 3, placeholder: `Type or paste something to put on ${dev.name}`, dir: 'auto', 'data-focus': true });
   const el = page('Clipboard', null, h('div.body', h('div', { style: 'max-width:820px;margin:0 auto' }, h('div.field', { style: 'align-items:flex-start' }, box),
     h('div', { style: 'display:flex;gap:16px;align-items:center;margin-top:12px' }, btn('Send to phone', 'send', async () => { if (box.value && await attempt(act('clip', { text: box.value, device: dev.id }), 'Ready to paste on your phone')) box.value = ''; }, 'go'),
       h('p', { style: 'color:var(--ink2);flex:1' }, S.settings.autoClip ? (dev.kind === 'iphone' ? 'What you copy here also shows up on the iPhone page.' : 'What you copy on this computer is ready to paste on your phone.') : 'Automatic copying is off. You can turn it on in Settings.')), list)));

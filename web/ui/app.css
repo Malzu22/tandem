@@ -117,7 +117,7 @@ button.row:hover, .row.hover:hover { background: var(--soft); }
 .badge { background: var(--blue); color: #fff; min-width: 24px; height: 24px; border-radius: 12px; font-size: 15px; line-height: 26px; text-align: center; padding: 0 7px; font-weight: 700; }
 .face { width: 48px; height: 48px; border-radius: 24px; flex: none; display: grid; place-items: center; background: var(--f, var(--slate)); color: #fff; font-weight: 700; font-size: 18px; padding-top: 3px; overflow: hidden; }
 .face svg { font-size: 22px; margin-top: -3px; }
-.app { width: 48px; height: 48px; border-radius: 13px; flex: none; object-fit: cover; background: var(--soft2); }
+.app { width: 48px; height: 48px; flex: none; object-fit: contain; }
 .miss h3 { color: var(--bad); }
 .empty { height: 100%; min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 30px; color: var(--ink2); }
 .empty > svg { font-size: 52px; }
@@ -181,7 +181,7 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 23px; height:
 .appgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 24px 10px; padding-top: 8px; }
 .appgrid button { display: flex; flex-direction: column; align-items: center; gap: 9px; font-size: 16px; font-weight: 600; min-width: 0; }
 .appgrid span { max-width: 100%; }
-.appgrid .app { width: 70px; height: 70px; border-radius: 19px; transition: transform .12s; }
+.appgrid .app { width: 70px; height: 70px; transition: transform .12s; }
 .appgrid button:hover .app { transform: scale(1.06); }
 .viewer { position: fixed; inset: 0; z-index: 8; background: rgba(5,9,19,.95); color: #fff; display: flex; flex-direction: column; }
 .viewer .stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 90px; }
