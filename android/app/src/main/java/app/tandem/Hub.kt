@@ -193,7 +193,9 @@ object Hub {
     private var oldVolume = -1
     private val quiet = Runnable { ring(false) }
 
-    fun ring(on: Boolean) = App.main.post {
+    fun ring(on: Boolean) { App.main.post { doRing(on) } }
+
+    private fun doRing(on: Boolean) {
         val a = ctx.getSystemService(AudioManager::class.java)
         val nm = ctx.getSystemService(NotificationManager::class.java)
         App.main.removeCallbacks(quiet)
@@ -201,7 +203,7 @@ object Hub {
         player = null
         if (oldVolume >= 0) { runCatching { a.setStreamVolume(AudioManager.STREAM_ALARM, oldVolume, 0) }; oldVolume = -1 }
         nm.cancel(21)
-        if (!on) return@post
+        if (!on) return
         oldVolume = a.getStreamVolume(AudioManager.STREAM_ALARM)
         runCatching { a.setStreamVolume(AudioManager.STREAM_ALARM, a.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0) }
         val sound = RingtoneManager.getActualDefaultRingtoneUri(ctx, RingtoneManager.TYPE_RINGTONE) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
