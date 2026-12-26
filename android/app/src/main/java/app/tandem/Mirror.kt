@@ -52,7 +52,7 @@ class MirrorService : Service() {
     private var surface: Surface? = null
     @Volatile private var wire: Wire? = null
     @Volatile private var ended = false
-    @Volatile private var lastFrame = 0L
+    @Volatile private var lastKey = 0L
     private var w = 0
     private var h = 0
     private var awake: PowerManager.WakeLock? = null
@@ -177,20 +177,31 @@ class MirrorService : Service() {
                 head.clear()
                 head.put((if (config) 1 else if (key) 2 else 0).toByte()).putLong(info.presentationTimeUs)
                 (wire ?: break).write(2, head.array(), data)
-                lastFrame = SystemClock.elapsedRealtime()
+                if (key) lastKey = SystemClock.elapsedRealtime()
             }
         } catch (e: Exception) {
             if (!ended && codec === c) { Log.w("Tandem", "video", e); App.main.post { end("the connection was lost") } }
         }
     }
 
-    /** A window opened on the computer: send a full picture now, even if nothing on the screen moves. */
+    private var asked = 0L // when the computer started waiting for a full picture
+
+    /**
+     * A window on the computer is waiting for a full picture. The encoder only makes one when
+     * something is drawn, so a screen where nothing moves has to be drawn again. The computer
+     * keeps asking until it has one.
+     */
     private fun fullPicture() {
         val c = codec ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (lastKey > asked || asked == 0L) asked = now
+        if (now - asked > 2500) { asked = now; begin(); return }
         runCatching { c.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) }) }
         App.main.postDelayed({
-            if (!ended && codec === c && SystemClock.elapsedRealtime() - lastFrame > 120) runCatching { display?.surface = null; display?.surface = surface }
-        }, 150)
+            if (ended || codec !== c || lastKey > now) return@postDelayed
+            runCatching { display?.surface = null }
+            App.main.postDelayed({ if (!ended && codec === c) runCatching { display?.surface = surface } }, 70)
+        }, 200)
     }
 
     private fun end(why: String) {

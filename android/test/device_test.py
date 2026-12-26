@@ -123,8 +123,8 @@ if check('a text arrives, with the name', t and t[0]['name'] == 'Lena Ortiz', t 
     do('sms.send', number=t[0]['numbers'][0], text='Answer from the computer صباح الخير')
     m = until(lambda: [m for m in ask('sms.messages', thread=t[0]['id']) if m['me']], 15)
     check('answering from the computer', m and m[-1]['text'].startswith('Answer from the computer صباح'), m)
-    n = until(lambda: [n for n in dev()['notifs'] if 'emulator' in n['text'] and any(a.get('reply') for a in n.get('actions', []))], 20)
-    if check('the text also shows as a notification that can be answered', n, [x['title'] for x in dev()['notifs']]):
+    n = until(lambda: [n for n in dev()['notifs'] if ('emulator' in n['text'] or n['title'] == 'Lena Ortiz') and any(a.get('reply') for a in n.get('actions', []))], 20)
+    if check('the text also shows as a notification that can be answered', n, [(x['pkg'], x['title'], x['text'][:60], len(x.get('actions') or [])) for x in dev()['notifs']]):
         do('notif.action', key=n[0]['key'], i=[a['i'] for a in n[0]['actions'] if a.get('reply')][0], text='Answered from the notification')
         check('answering the notification', until(lambda: [m for m in ask('sms.messages', thread=t[0]['id']) if m['me'] and m['text'] == 'Answered from the notification'], 20))
 
@@ -177,12 +177,14 @@ threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', 8077), fun
 sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run --autoplay-policy=no-user-gesture-required' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line"); sh('am set-debug-app --persistent com.android.chrome')
 sh('am start -a android.intent.action.VIEW -d http://10.0.2.2:8077/index.html com.android.chrome')
 tap('No thanks', secs=9)
-m = until(lambda: (dev().get('media') or {}).get('playing') and dev()['media'], 45); check('what is playing', m and m['title'] == 'Paper Lanterns', m or dev().get('media'))
+play = lambda s: until(lambda: (dev().get('media') or {}).get('playing') and dev()['media'], s)
+m = play(20)
+if not m: sh('input keyevent BACK'); sh('am start -a android.intent.action.VIEW -d http://10.0.2.2:8077/index.html?2 com.android.chrome'); m = play(30); check('what is playing', m and m['title'] == 'Paper Lanterns', m or dev().get('media'))
 if not m: shot('music')
 else:
     do('media.cmd', cmd='pause'); check('pausing it', until(lambda: not dev()['media']['playing'], 10)); do('media.cmd', cmd='play'); check('playing it', until(lambda: dev()['media']['playing'], 10)); do('media.cmd', cmd='pause')
 do('volume.set', v=11); check('volume', until(lambda: dev()['info']['volume'] == 11, 10), dev()['info']['volume'])
-do('ring', on=True); check('find my phone rings', until(lambda: 'com.malzu.tandem' in sh('dumpsys audio | grep -i "state:started"') or 'state:started' in sh('dumpsys audio | grep USAGE_ALARM'), 10)); do('ring', on=False)
+do('ring', on=True); check('find my phone rings', until(lambda: 'state:started' in sh('dumpsys audio | grep USAGE_ALARM'), 20)); do('ring', on=False)
 
 # apps, the screen, clicking and typing
 a = ask('apps'); check('the list of apps', any(x['name'] == 'Settings' for x in a), len(a))

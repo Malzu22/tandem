@@ -195,7 +195,7 @@ VIEWS.home = () => {
         if (dev.media) cards.push(nowPlaying());
         for (const n of real(dev.notifs).slice(0, 4 - cards.length)) cards.push(h('button.card', { onclick: () => go('alerts', n.key) },
           h('div', { style: 'display:flex;gap:13px;align-items:flex-start' }, picture('app', img('icon', n.pkg, 96)),
-            h('div', { style: 'min-width:0;flex:1' }, h('h3.cut', { dir: 'auto', style: 'font-size:18px;line-height:1.3' }, n.title || n.app), h('p.two', { dir: 'auto', style: 'color:var(--ink2);line-height:1.3' }, n.text)))));
+            h('div', { style: 'min-width:0;flex:1' }, h('h3.cut', { dir: 'auto', style: 'font-size:18px;line-height:1.3' }, n.title || n.app), h('p.two', { dir: 'auto', style: 'color:var(--ink2);line-height:1.3;white-space:pre-line' }, n.text)))));
         if (!cards.length) cards.push(h('div.card', h('h3', { style: 'font-size:20px;line-height:1.3' }, 'All quiet'), h('p', { style: 'margin-top:6px;color:var(--ink2)' }, 'New messages, music and directions from your phone show up here.')));
       }
       fill(glance, cards);

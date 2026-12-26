@@ -78,6 +78,13 @@ func (s *session) watch() *videoView {
 	return v
 }
 
+// waiting reports whether a view still has no complete picture to start from.
+func (s *session) waiting(v *videoView) bool {
+	s.vmu.Lock()
+	defer s.vmu.Unlock()
+	return v.need
+}
+
 func (s *session) unwatch(v *videoView) {
 	s.vmu.Lock()
 	delete(s.viewers, v)

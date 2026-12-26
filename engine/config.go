@@ -46,6 +46,8 @@ type config struct {
 	PCID     string    `json:"pcid"`
 	Settings Settings  `json:"settings"`
 	Devices  []*Device `json:"devices"`
+	Port     int       `json:"port,omitempty"` // the one that worked last time
+	Told     bool      `json:"told"`           // knows that closing the window doesn't quit
 }
 
 func loadConfig(dir string, defaults Settings) (*config, error) {

@@ -32,7 +32,7 @@ func (f *fakeDesktop) Quit()                             {}
 func start(t *testing.T) (*Engine, *fakeDesktop) {
 	t.Helper()
 	d := &fakeDesktop{clip: make(chan string, 10)}
-	e, err := New(Options{DataDir: t.TempDir(), Port: 40000 + int(time.Now().UnixNano()/1000%9000)*2, Desktop: d, Hosts: []string{"127.0.0.1"},
+	e, err := New(Options{DataDir: t.TempDir(), Port: 20000 + int(time.Now().UnixNano()/1000%6000)*2, Desktop: d, Hosts: []string{"127.0.0.1"},
 		Defaults: Settings{Name: "Test PC", DownloadDir: filepath.Join(t.TempDir(), "in"), AutoClip: true},
 		Web:      fstest.MapFS{"ui/index.html": {Data: []byte("ui")}, "join/join.html": {Data: []byte("join")}, "join/iphone.html": {Data: []byte("iphone")}, "apk/Tandem.apk": {Data: []byte("apk")}}})
 	if err != nil {

@@ -20,6 +20,8 @@ import (
 
 const Version = "1.0.0"
 
+const defaultPort = 47820
+
 // Desktop is what the engine needs from the operating system.
 type Desktop interface {
 	SetClipboard(text string) error
@@ -61,7 +63,7 @@ type Engine struct {
 	thumbs    *byteCache
 
 	phoneL, webL, uiL net.Listener
-	udp               net.PacketConn
+	udp               []net.PacketConn
 	uiSrv, webSrv     *http.Server
 	closed            chan struct{}
 	once              sync.Once
@@ -84,7 +86,7 @@ type pairing struct {
 
 func New(o Options) (*Engine, error) {
 	if o.Port == 0 {
-		o.Port = 47820
+		o.Port = defaultPort
 	}
 	if o.Token == "" {
 		o.Token = randomID(24)
@@ -105,21 +107,35 @@ func New(o Options) (*Engine, error) {
 	return e, nil
 }
 
-// Start opens the network ports. The phone ports move up if they are taken.
+// Start opens the network ports. Windows keeps some ranges of ports for itself,
+// so if the usual port isn't available it tries others, far apart.
 func (e *Engine) Start() error {
 	var err error
-	for i := 0; ; i++ {
-		p := e.opt.Port + i*2
-		e.phoneL, err = net.Listen("tcp", fmt.Sprintf(":%d", p))
-		if err == nil {
-			if e.webL, err = net.Listen("tcp", fmt.Sprintf(":%d", p+1)); err == nil {
-				e.opt.Port = p
-				break
-			}
-			e.phoneL.Close()
+	ports := []int{e.opt.Port}
+	if e.cfg.Port != 0 && e.opt.Port == defaultPort {
+		ports = []int{e.cfg.Port, defaultPort}
+	}
+	for i := 1; i < 6; i++ {
+		ports = append(ports, e.opt.Port+i*2)
+	}
+	ports = append(ports, 38820, 28820, 21820, 15820, 8820)
+	for _, p := range ports {
+		if e.phoneL, err = net.Listen("tcp", fmt.Sprintf(":%d", p)); err != nil {
+			continue
 		}
-		if i == 10 {
-			return fmt.Errorf("couldn't open a network port: %w", err)
+		if e.webL, err = net.Listen("tcp", fmt.Sprintf(":%d", p+1)); err == nil {
+			e.opt.Port = p
+			break
+		}
+		e.phoneL.Close()
+	}
+	if err != nil {
+		return fmt.Errorf("couldn't open a network port: %w", err)
+	}
+	if e.cfg.Port != e.opt.Port {
+		e.cfg.Port = e.opt.Port
+		if err := e.cfg.save(); err != nil {
+			return err
 		}
 	}
 	if e.uiL, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", e.opt.UIPort)); err != nil {
@@ -130,8 +146,11 @@ func (e *Engine) Start() error {
 	go e.uiSrv.Serve(e.uiL)
 	go e.webSrv.Serve(e.webL)
 	go e.acceptPhones()
-	if e.udp, err = net.ListenPacket("udp4", fmt.Sprintf(":%d", e.opt.Port)); err == nil {
-		go e.answerDiscovery()
+	for _, p := range []int{defaultPort, e.opt.Port} { // phones ask at both
+		if c, err := net.ListenPacket("udp4", fmt.Sprintf(":%d", p)); err == nil {
+			e.udp = append(e.udp, c)
+			go e.answerDiscovery(c)
+		}
 	}
 	go e.pushState()
 	go e.housekeeping()
@@ -146,8 +165,8 @@ func (e *Engine) Close() {
 				l.Close()
 			}
 		}
-		if e.udp != nil {
-			e.udp.Close()
+		for _, c := range e.udp {
+			c.Close()
 		}
 		if e.uiSrv != nil {
 			e.uiSrv.Close()

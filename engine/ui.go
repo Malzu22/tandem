@@ -191,6 +191,27 @@ func (e *Engine) serveView(w http.ResponseWriter, r *http.Request) {
 	e.mu.Lock()
 	delete(e.views, v)
 	e.mu.Unlock()
+	time.AfterFunc(2*time.Second, e.stillHere)
+}
+
+// stillHere explains, once, that closing the window leaves Tandem running.
+func (e *Engine) stillHere() {
+	select {
+	case <-e.closed:
+		return
+	default:
+	}
+	if e.HasWindow() || len(e.cfg.list()) == 0 {
+		return
+	}
+	e.cfg.mu.Lock()
+	told := e.cfg.Told
+	e.cfg.Told = true
+	e.cfg.mu.Unlock()
+	if !told {
+		_ = e.cfg.save()
+		e.opt.Desktop.Toast("Tandem is still running", "Your phone stays connected. Open or quit Tandem with its icon next to the clock.")
+	}
 }
 
 func (e *Engine) serveVideo(w http.ResponseWriter, r *http.Request) {
@@ -206,6 +227,8 @@ func (e *Engine) serveVideo(w http.ResponseWriter, r *http.Request) {
 	defer c.Close()
 	v := s.watch()
 	defer s.unwatch(v)
+	again := time.NewTicker(time.Second)
+	defer again.Stop()
 	gone := make(chan struct{})
 	go func() {
 		for {
@@ -221,6 +244,10 @@ func (e *Engine) serveVideo(w http.ResponseWriter, r *http.Request) {
 			_ = c.SetWriteDeadline(time.Now().Add(10 * time.Second))
 			if c.WriteMessage(websocket.BinaryMessage, b) != nil {
 				return
+			}
+		case <-again.C:
+			if s.waiting(v) {
+				_ = s.notify("mirror.key", nil)
 			}
 		case <-gone:
 			return

@@ -51,17 +51,20 @@ class NotifService : NotificationListenerService() {
         val x = n.extras
         val media = n.category == Notification.CATEGORY_TRANSPORT || x.containsKey(Notification.EXTRA_MEDIA_SESSION)
         if (media) return null
-        val title = (x.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE) ?: x.getCharSequence(Notification.EXTRA_TITLE))?.toString()?.trim() ?: ""
+        val chat = x.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE)?.toString()?.trim() ?: ""
+        var title = chat.ifEmpty { x.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: "" }
         var text = (x.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: x.getCharSequence(Notification.EXTRA_TEXT))?.toString()?.trim() ?: ""
-        @Suppress("DEPRECATION") val lines = x.getParcelableArray(Notification.EXTRA_MESSAGES)
-        if (lines != null && lines.size > 1) {
+        // A conversation: who said what. Messages without a sender are the phone's owner's.
+        @Suppress("DEPRECATION") val said = x.getParcelableArray(Notification.EXTRA_MESSAGES)?.mapNotNull { m ->
+            val b = m as? Bundle ?: return@mapNotNull null
+            val t = b.getCharSequence("text")?.toString() ?: return@mapNotNull null
+            val who = (if (Build.VERSION.SDK_INT >= 28) b.getParcelable<android.app.Person>("sender_person")?.name else null) ?: b.getCharSequence("sender")
+            who?.toString() to t
+        } ?: emptyList()
+        if (said.isNotEmpty()) {
             val group = x.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION)
-            text = lines.takeLast(6).mapNotNull { l ->
-                val b = l as? Bundle ?: return@mapNotNull null
-                val t = b.getCharSequence("text")?.toString() ?: return@mapNotNull null
-                @Suppress("DEPRECATION") val who = if (group) (b.getParcelable<android.app.Person>("sender_person")?.name ?: b.getCharSequence("sender")) else null
-                if (who != null) "$who: $t" else t
-            }.joinToString("\n")
+            if (chat.isEmpty()) said.lastOrNull { it.first != null }?.let { title = it.first!! }
+            text = said.takeLast(6).joinToString("\n") { (who, t) -> if (who == null) "You: $t" else if (group) "$who: $t" else t }
         }
         x.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.let { if (text.isEmpty()) text = it.joinToString("\n") }
         if (title.isEmpty() && text.isEmpty()) return null
