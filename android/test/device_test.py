@@ -164,8 +164,7 @@ adb('root'); time.sleep(3); adb('wait-for-device')
 call('do/clip', {'text': 'copied on the computer ١٢٣', 'device': i}); time.sleep(1)
 before = len([c for c in call('state', get=True)['clips'] if c['from'] != 'pc'])
 sh(f'am start -n {PKG}/app.tandem.ClipActivity')
-c = until(lambda: [c for c in call('state', get=True)['clips'] if c['from'] != 'pc'], 15)
-check('copying both ways', c and c[0]['text'] == 'copied on the computer ١٢٣', c)
+check('copying both ways', until(lambda: [c for c in call('state', get=True)['clips'] if c['from'] != 'pc' and c['text'] == 'copied on the computer ١٢٣'], 15), call('state', get=True)['clips'])
 
 # music: a web page that plays a sound stands in for a music app
 import http.server, threading, wave, math, functools
@@ -177,6 +176,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', 8077), functools.partial(Q, directory=W + '/web')).serve_forever, daemon=True).start()
 sh("echo 'chrome --disable-fre --no-default-browser-check --no-first-run --autoplay-policy=no-user-gesture-required' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line"); sh('am set-debug-app --persistent com.android.chrome')
 sh('am start -a android.intent.action.VIEW -d http://10.0.2.2:8077/index.html com.android.chrome')
+tap('No thanks', secs=9)
 m = until(lambda: (dev().get('media') or {}).get('playing') and dev()['media'], 45); check('what is playing', m and m['title'] == 'Paper Lanterns', m or dev().get('media'))
 if not m: shot('music')
 else:
@@ -217,19 +217,19 @@ with sync_playwright() as p:
         # Android's own search box, to click and type in
         sh('am start -a android.settings.APP_SEARCH_SETTINGS'); g.wait_for_timeout(4000); g.locator('.device canvas').focus(); g.keyboard.type('battery', delay=60); g.wait_for_timeout(2500)
         g.keyboard.press('Backspace'); g.wait_for_timeout(800); g.screenshot(path=f'{logs}/android{API}-computer-typed.png')
-        typed = [t for t, _, _ in nodes()]; check('typing on the phone', 'batter' in typed, typed[:12]); until(lambda: dev()['info']['caps']['access'], 20)
+        typed = [t for t, _, _ in nodes()]; check('typing on the phone', 'batter' in typed, typed[:12]); time.sleep(4); until(lambda: dev()['info']['caps']['access'], 20)
         g.evaluate("view.leave && 0"); g.locator('.tools button').nth(1).click(); g.wait_for_timeout(2500)
         check('the home button', 'launcher' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower())
-        do('app.open', pkg='com.android.settings'); g.wait_for_timeout(1500); sh('cmd window user-rotation lock 1'); g.wait_for_timeout(5000)
+        do('app.open', pkg='com.android.settings'); g.wait_for_timeout(1500); sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); sh('cmd window user-rotation lock 1'); g.wait_for_timeout(5000)
         w = g.evaluate("[document.querySelector('.device canvas').width,document.querySelector('.device canvas').height]"); check('turning the phone', w[0] > w[1], w); g.screenshot(path=f'{logs}/android{API}-computer-turned.png')
-        sh('cmd window user-rotation lock 0'); g.wait_for_timeout(2500)
+        sh('settings put system user_rotation 0'); sh('cmd window user-rotation lock 0'); g.wait_for_timeout(2500)
     bad = [c for c in con if 'ERROR' in c or 'Failed to load' not in c and 'video' not in c]; check('no errors in the window', not bad, bad[:4])
     b.close()
 do('mirror.stop'); check('stopping', until(lambda: (dev().get('mirror') or {}).get('state') == 'off', 15))
 
 # staying connected
-sh('input keyevent KEYCODE_SLEEP'); sh('dumpsys battery unplug'); time.sleep(2); print('info ', sh('dumpsys deviceidle force-idle').strip()); time.sleep(30)
-sh("cmd notification post -S bigtext -t 'While asleep' box2 'still here'"); check('stays connected while the phone sleeps', until(lambda: [n for n in dev()['notifs'] if n['title'] == 'While asleep'], 15) and dev()['online'])
+adb('unroot'); time.sleep(4); adb('wait-for-device'); sh('input keyevent KEYCODE_SLEEP'); sh('dumpsys battery unplug'); time.sleep(2); print('info ', sh('dumpsys deviceidle force-idle').strip()); time.sleep(75)
+print('info  posted:', sh("cmd notification post -S bigtext -t 'While asleep' box2 'still here'").strip()[:200]); check('stays connected while the phone sleeps', until(lambda: [n for n in dev()['notifs'] if n['title'] == 'While asleep'], 15) and dev()['online'])
 sh('dumpsys deviceidle unforce'); sh('dumpsys battery reset'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard')
 pc.kill(); pc.wait(); time.sleep(4); start_pc(); check('reconnects after the computer restarts', until(lambda: dev()['online'], 45))
 sh('svc wifi disable'); sh('svc data disable'); time.sleep(3); sh('svc wifi enable'); sh('svc data enable')

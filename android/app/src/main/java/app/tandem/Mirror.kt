@@ -87,7 +87,7 @@ class MirrorService : Service() {
             val v = Link.extra("video")
             v.socket.soTimeout = 0
             wire = v
-            App.main.post { if (!ended) begin() }
+            App.main.post { if (!ended) { begin(); App.main.postDelayed(again, 700) } }
         } catch (e: Exception) { Log.w("Tandem", "video", e); App.main.post { end("the connection was lost") } }
     }
 
@@ -97,13 +97,25 @@ class MirrorService : Service() {
         return p
     }
 
+    /** The size of the video: the screen's shape, in steps of 16 because encoders want that. */
+    private fun target(): Pair<Int, Int> {
+        val s = screen()
+        val k = minOf(1f, size.toFloat() / maxOf(s.x, s.y))
+        return ((s.x * k).toInt() + 8) / 16 * 16 to ((s.y * k).toInt() + 8) / 16 * 16
+    }
+
+    /** Restarts the video when the phone was turned or unfolded. */
+    private fun fit() { if (codec != null && !ended && target() != w to h) begin() }
+
+    // Some phones report a turn before the new size is known, so look again regularly.
+    private val again = object : Runnable { override fun run() { if (!ended) { fit(); App.main.postDelayed(this, 700) } } }
+
     /** Starts, or restarts after the phone was turned. */
     private fun begin() {
         try {
-            val s = screen()
-            val k = minOf(1f, size.toFloat() / maxOf(s.x, s.y))
-            w = ((s.x * k).toInt() + 8) / 16 * 16
-            h = ((s.y * k).toInt() + 8) / 16 * 16
+            val (nw, nh) = target()
+            w = nw
+            h = nh
             val old = codec
             codec = null
             val c = MediaCodec.createEncoderByType("video/avc")
@@ -139,9 +151,7 @@ class MirrorService : Service() {
         override fun onDisplayAdded(id: Int) {}
         override fun onDisplayRemoved(id: Int) {}
         override fun onDisplayChanged(id: Int) {
-            if (id != Display.DEFAULT_DISPLAY || codec == null || ended) return
-            val s = screen()
-            if ((s.x > s.y) != (w > h)) begin()
+            if (id == Display.DEFAULT_DISPLAY) fit()
         }
     }
 
