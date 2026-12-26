@@ -115,8 +115,27 @@ class TouchService : AccessibilityService() {
 
     // ---- typing ----
 
-    private fun field(): AccessibilityNodeInfo? =
-        rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: windows.firstNotNullOfOrNull { it.root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) }
+    private fun look(): AccessibilityNodeInfo? =
+        (rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: windows.firstNotNullOfOrNull { it.root?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) })
+            ?.takeIf { it.refresh() && it.isEditable }
+
+    /** The field that is being written in. Android remembers old screens, so when there's none, look again afresh. */
+    private fun field(): AccessibilityNodeInfo? = look() ?: run { serviceInfo = serviceInfo; look() }
+
+    private val waiting = ArrayDeque<(String, Int, Int) -> Pair<String, Int>>() // typed before the field was ready
+    private var tries = 0
+    private val later = Runnable { flush() }
+
+    private fun flush() {
+        App.main.removeCallbacks(later)
+        val n = if (waiting.isEmpty()) return else field()
+        if (n == null) {
+            if (++tries > 8) { waiting.clear(); tries = 0 } else App.main.postDelayed(later, 150)
+            return
+        }
+        tries = 0
+        while (waiting.isNotEmpty()) change(n, waiting.removeFirst())
+    }
 
     private fun type(s: String) {
         if (s.isEmpty()) return
@@ -147,8 +166,10 @@ class TouchService : AccessibilityService() {
     }
 
     /** Older phones: change the text of the field that is being written in. */
-    private fun edit(f: (String, Int, Int) -> Pair<String, Int>) {
-        val n = field() ?: return
+    private fun edit(f: (String, Int, Int) -> Pair<String, Int>) { waiting.addLast(f); flush() }
+
+    private fun change(n: AccessibilityNodeInfo, f: (String, Int, Int) -> Pair<String, Int>) {
+        n.refresh()
         val t = if (n.isShowingHintText) "" else n.text?.toString() ?: ""
         val a = n.textSelectionStart.let { if (it in 0..t.length) it else t.length }
         val b = n.textSelectionEnd.let { if (it in 0..t.length) it else t.length }
