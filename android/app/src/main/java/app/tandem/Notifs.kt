@@ -26,7 +26,7 @@ class NotifService : NotificationListenerService() {
         live = this
         runCatching {
             sessions.addOnActiveSessionsChangedListener(changed, me, App.main)
-            pick(sessions.getActiveSessions(me))
+            follow(sessions.getActiveSessions(me))
         }
         sendAll()
         Hub.info()
@@ -36,6 +36,8 @@ class NotifService : NotificationListenerService() {
     override fun onListenerDisconnected() {
         live = null
         runCatching { sessions.removeOnActiveSessionsChangedListener(changed) }
+        players.forEach { (c, cb) -> c.unregisterCallback(cb) }
+        players = emptyList()
         Hub.info()
     }
 
@@ -84,20 +86,27 @@ class NotifService : NotificationListenerService() {
 
     // ---- music ----
 
+    // Every app with something to play is followed, because what is "playing" can move from
+    // one to another, and an app can say so before it says what the song is.
     private var player: MediaController? = null
-    private val changed = MediaSessionManager.OnActiveSessionsChangedListener { pick(it ?: emptyList()) }
-    private val watch = object : MediaController.Callback() {
-        override fun onMetadataChanged(m: MediaMetadata?) = sendMedia()
-        override fun onPlaybackStateChanged(s: PlaybackState?) { runCatching { pick(sessions.getActiveSessions(me)) }; sendMedia() }
-        override fun onSessionDestroyed() { runCatching { pick(sessions.getActiveSessions(me)) } }
+    private var players = emptyList<Pair<MediaController, MediaController.Callback>>()
+    private val changed = MediaSessionManager.OnActiveSessionsChangedListener { follow(it ?: emptyList()) }
+
+    private fun follow(l: List<MediaController>) {
+        players.forEach { (c, cb) -> c.unregisterCallback(cb) }
+        players = l.map { c ->
+            c to object : MediaController.Callback() {
+                override fun onMetadataChanged(m: MediaMetadata?) = pick()
+                override fun onPlaybackStateChanged(s: PlaybackState?) = pick()
+                override fun onSessionDestroyed() { runCatching { follow(sessions.getActiveSessions(me)) } }
+            }.also { c.registerCallback(it, App.main) }
+        }
+        pick()
     }
 
-    private fun pick(l: List<MediaController>) {
-        val c = l.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: l.firstOrNull { it.sessionToken == player?.sessionToken } ?: l.firstOrNull { it.metadata != null }
-        if (c?.sessionToken == player?.sessionToken && (c == null) == (player == null)) return
-        player?.unregisterCallback(watch)
-        player = c
-        c?.registerCallback(watch, App.main)
+    private fun pick() {
+        val l = players.map { it.first }.filter { it.metadata != null }
+        player = l.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: l.firstOrNull { it.sessionToken == player?.sessionToken } ?: l.firstOrNull()
         sendMedia()
     }
 

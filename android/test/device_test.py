@@ -171,7 +171,7 @@ check('copying both ways', until(lambda: [c for c in call('state', get=True)['cl
 import http.server, threading, wave, math, functools
 os.makedirs(W + '/web'); wv = wave.open(W + '/web/t.wav', 'wb'); wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(8000)
 wv.writeframes(b''.join(struct.pack('<h', int(3000 * math.sin(i / 6))) for i in range(8000 * 60))); wv.close()
-open(W + '/web/index.html', 'w').write("<title>Song</title><audio id=a src=t.wav autoplay loop></audio><script>navigator.mediaSession.metadata=new MediaMetadata({title:'Paper Lanterns',artist:'The Long Drive'});a.play()</script>")
+open(W + '/web/index.html', 'w').write("<title>Song</title><audio id=a src=t.wav autoplay loop></audio><script>navigator.mediaSession.metadata=new MediaMetadata({title:'Paper Lanterns',artist:'The Long Drive'});a.play();document.onclick=()=>a.play()</script>")
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1', 8077), functools.partial(Q, directory=W + '/web')).serve_forever, daemon=True).start()
@@ -180,7 +180,8 @@ sh('am start -a android.intent.action.VIEW -d http://10.0.2.2:8077/index.html co
 tap('No thanks', secs=9)
 play = lambda s: until(lambda: (dev().get('media') or {}).get('playing') and dev()['media'], s)
 m = play(20)
-if not m: sh('am force-stop com.android.chrome'); time.sleep(2); sh('am start -a android.intent.action.VIEW -d http://10.0.2.2:8077/index.html?2 com.android.chrome'); tap('No thanks', secs=6); m = play(40); check('what is playing', m and m['title'] == 'Paper Lanterns', m or dev().get('media'))
+if not m: sh('am force-stop com.android.chrome'); time.sleep(2); sh('am start -a android.intent.action.VIEW -d http://10.0.2.2:8077/index.html?2 com.android.chrome'); tap('No thanks', secs=6); sh('input tap 500 1300'); m = play(40)
+if not m: print('info ', sh('dumpsys media_session')[:2500]); check('what is playing', m and m['title'] == 'Paper Lanterns', m or dev().get('media'))
 if not m: shot('music')
 else:
     do('media.cmd', cmd='pause'); check('pausing it', until(lambda: not dev()['media']['playing'], 10)); do('media.cmd', cmd='play'); check('playing it', until(lambda: dev()['media']['playing'], 10)); do('media.cmd', cmd='pause')
