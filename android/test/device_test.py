@@ -90,6 +90,7 @@ print('Android API', API)
 sh('settings put global hide_error_dialogs 1'); sh('settings put system screen_off_timeout 1800000'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard')
 check('installs', 'Success' in adb('install', '-r', '-g', apk, timeout=300))
 adb('logcat', '-c')
+check('the emulator has a network', until(lambda: '1 received' in sh('ping -c 1 -W 2 10.0.2.2'), 120))
 start_pc()
 
 # pairing, through the same link that the page after the code opens
