@@ -294,6 +294,13 @@ func TestChatsFromNotifications(t *testing.T) {
 	}
 	// The phone then shows the answer in the notification as well.
 	send("k1", "com.google.android.apps.messaging", "Messages", "Jane Doe", true, false, `[{"who":"Jane Doe","text":"rich two","time":`+at(-20)+`},{"who":"","text":"answer","time":`+strconv.FormatInt(time.Now().UnixMilli()+40, 10)+`}]`)
+	// Its own answer without a time, in between: it stays where it belongs, once.
+	send("k3", "com.google.android.apps.messaging", "Messages", "Omar", true, false, `[{"who":"Omar","text":"one","time":`+at(-60)+`},{"who":"","text":"two","time":0},{"who":"Omar","text":"three","time":`+at(-40)+`}]`)
+	send("k3", "com.google.android.apps.messaging", "Messages", "Omar", true, false, `[{"who":"","text":"two","time":0},{"who":"Omar","text":"three","time":`+at(-40)+`},{"who":"Omar","text":"four","time":`+at(-10)+`}]`)
+	until(t, "Omar", func() bool { o := e.allThreads(t, "phone-1").by("Omar"); return o != nil && o.Snippet == "four" })
+	if got := e.log(t, "phone-1", e.allThreads(t, "phone-1").by("Omar").ID); got != "one | me: two | three | four" {
+		t.Error(got)
+	}
 	_ = f.WriteJSON(Msg{T: "notif.gone", P: json.RawMessage(`{"key":"k1"}`)})
 	until(t, "the notification goes", func() bool { return e.allThreads(t, "phone-1").by("Jane Doe").No != "" })
 	if got := e.log(t, "phone-1", jane.ID); got != "rich one | rich two | me: answer" {

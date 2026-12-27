@@ -177,18 +177,27 @@ class TouchService : AccessibilityService() {
     /** Older phones: change the text of the field that is being written in. */
     private fun edit(f: (String, Int, Int) -> Pair<String, Int>) { typing.post { waiting.addLast(f); flush() } }
 
+    private var wrote = "" // what was written last, where the cursor went, and when
+    private var cursor = 0
+    private var wroteAt = 0L
+
     /** Writes everything that was typed since the last time in one go. */
     private fun change(n: AccessibilityNodeInfo) {
         val before = if (n.isShowingHintText) "" else n.text?.toString() ?: ""
         var t = before
         var a = n.textSelectionStart.let { if (it in 0..t.length) it else t.length }
         var b = n.textSelectionEnd.let { if (it in 0..t.length) it else t.length }
+        // Right after writing, some fields still tell where the cursor was before.
+        if (before == wrote && SystemClock.uptimeMillis() - wroteAt < 1500) { a = cursor; b = cursor }
         while (waiting.isNotEmpty()) {
-            val (next, cursor) = waiting.removeFirst()(t, minOf(a, b), maxOf(a, b))
-            t = next; a = cursor; b = cursor
+            val (next, at) = waiting.removeFirst()(t, minOf(a, b), maxOf(a, b))
+            t = next; a = at; b = at
         }
         if (t != before) n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, t) })
         n.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, Bundle().apply { putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, a); putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, a) })
+        // The next key builds on this text, so it has to be there first.
+        for (i in 1..12) { if (n.refresh() && n.text?.toString() == t) break; Thread.sleep(25) }
+        wrote = t; cursor = a; wroteAt = SystemClock.uptimeMillis()
     }
 
     companion object {

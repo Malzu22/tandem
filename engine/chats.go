@@ -85,6 +85,16 @@ func (c *chat) put(m chatMsg) bool {
 	return true
 }
 
+// has looks for a message among the newest ones.
+func (c *chat) has(m chatMsg, most int) bool {
+	for _, x := range c.Msgs[max(0, len(c.Msgs)-most):] {
+		if x.Me == m.Me && sameText(x.Text, m.Text) {
+			return true
+		}
+	}
+	return false
+}
+
 func (c *chat) sort() {
 	sort.SliceStable(c.Msgs, func(i, j int) bool { return c.Msgs[i].At < c.Msgs[j].At })
 }
@@ -390,10 +400,19 @@ func (b *chatBook) addChat(n *Notif) {
 			break
 		}
 	}
-	for _, m := range n.Chat.Msgs {
+	for i, m := range n.Chat.Msgs {
 		x := chatMsg{Me: m.Who == "", Text: m.Text, At: m.Time}
-		if x.At == 0 {
+		if x.At == 0 { // some phones don't say when their owner wrote; the messages around it do
+			if c.has(x, 15) {
+				continue
+			}
 			x.At = n.Time
+			for _, later := range n.Chat.Msgs[i+1:] {
+				if later.Time != 0 {
+					x.At = later.Time - 1
+					break
+				}
+			}
 		}
 		if c.Group && !x.Me {
 			x.From = m.Who
