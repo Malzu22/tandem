@@ -61,6 +61,11 @@ def startup():
 call('do/settings', {**state()['settings'], 'startWithPC': True}); check('start with Windows: on', startup() and startup().endswith('-background'), startup())
 call('do/settings', {**state()['settings'], 'startWithPC': False}); check('start with Windows: off', startup() is None)
 two = subprocess.Popen([exe, '-data', data]); check('a second start only shows the first one', two.wait(20) == 0 and pc.poll() is None)
+call('do/quit'); until(lambda: pc.poll() is not None, 15)
+if os.path.exists('older.exe'): # opening a newer download takes over from the one that is running
+    old = subprocess.Popen([os.path.abspath('older.exe'), '-data', data, '-hosts', '127.0.0.1']); time.sleep(8)
+    pc = subprocess.Popen([exe, '-data', data, '-hosts', '127.0.0.1']); check('an update closes the older one', until(lambda: old.poll() is not None, 20)); time.sleep(6)
+    I = json.load(open(os.path.join(data, 'running.json'))); URL = f"http://127.0.0.1:{I['port']}/"; check('and takes its place, with the phone', state()['version'] != '0.9.0' and len(state()['devices']) == 1, state()['version'])
 call('do/quit'); check('quits', until(lambda: pc.poll() is not None, 15)); s.kill()
 log = open(os.path.join(data, 'tandem.log'), encoding='utf8').read(); check('Windows accepts the pop-ups', "didn't take" not in log and "couldn't add" not in log); print(log[-1500:])
 print('failed:', failed) if failed else print('Everything passed')

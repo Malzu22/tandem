@@ -195,6 +195,46 @@ check('screen control', until(lambda: dev()['info']['caps']['access'], 20))
 sh('input keyevent HOME'); time.sleep(1)
 do('app.open', pkg='com.android.settings')
 check('opening an app from the computer', until(lambda: 'com.android.settings' in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 20))
+
+# the phone's own switches
+sh(f'appops set {PKG} WRITE_SETTINGS allow'); sh(f'cmd notification allow_dnd {PKG}'); sh(f'appops set --uid {PKG} MANAGE_EXTERNAL_STORAGE allow'); sh(f'am start -n {PKG}/app.tandem.MainActivity'); time.sleep(3); shot('2b-switches'); sh('input keyevent HOME')
+inf = lambda: dev()['info']
+check('the new permissions', until(lambda: all(inf()['caps'].get(k) for k in ('settings', 'dnd', 'camera', 'calendar', 'files')), 20), inf()['caps']); print('info ', {k: v for k, v in inf().items() if k != 'caps'})
+do('ctl.set', k='bright', v=.5); check('brightness', until(lambda: abs(inf()['bright'] - .5) < .02, 10) and 50 < int(sh('settings get system screen_brightness')) < 62, (inf()['bright'], sh('settings get system screen_brightness').strip()))
+do('ctl.set', k='rotate', v=True); a1 = until(lambda: inf()['rotate'], 10); do('ctl.set', k='rotate', v=False); check('auto-rotate', a1 and until(lambda: not inf()['rotate'], 10))
+do('ctl.set', k='vol.alarm', v=3); check('alarm volume', until(lambda: inf()['volumes']['alarm'][0] == 3, 10), inf()['volumes'])
+do('ctl.set', k='ringer', v='vibrate'); a1 = until(lambda: inf()['ringer'] == 'vibrate', 10); do('ctl.set', k='ringer', v='silent'); a2 = until(lambda: inf()['ringer'] == 'silent', 10); do('ctl.set', k='ringer', v='normal'); a3 = until(lambda: inf()['ringer'] == 'normal' and not inf()['dnd'], 10)
+check('vibrate, silent and sound', a1 and a2 and a3, (a1, a2, a3, inf()['ringer'], inf()['dnd']))
+do('ctl.set', k='dnd', v=True); a1 = until(lambda: inf()['dnd'], 10); do('ctl.set', k='dnd', v=False); check('do not disturb', a1 and until(lambda: not inf()['dnd'], 10), inf()['dnd'])
+if 'torch' in inf(): do('ctl.set', k='torch', v=True); a1 = until(lambda: inf()['torch'], 10); do('ctl.set', k='torch', v=False); check('flashlight', a1 and until(lambda: not inf()['torch'], 10))
+else: print('info  this phone has no flashlight')
+here = W + '/home/Downloads/Tandem/'; got = lambda n: until(lambda: os.path.exists(here + n) and os.path.getsize(here + n) > 0 and open(here + n, 'rb').read(), 25)
+try: r = ask('screenshot')
+except Exception as e: r = {'name': 'none', 'why': str(e)}
+b = got(r['name']); check('a screenshot arrives on the computer', b and b[:4] == b'\x89PNG' and struct.unpack('>I', b[16:20])[0] > 900, r)
+do('ctl.set', k='lock', v=True); a1 = until(lambda: 'mWakefulness=Awake' not in sh('dumpsys power | grep mWakefulness='), 12); do('wake'); check('locking and waking', a1 and until(lambda: 'mWakefulness=Awake' in sh('dumpsys power | grep mWakefulness='), 12)); sh('wm dismiss-keyguard'); time.sleep(2)
+do('url.open', url='http://10.0.2.2:8077/index.html?link'); check('opening a link', until(lambda: 'chrome' in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 20)); sh('am force-stop com.android.chrome'); sh('input keyevent HOME')
+do('alarm.set', h=6, m=45, name='Early'); print('info  alarm:', until(lambda: inf().get('nextAlarm'), 12), sh('dumpsys activity activities | grep -E "ResumedActivity"').strip()[:200]); do('timer.set', secs=600, name='Tea'); time.sleep(2); sh('input keyevent HOME')
+do('ctl.panel', what='bluetooth'); check('opening the Bluetooth page', until(lambda: 'settings' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower(), 15)); sh('input keyevent HOME')
+do('setup.open', what='camera'); check('opening Tandem from the computer', until(lambda: PKG in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 15)); time.sleep(1); shot('2c-pointed'); sh('input keyevent HOME')
+
+# calendar
+sh("content insert --uri 'content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name=me&account_type=LOCAL' --bind account_name:s:me --bind account_type:s:LOCAL --bind name:s:mine --bind calendar_displayName:s:Mine --bind calendar_color:i:-49023 --bind calendar_access_level:i:700 --bind ownerAccount:s:me --bind visible:i:1 --bind sync_events:i:1 --bind isPrimary:i:1")
+t0 = int(time.time() // 3600 + 2) * 3600000; do('cal.add', title='Walkthrough صباحا', where='5515 Main St', start=t0, end=t0 + 3600000)
+e = until(lambda: [x for x in ask('cal.list', **{'from': t0 - 86400000, 'to': t0 + 86400000}) if x['title'] == 'Walkthrough صباحا'], 15); check('adding an event and seeing it', e and e[0]['start'] == t0 and e[0]['where'] == '5515 Main St', e or getattr(until, 'why', ''))
+
+# the phone's storage
+do('fs.mkdir', path='Documents/Deals'); r = call(f'send?d={i}&name=note.txt&size=5&mime=text/plain&dir=Documents/Deals', raw=b'hello')
+l = until(lambda: ask('fs.list', path='Documents/Deals')['items'], 10); check('a folder, and a file copied into it', r['state'] == 'done' and l and l[0]['name'] == 'note.txt' and l[0]['size'] == 5, l or getattr(until, 'why', ''))
+do('fs.get', path='Documents/Deals/note.txt'); check('getting it back', got('note.txt') == b'hello')
+check('its picture', len(img('file', 'Pictures/Tandem/lot.jpg', 96)) > 300)
+def refused(m, **p):
+    try: ask(m, **p); return False
+    except Exception: return True
+check('nothing outside the storage', refused('fs.list', path='../../../data') and refused('fs.get', path='../../../system/build.prop') and refused('fs.delete', path='') and refused('fs.delete', path='DCIM'))
+do('fs.rename', path='Documents/Deals/note.txt', to='renamed.txt'); do('fs.delete', path='Documents/Deals/renamed.txt'); check('renaming and deleting', until(lambda: ask('fs.list', path='Documents/Deals')['items'] == [], 10)); do('fs.delete', path='Documents/Deals')
+sh('input keyevent HOME')
+
 do('mirror.start', size=1280, fps=30); time.sleep(2); shot('3-ask')
 tap('Start', 'Start now', 'Share screen', 'Start recording', 'Share entire screen'); on = until(lambda: (dev().get('mirror') or {}).get('state') == 'on', 20)
 check('sharing the screen', on, dev().get('mirror'))
@@ -227,6 +267,17 @@ with sync_playwright() as p:
         do('app.open', pkg='com.android.settings'); g.wait_for_timeout(1500); sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1'); sh('cmd window user-rotation lock 1'); g.wait_for_timeout(5000)
         w = g.evaluate("[document.querySelector('.device canvas').width,document.querySelector('.device canvas').height]"); check('turning the phone', w[0] > w[1], w); g.screenshot(path=f'{logs}/android{API}-computer-turned.png')
         sh('settings put system user_rotation 0'); sh('cmd window user-rotation lock 0'); g.wait_for_timeout(2500)
+    for v in ('controls', 'calendar', 'clock', 'files'): g.evaluate(f"go('{v}')"); g.wait_for_timeout(1800); g.screenshot(path=f'{logs}/android{API}-computer-{v}.png')
+    do('mirror.stop'); time.sleep(2)
+    g.evaluate("go('camera')"); ok = until(lambda: g.evaluate('view.frames') > 5, 30); g.wait_for_timeout(1500); check('the camera shows in the window', ok, (dev().get('camera'), con[-3:])); g.screenshot(path=f'{logs}/android{API}-computer-camera.png'); shot('6-camera')
+    if ok:
+        r = {}
+        try: r = ask('cam.shoot')
+        except Exception as e: print('info ', e)
+        ph = r and got(r['name']); check('taking a photo', ph and ph[:2] == b'\xff\xd8' and len(ph) > 5000, (r, ph and len(ph)))
+        do('cam.set', zoom=2); check('zoom', until(lambda: abs(dev()['camera']['zoom'] - min(2, dev()['camera']['max'])) < .1, 8), dev().get('camera'))
+        do('cam.flip'); check('the front camera', until(lambda: dev()['camera'].get('facing') == 'front', 15), dev().get('camera')); f0 = g.evaluate('view.frames'); g.wait_for_timeout(2500); check('it keeps going', g.evaluate('view.frames') > f0 + 3); g.screenshot(path=f'{logs}/android{API}-computer-camera2.png')
+        g.evaluate("go('home')"); check('leaving turns it off', until(lambda: (dev().get('camera') or {}).get('state') != 'on', 12), dev().get('camera'))
     bad = [c for c in con if 'ERROR' in c or 'Failed to load' not in c and 'video' not in c]; check('no errors in the window', not bad, bad[:4])
     b.close()
 do('mirror.stop'); check('stopping', until(lambda: (dev().get('mirror') or {}).get('state') == 'off', 15))

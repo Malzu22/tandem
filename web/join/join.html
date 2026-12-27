@@ -1,11 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Connect to Tandem</title><link rel="icon" href="/s/icon.svg"><link rel="apple-touch-icon" href="/s/touch.png"><link rel="stylesheet" href="/s/page.css"></head>
+<title>Connect to Tandem</title><link rel="icon" href="/s/icon.png"><link rel="apple-touch-icon" href="/s/touch.png"><link rel="stylesheet" href="/s/page.css"></head>
 <body>
-<header class="top"><b>Tandem</b><p id="pc"></p>
-<svg class="hills" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46C60 14 120 26 190 40S320 10 400 34V96H0Z" fill="#23305c"/><path d="M0 96 168 46h64L400 96Z" fill="#0c1530"/><path d="M112 96 186 46h5L150 96Z" fill="#ffd25e"/><path d="M288 96 214 46h-5L250 96Z" fill="#ff5a4e"/></svg></header>
+<header class="top"><img src="/s/icon.png" alt=""><b>Tandem</b><p id="pc"></p></header>
 <main>
-<section id="android" hidden>
+<section id="android" hidden><div class="g">
   <h1>Set up your phone</h1>
   <ol>
     <li><div><h3>Install the app</h3><p>It comes straight from your computer. If the browser warns about the file, choose Download anyway. Then open it and allow the install.</p>
@@ -15,14 +14,14 @@
     <li><div><h3>Come back here and connect</h3><p>Once the app is installed, this opens it and connects it to your computer.</p>
       <a class="big" id="open"><svg class="i"><use href="/s/icons.svg#laptop"/></svg>Connect this phone</a></div></li>
   </ol>
-</section>
+</div></section>
 <section id="iphone" hidden>
-  <h1 id="ih"></h1>
-  <p>Send photos and files both ways, and copy on one to paste on the other. There’s nothing to install.</p>
-  <button class="big" id="join" style="margin-top:22px"><svg class="i"><use href="/s/icons.svg#laptop"/></svg>Connect this iPhone</button>
+  <div class="g"><h1 id="ih"></h1>
+  <p>Send photos and files both ways, and copy on one to paste on the other. There’s nothing to install.</p></div>
+  <button class="big" id="join"><svg class="i"><use href="/s/icons.svg#laptop"/></svg>Connect this iPhone</button>
 </section>
-<section id="old" hidden><h1>This code has expired</h1><p>On your computer, open Tandem and show the code again. Then scan the new one.</p></section>
-<section id="computer" hidden><h1>Open this on your phone</h1><p>Scan the code with your phone’s camera instead of opening it here.</p></section>
+<section id="old" hidden><div class="g"><h1>This code has expired</h1><p>On your computer, open Tandem and show the code again. Then scan the new one.</p></div></section>
+<section id="computer" hidden><div class="g"><h1>Open this on your phone</h1><p>Scan the code with your phone’s camera instead of opening it here.</p></div></section>
 </main>
 <script>
 const $ = i => document.getElementById(i), code = location.pathname.split('/').pop(), ua = navigator.userAgent;

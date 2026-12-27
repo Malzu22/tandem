@@ -244,7 +244,7 @@ function drawBar() {
 let dockSig = '';
 function drawDock() {
   const keys = dev?.kind === 'iphone' ? IPHONE : DOCK, sig = JSON.stringify([keys, keys.map(k => [usable(k), badges(k)]), dev?.id]);
-  document.body.classList.toggle('paired0', !S?.devices.length);
+  document.body.classList.toggle('paired0', !S?.devices.length); document.body.classList.toggle('few', dev?.kind === 'iphone');
   if (sig === dockSig) return; dockSig = sig;
   fill($('#dock'), keys.map(k => h('button', { title: APPS[k][0], 'aria-label': APPS[k][0], 'data-app': k, disabled: !usable(k), onclick: e => launch(k, e) }, appIcon(k, badges(k)))));
 }
@@ -306,7 +306,8 @@ VIEWS.home = () => {
       const w = [];
       if (dev.kind === 'iphone') {
         w.push(glass('wide', 'div', {}, h('h3', { style: 'font-size:19px;margin-bottom:6px' }, dev.online ? 'Your iPhone is on the Tandem page' : 'Open Tandem on your iPhone'),
-          h('p', dev.online ? 'Drop photos or files anywhere in this window and they show up there. Texts, calls and notifications from an iPhone aren’t part of Tandem yet.' : 'Open the page you saved in Safari. If you closed it, connect the phone again with a new code.')));
+          h('p', dev.online ? 'Drop photos or files anywhere in this window and they show up there. Texts, calls and notifications from an iPhone aren’t part of Tandem yet.' : 'Open the page you saved in Safari. If you closed it, connect the phone again with a new code.'),
+          S.devices.filter(d => d.id !== dev.id).map(d => btn('Switch to ' + d.name, 'screen', () => { chosen = d.id; store('device', d.id); update(); go('home'); }, 'small', { style: 'margin-top:12px' }))));
       } else if (!dev.online) {
         w.push(glass('wide', 'div', {}, h('h3', { style: 'font-size:19px;margin-bottom:6px' }, dev.name + ' isn’t connected'), h('p', 'Put it on the same Wi‑Fi as this computer. It connects by itself, usually within a few seconds. If it doesn’t, open Tandem on the phone.')));
       } else {

@@ -71,6 +71,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: python3 android/test/device_test.py test.apk ./tandem-pc logs > logs/android-test-${{ matrix.api }}.log 2>&1 || (cat logs/android-test-${{ matrix.api }}.log; exit 1)
       - uses: actions/upload-artifact@v4
         if: always()
@@ -91,6 +92,7 @@ jobs:
           go test ./engine 2>&1 | tee logs/windows.log | tail -20
           GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o out/Tandem.exe ./cmd/tandem
           go build -o simphone.exe ./cmd/simphone
+          GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui -X github.com/Malzu22/tandem/engine.Version=0.9.0" -o older.exe ./cmd/tandem
           pip install -q pillow
           python packaging/windows/test.py out/Tandem.exe simphone.exe logs 2>&1 | tee -a logs/windows.log
           exit ${PIPESTATUS[0]}

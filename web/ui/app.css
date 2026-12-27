@@ -93,7 +93,7 @@ html:not(.gl) .glass { background: color-mix(in srgb, var(--menu) 80%, transpare
 .inapp.showdock #dock { transform: translateX(-50%); opacity: 1; pointer-events: auto; background: linear-gradient(180deg, var(--hi2), transparent 40%), var(--menu); backdrop-filter: blur(30px) saturate(1.8); box-shadow: var(--shadow), inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--hi2); }
 #homebar { position: fixed; z-index: 6; left: 50%; bottom: 0; width: 260px; height: 24px; margin-left: -130px; display: none; place-items: center; }
 #homebar i { width: 142px; height: 5px; border-radius: 3px; background: #fff; opacity: .85; box-shadow: 0 1px 6px rgba(0,0,20,.35); transition: width .3s var(--spring), opacity .2s; } #homebar:hover i { width: 172px; opacity: 1; }
-.inapp #homebar { display: grid; } .paired0 #dock, .paired0 #homebar { display: none; }
+.inapp #homebar { display: grid; } .paired0 #dock, .paired0 #homebar, .few:not(.inapp) #dock { display: none; }
 
 #main { position: fixed; inset: 0; }
 

@@ -18,7 +18,8 @@ import (
 	"time"
 )
 
-const Version = "1.1.0"
+// Version is a variable so that tests can pretend to be an older one.
+var Version = "1.1.0"
 
 const defaultPort = 47820
 
