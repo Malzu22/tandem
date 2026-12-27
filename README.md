@@ -49,6 +49,7 @@ Good to know:
 - While the camera is in use it also shows on the phone, with a Stop button.
 - Chats sent as RCS (the "chat features" in Google Messages) aren't in the phone's text message store, so they show up as notifications you can answer, not in Messages.
 - Android asks on the phone every time the screen is shared. Apps such as banks can hide themselves; they show up black.
+- Typing on the phone's screen works best on Android 13 and newer. On older ones the Backspace key sometimes misses.
 - What you copy on the phone goes to the laptop when you tap **Copy to laptop** on Tandem's notification. Android doesn't let apps read the clipboard in the background.
 
 ## Privacy
