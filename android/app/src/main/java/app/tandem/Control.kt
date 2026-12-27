@@ -203,7 +203,7 @@ object Control {
         val name = stamp("Screenshot", "png")
         val f = File(ctx.cacheDir, "shot-${SystemClock.uptimeMillis()}.png")
         f.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        Files.later { try { Files.send(f, name)?.let { Log.w("Tandem", "screenshot: $it") } } finally { f.delete() } }
+        Files.deliver(name) { try { Files.send(f, name) } finally { f.delete() } }
         return json("ok" to true, "name" to name)
     }
 }

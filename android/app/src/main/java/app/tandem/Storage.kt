@@ -46,7 +46,7 @@ object Storage {
         need()
         val f = at(p)
         if (!f.isFile) throw Problem("gone")
-        Files.later { Files.send(f, f.name)?.let { App.toast(it) } }
+        Files.deliver(f.name) { Files.send(f, f.name) }
         return OK
     }
 

@@ -163,7 +163,7 @@ function connect() {
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
     if (m.t === 'state') { if (S && S.version !== m.version) return location.reload(); S = m; update(); }
-    else if (m.t === 'toast') toast(m.text);
+    else if (m.t === 'toast') toast(m.text, m.bad);
     else if (m.t === 'notif') { if (m.device === dev?.id && viewName !== 'alerts' && viewName !== 'home') toast(`${m.n.title || m.n.app}: ${m.n.text}`, false, ['Show', () => go('alerts', m.n.key)], 'alerts'); }
     else view?.event?.(m);
   };

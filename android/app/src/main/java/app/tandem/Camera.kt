@@ -273,9 +273,9 @@ class CameraActivity : Activity() {
         sound.play(MediaActionSound.SHUTTER_CLICK)
         val jpeg = taken.poll(9, TimeUnit.SECONDS) ?: throw Problem("your phone didn’t take the photo")
         val name = Control.stamp("Photo", "jpg")
-        Files.later {
+        Files.deliver(name) {
             runCatching { keep(name, jpeg) }.onFailure { Log.w("Tandem", "keep photo", it) }
-            Files.send(jpeg.inputStream(), name, jpeg.size.toLong())?.let { App.toast(it) }
+            Files.send(jpeg.inputStream(), name, jpeg.size.toLong())
         }
         return json("ok" to true, "name" to name)
     }

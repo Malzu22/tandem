@@ -146,10 +146,17 @@ object Link {
         throw last ?: IOException("no network")
     }
 
+    /** Wi-Fi drops out for a moment now and then; that shouldn't lose a photo. */
+    private fun insist(): Wire {
+        var last: Exception? = null
+        for (i in 1..3) try { return dial(Prefs["host"], Prefs["port"].toInt(), Prefs["fp"]) } catch (e: IOException) { last = e; Thread.sleep(700) }
+        throw last ?: IOException("no network")
+    }
+
     /** Opens one more connection to the computer, for a file or for the screen. */
     fun extra(role: String, vararg more: Pair<String, Any?>): Wire {
         if (!paired) throw IOException("not connected")
-        val w = dial(Prefs["host"], Prefs["port"].toInt(), Prefs["fp"])
+        val w = insist()
         try {
             w.send(json("t" to "hello", "role" to role, "device" to deviceId, "key" to Prefs["key"], *more))
             val r = w.json()

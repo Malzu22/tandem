@@ -124,6 +124,9 @@ object Files {
         }
     }
 
+    /** Sends something the computer asked for, and tells the computer if that fails. */
+    fun deliver(name: String, send: () -> String?) = later { send()?.let { why -> Log.w("Tandem", "$name: $why"); Link.send("note", json("text" to "$name: $why")) } }
+
     fun send(f: File, name: String): String? = try { send(f.inputStream(), name, f.length()) } catch (e: IOException) { Log.w("Tandem", "send", e); "The connection to your computer was lost." }
 
     fun send(from: InputStream, name: String, size: Long): String? = from.use {

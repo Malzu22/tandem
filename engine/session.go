@@ -298,6 +298,15 @@ func (s *session) handle(m Msg) {
 	case "sms", "photos", "cal":
 		e.broadcastJSON(map[string]any{"t": m.T, "device": s.id})
 		return
+	case "note": // something the person at the computer should know
+		var n struct {
+			Text string `json:"text"`
+		}
+		_ = json.Unmarshal(m.P, &n)
+		if r := []rune(n.Text); len(r) > 0 {
+			e.broadcastJSON(map[string]any{"t": "toast", "text": string(r[:min(len(r), 200)]), "bad": true})
+		}
+		return
 	case "forget":
 		_ = e.forget(s.id)
 	default:

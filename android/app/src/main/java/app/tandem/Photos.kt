@@ -62,7 +62,7 @@ object Photos {
 
     fun send(id: String): Any {
         allowed()
-        Files.later { Files.send(uri(id)) }
+        Files.deliver("Photo") { Files.send(uri(id)) }
         return OK
     }
 }
