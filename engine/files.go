@@ -136,12 +136,12 @@ func (e *Engine) deliver(id string, f *Frames) bool {
 }
 
 // sendFile sends one file to an Android phone. It returns when the phone has
-// saved all of it.
-func (e *Engine) sendFile(s *session, name, mime string, size int64, body io.Reader) (*Transfer, error) {
+// saved all of it. dir is a folder on the phone, or empty for the usual place.
+func (e *Engine) sendFile(s *session, name, mime, dir string, size int64, body io.Reader) (*Transfer, error) {
 	name = safeName(name)
 	t := e.newTransfer(s.id, "out", name, size)
 	err := func() error {
-		if err := s.notify("offer", map[string]any{"transfer": t.ID, "name": name, "size": size, "mime": mime}); err != nil {
+		if err := s.notify("offer", map[string]any{"transfer": t.ID, "name": name, "size": size, "mime": mime, "dir": dir}); err != nil {
 			return errors.New("the phone isn't connected")
 		}
 		var f *Frames

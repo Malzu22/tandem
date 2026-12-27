@@ -2,7 +2,6 @@
 package main
 
 import (
-	"bytes"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -46,7 +45,9 @@ func main() {
 		fail(err)
 	}
 	inst := filepath.Join(dir, "running.json")
-	if show(inst, !*background) {
+	if replace(inst) {
+		desktop.CloseWindow() // it belongs to the older one
+	} else if show(inst, !*background) {
 		return // it was already running
 	}
 	if f, err := os.OpenFile(filepath.Join(dir, "tandem.log"), os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600); err == nil {
@@ -80,6 +81,9 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
+	if e.Settings().StartWithPC {
+		_ = sh.SetStartup(true) // this copy may be in another folder than the last one
+	}
 	sh.URL = e.UIURL()
 	sh.HasWindow = e.HasWindow
 	sh.OnCopy = e.Copied
@@ -106,33 +110,72 @@ func main() {
 	time.Sleep(200 * time.Millisecond)
 }
 
+// replace closes a Tandem of another version that is still running, so that
+// opening a new download is all it takes to update.
+func replace(file string) bool {
+	res := ask(file, "GET", "state")
+	if res == nil {
+		return false
+	}
+	var s struct{ Version string }
+	err := json.NewDecoder(res.Body).Decode(&s)
+	res.Body.Close()
+	if err != nil || s.Version == "" || s.Version == engine.Version {
+		return false
+	}
+	if res = ask(file, "POST", "do/quit"); res == nil {
+		return false
+	}
+	res.Body.Close()
+	for i := 0; i < 60; i++ {
+		time.Sleep(100 * time.Millisecond)
+		if _, err := os.Stat(file); err != nil {
+			time.Sleep(600 * time.Millisecond) // it still has to let go of the network ports
+			return true
+		}
+	}
+	return false
+}
+
 // show asks a Tandem that is already running to come to the front.
 func show(file string, window bool) bool {
-	b, err := os.ReadFile(file)
-	if err != nil {
-		return false
-	}
-	var i instance
-	if json.Unmarshal(b, &i) != nil {
-		return false
-	}
-	what, body := "show", []byte(nil)
-	method, path := "POST", "do/"+what
+	method, path := "POST", "do/show"
 	if !window {
 		method, path = "GET", "state"
 	}
-	r, err := http.NewRequest(method, fmt.Sprintf("http://127.0.0.1:%d/%s", i.Port, path), bytes.NewReader(body))
-	if err != nil {
+	res := ask(file, method, path)
+	if res == nil {
 		return false
+	}
+	res.Body.Close()
+	return true
+}
+
+// ask talks to the Tandem that is running. It returns nil if there is none.
+func ask(file, method, path string) *http.Response {
+	b, err := os.ReadFile(file)
+	if err != nil {
+		return nil
+	}
+	var i instance
+	if json.Unmarshal(b, &i) != nil {
+		return nil
+	}
+	r, err := http.NewRequest(method, fmt.Sprintf("http://127.0.0.1:%d/%s", i.Port, path), nil)
+	if err != nil {
+		return nil
 	}
 	r.Header.Set("X-Tandem-Token", i.Token)
 	c := http.Client{Timeout: 3 * time.Second}
 	res, err := c.Do(r)
 	if err != nil {
-		return false
+		return nil
 	}
-	res.Body.Close()
-	return res.StatusCode == 200
+	if res.StatusCode != 200 {
+		res.Body.Close()
+		return nil
+	}
+	return res
 }
 
 func fail(err error) {

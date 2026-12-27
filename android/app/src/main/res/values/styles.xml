@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="page">#F7FAFB</color>
-    <string name="touch_about">Lets you click, scroll and type on this phone from your computer while you share its screen. Tandem only uses it for that, and only with the computer you connected.</string>
+    <color name="page">#7B63D8</color>
+    <string name="touch_about">Lets you click, scroll and type on this phone from your computer while you share its screen, and take screenshots or lock it. Tandem only uses it for that, and only with the computer you connected.</string>
     <style name="Tandem" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
-        <item name="android:statusBarColor">#1C2A57</item>
-        <item name="android:navigationBarColor">@color/page</item>
-        <item name="android:colorAccent">#00744F</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">#5B54F0</item>
+    </style>
+    <style name="Tandem.Black" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:statusBarColor">@android:color/black</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+        <item name="android:colorAccent">#5B54F0</item>
     </style>
     <style name="Tandem.Clear" parent="android:Theme.Translucent.NoTitleBar" />
 </resources>

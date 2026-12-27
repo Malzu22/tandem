@@ -38,6 +38,7 @@ type Settings struct {
 	Toasts      bool   `json:"toasts"`   // show phone notifications in Windows
 	StartWithPC bool   `json:"startWithPC"`
 	Appearance  string `json:"appearance"` // "auto" (by time of day), "day" or "night"
+	Wallpaper   string `json:"wallpaper"`  // a built-in one, or "photo:" and when it was chosen
 }
 
 type config struct {
@@ -47,7 +48,8 @@ type config struct {
 	Settings Settings  `json:"settings"`
 	Devices  []*Device `json:"devices"`
 	Port     int       `json:"port,omitempty"` // the one that worked last time
-	Told     bool      `json:"told"`           // knows that closing the window doesn't quit
+	UIPort   int       `json:"uiPort,omitempty"`
+	Told     bool      `json:"told"` // knows that closing the window doesn't quit
 }
 
 func loadConfig(dir string, defaults Settings) (*config, error) {

@@ -2,6 +2,7 @@ package engine
 
 import (
 	"encoding/json"
+	"sync"
 	"time"
 )
 
@@ -12,17 +13,32 @@ const (
 	videoKey    = 2
 )
 
-// videoView is one open "phone screen" view on the computer.
+// stream is a live picture from the phone: its screen or its camera.
+type stream struct {
+	s       *session
+	name    string        // "mirror" or "cam", as the phone knows it
+	linger  time.Duration // how long it goes on when nobody is watching
+	mu      sync.Mutex
+	viewers map[*videoView]bool
+	config  []byte // the last setup data
+	stop    *time.Timer
+}
+
+func newStream(s *session, name string, linger time.Duration) *stream {
+	return &stream{s: s, name: name, linger: linger, viewers: map[*videoView]bool{}}
+}
+
+// videoView is one open window on a live picture.
 type videoView struct {
 	ch   chan []byte
 	need bool // waiting for a complete picture
 }
 
-func (s *session) runVideo(f *Frames) {
+func (v *stream) run(f *Frames) {
 	defer func() {
-		s.vmu.Lock()
-		s.config = nil
-		s.vmu.Unlock()
+		v.mu.Lock()
+		v.config = nil
+		v.mu.Unlock()
 	}()
 	for {
 		_ = f.Conn.SetReadDeadline(time.Now().Add(60 * time.Second))
@@ -33,81 +49,82 @@ func (s *session) runVideo(f *Frames) {
 		if k != FrameVideo || len(b) < 9 {
 			continue
 		}
-		s.vmu.Lock()
+		v.mu.Lock()
 		if b[0]&videoConfig != 0 {
-			s.config = b
+			v.config = b
 		}
 		askKey := false
-		for v := range s.viewers {
-			if b[0]&videoConfig == 0 && v.need && b[0]&videoKey == 0 {
+		for w := range v.viewers {
+			if b[0]&videoConfig == 0 && w.need && b[0]&videoKey == 0 {
 				continue
 			}
 			select {
-			case v.ch <- b:
+			case w.ch <- b:
 				if b[0]&videoKey != 0 {
-					v.need = false
+					w.need = false
 				}
 			default: // the window can't keep up: skip ahead to the next full picture
-				v.need, askKey = true, true
+				w.need, askKey = true, true
 			}
 		}
-		n := len(s.viewers)
-		s.vmu.Unlock()
+		n := len(v.viewers)
+		v.mu.Unlock()
 		if askKey {
-			_ = s.notify("mirror.key", nil)
+			_ = v.s.notify(v.name+".key", nil)
 		}
 		if n == 0 && b[0]&videoKey != 0 {
-			s.stopSoon()
+			v.stopSoon()
 		}
 	}
 }
 
-func (s *session) watch() *videoView {
-	v := &videoView{ch: make(chan []byte, 90), need: true}
-	s.vmu.Lock()
-	if s.stop != nil {
-		s.stop.Stop()
-		s.stop = nil
+func (v *stream) watch() *videoView {
+	w := &videoView{ch: make(chan []byte, 90), need: true}
+	v.mu.Lock()
+	if v.stop != nil {
+		v.stop.Stop()
+		v.stop = nil
 	}
-	if s.config != nil {
-		v.ch <- s.config
+	if v.config != nil {
+		w.ch <- v.config
 	}
-	s.viewers[v] = true
-	s.vmu.Unlock()
-	_ = s.notify("mirror.key", nil)
-	return v
+	v.viewers[w] = true
+	v.mu.Unlock()
+	_ = v.s.notify(v.name+".key", nil)
+	return w
 }
 
-// waiting reports whether a view still has no complete picture to start from.
-func (s *session) waiting(v *videoView) bool {
-	s.vmu.Lock()
-	defer s.vmu.Unlock()
-	return v.need
+// waiting reports whether a window still has no complete picture to start from.
+func (v *stream) waiting(w *videoView) bool {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	return w.need
 }
 
-func (s *session) unwatch(v *videoView) {
-	s.vmu.Lock()
-	delete(s.viewers, v)
-	s.vmu.Unlock()
-	s.stopSoon()
+func (v *stream) unwatch(w *videoView) {
+	v.mu.Lock()
+	delete(v.viewers, w)
+	v.mu.Unlock()
+	v.stopSoon()
 }
 
-// stopSoon ends screen sharing when nobody has watched for a while. The phone
-// asks its owner again each time sharing starts, so a quick look at another
-// page shouldn't end it.
-func (s *session) stopSoon() {
-	s.vmu.Lock()
-	defer s.vmu.Unlock()
-	if len(s.viewers) > 0 || s.stop != nil {
+// stopSoon ends the live picture when nobody has watched for a while. For the
+// screen that is minutes: the phone asks its owner again each time sharing
+// starts, so a quick look at another page shouldn't end it. A camera goes off
+// almost at once.
+func (v *stream) stopSoon() {
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	if len(v.viewers) > 0 || v.stop != nil {
 		return
 	}
-	s.stop = time.AfterFunc(3*time.Minute, func() {
-		s.vmu.Lock()
-		s.stop = nil
-		n := len(s.viewers)
-		s.vmu.Unlock()
+	v.stop = time.AfterFunc(v.linger, func() {
+		v.mu.Lock()
+		v.stop = nil
+		n := len(v.viewers)
+		v.mu.Unlock()
 		if n == 0 {
-			_ = s.notify("mirror.stop", nil)
+			_ = v.s.notify(v.name+".stop", nil)
 		}
 	})
 }

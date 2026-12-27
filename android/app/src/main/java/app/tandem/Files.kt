@@ -15,6 +15,7 @@ import android.webkit.MimeTypeMap
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.io.OutputStream
 import java.util.concurrent.Executors
 
@@ -42,7 +43,14 @@ object Files {
                     left -= n
                 }
             }
-            if (Build.VERSION.SDK_INT >= 29) {
+            val folder = p.optString("dir")
+            if (folder.isNotEmpty() && Storage.allowed()) { // into the folder that is open on the computer
+                val d = Storage.at(folder)
+                if (!d.isDirectory) throw IOException("that folder isn’t there any more")
+                val f = Storage.free(d, name)
+                try { f.outputStream().use(copy) } catch (e: Exception) { f.delete(); throw e }
+                android.media.MediaScannerConnection.scanFile(ctx, arrayOf(f.path), arrayOf(mime), null)
+            } else if (Build.VERSION.SDK_INT >= 29) {
                 val (where, dir) = when {
                     mime.startsWith("image/") -> MediaStore.Images.Media.EXTERNAL_CONTENT_URI to Environment.DIRECTORY_PICTURES
                     mime.startsWith("video/") -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI to Environment.DIRECTORY_MOVIES
@@ -105,23 +113,7 @@ object Files {
                 size = tmp.length()
             }
             val input = (if (tmp != null) tmp.inputStream() else r.openInputStream(u)) ?: return "That file can’t be read."
-            input.use {
-                val w = Link.extra("file", "dir" to "up", "file" to name, "size" to size)
-                try {
-                    val buf = ByteArray(256 shl 10)
-                    var left = size
-                    while (left > 0) {
-                        val n = it.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
-                        if (n < 0) return "The file changed while it was being sent."
-                        w.raw(buf, n)
-                        left -= n
-                    }
-                    w.flush()
-                    w.socket.soTimeout = 60000
-                    val a = w.json()
-                    return if (a.optString("t") == "ok") null else a.optString("why", "Your computer couldn’t save it.")
-                } finally { w.close() }
-            }
+            return send(input, name, size)
         } catch (e: SecurityException) {
             return "Android didn’t let Tandem read that file."
         } catch (e: Exception) {
@@ -130,5 +122,25 @@ object Files {
         } finally {
             tmp?.delete()
         }
+    }
+
+    fun send(f: File, name: String): String? = try { send(f.inputStream(), name, f.length()) } catch (e: IOException) { Log.w("Tandem", "send", e); "The connection to your computer was lost." }
+
+    fun send(from: InputStream, name: String, size: Long): String? = from.use {
+        val w = Link.extra("file", "dir" to "up", "file" to name, "size" to size)
+        try {
+            val buf = ByteArray(256 shl 10)
+            var left = size
+            while (left > 0) {
+                val n = it.read(buf, 0, minOf(buf.size.toLong(), left).toInt())
+                if (n < 0) return "The file changed while it was being sent."
+                w.raw(buf, n)
+                left -= n
+            }
+            w.flush()
+            w.socket.soTimeout = 60000
+            val a = w.json()
+            if (a.optString("t") == "ok") null else a.optString("why", "Your computer couldn’t save it.")
+        } finally { w.close() }
     }
 }

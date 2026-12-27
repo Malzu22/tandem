@@ -305,6 +305,8 @@ object Link {
             "input" -> TouchService.input(p)
             "mirror.stop" -> MirrorService.stop()
             "mirror.key" -> MirrorService.refresh()
+            "cam.stop" -> CameraActivity.stop()
+            "cam.key" -> CameraActivity.key()
             "forget" -> forget(tell = false)
         }
     }

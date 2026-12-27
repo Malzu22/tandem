@@ -1,6 +1,7 @@
 package app.tandem
 
 import android.app.Activity
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -13,6 +14,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.database.ContentObserver
+import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -41,6 +43,8 @@ class LinkService : Service() {
         val f = IntentFilter().apply {
             addAction(Intent.ACTION_BATTERY_CHANGED); addAction("android.media.VOLUME_CHANGED_ACTION")
             addAction(TelephonyManager.ACTION_PHONE_STATE_CHANGED); addAction(Intent.ACTION_SCREEN_ON)
+            addAction(AudioManager.RINGER_MODE_CHANGED_ACTION); addAction(NotificationManager.ACTION_INTERRUPTION_FILTER_CHANGED)
+            addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED); addAction(NotificationManager.ACTION_NOTIFICATION_POLICY_ACCESS_GRANTED_CHANGED)
         }
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(events, f, Context.RECEIVER_EXPORTED) else registerReceiver(events, f)
         val cm = getSystemService(ConnectivityManager::class.java)
@@ -72,7 +76,7 @@ class LinkService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val b = Notification.Builder(this, "link").setSmallIcon(R.drawable.ic_notify).setContentIntent(open).setOngoing(true).setShowWhen(false)
             .setContentTitle(if (Link.connected) "Connected to ${Link.pc}" else "Looking for ${Link.pc.ifEmpty { "your computer" }}")
-            .setColor(0xFF00744F.toInt())
+            .setColor(0xFF5B54F0.toInt())
         if (Link.connected) {
             // Android only lets an app read the clipboard while it's on the screen, so this opens one for an instant.
             val clip = PendingIntent.getActivity(this, 2, Intent(this, ClipActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
@@ -94,6 +98,7 @@ class LinkService : Service() {
                 Intent.ACTION_BATTERY_CHANGED -> {
                     Hub.battery = i.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 / i.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
                     Hub.charging = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+                    Control.heat = (i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) + 5) / 10 * 10
                     Hub.info()
                 }
                 TelephonyManager.ACTION_PHONE_STATE_CHANGED -> Calls.onState(i)
@@ -125,6 +130,7 @@ class LinkService : Service() {
             }
             add("sms", Hub.has(android.Manifest.permission.READ_SMS), Uri.parse("content://mms-sms/"), 500) { Link.send("sms") }
             add("photos", Hub.photosAllowed(), MediaStore.Images.Media.EXTERNAL_CONTENT_URI, 2500) { Link.send("photos") }
+            add("calendar", Agenda.allowed(), android.provider.CalendarContract.CONTENT_URI, 1500) { Link.send("cal") }
             add("contacts", Hub.has(android.Manifest.permission.READ_CONTACTS), android.provider.ContactsContract.Contacts.CONTENT_URI, 1000) { Contacts.forgetCache() }
         }
     }

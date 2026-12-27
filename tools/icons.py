@@ -11,7 +11,14 @@ want = {'phone': 'phone-fill', 'messages': 'chat-centered-text-fill', 'music': '
  'missed': 'phone-x-fill', 'in': 'phone-incoming-fill', 'out': 'phone-outgoing-fill', 'bolt': 'lightning-fill', 'full': 'corners-out-bold',
  'copy': 'copy-bold', 'erase': 'backspace-fill', 'check': 'check-bold', 'right': 'caret-right-bold', 'folder': 'folder-open-bold',
  'warning': 'warning-circle-fill', 'person': 'user-fill', 'compose': 'note-pencil-bold', 'video': 'video-camera-fill', 'shade': 'caret-double-down-bold',
- 'keyboard': 'keyboard-fill', 'laptop': 'laptop-fill', 'qr': 'qr-code-bold', 'star': 'star-fill', 'wifi': 'wifi-high-bold', 'share': 'share-fat-fill'}
+ 'keyboard': 'keyboard-fill', 'laptop': 'laptop-fill', 'qr': 'qr-code-bold', 'star': 'star-fill', 'wifi': 'wifi-high-bold', 'share': 'share-fat-fill',
+ 'flash': 'flashlight-fill', 'moon': 'moon-fill', 'sun': 'sun-fill', 'autosun': 'sun-dim-fill', 'rotate': 'device-rotate-fill', 'camera': 'camera-fill',
+ 'flip': 'camera-rotate-fill', 'calendar': 'calendar-dots-fill', 'alarm': 'alarm-fill', 'timer': 'timer-fill', 'bt': 'bluetooth-bold', 'hotspot': 'broadcast-fill',
+ 'cell': 'cell-signal-full-fill', 'plane': 'airplane-tilt-fill', 'vibrate': 'vibrate-fill', 'silent': 'bell-slash-fill', 'shot': 'frame-corners-fill', 'storage': 'hard-drive-fill',
+ 'link': 'link-bold', 'controls': 'sliders-horizontal-fill', 'trash': 'trash-fill', 'pencil': 'pencil-simple-fill', 'file': 'file-fill', 'pdf': 'file-pdf-fill', 'zip': 'file-zip-fill',
+ 'sheet': 'file-xls-fill', 'audio': 'file-audio-fill', 'doc': 'file-doc-fill', 'palette': 'palette-fill', 'newfolder': 'folder-plus-fill', 'dir': 'folder-fill', 'clock': 'clock-fill',
+ 'open': 'caret-up-down-bold', 'talk': 'phone-call-fill', 'update': 'arrow-circle-up-fill', 'pin': 'map-pin-fill', 'power': 'power-bold', 'heat': 'thermometer-simple-fill',
+ 'chip': 'cpu-fill', 'crop': 'crop-bold', 'user': 'user-circle-fill', 'plug': 'plugs-connected-fill', 'left': 'caret-left-bold'}
 out = ['<svg xmlns="http://www.w3.org/2000/svg">']
 for k, f in want.items():
     w = f.rsplit('-', 1)[1]

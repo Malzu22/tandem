@@ -456,6 +456,18 @@ func raiseWindow() bool {
 	return true
 }
 
+// CloseWindow closes a window that an older Tandem left open.
+func CloseWindow() {
+	for i := 0; i < 3; i++ {
+		h := findWindow()
+		if h == 0 {
+			return
+		}
+		pPostMessage.Call(h, 0x10, 0, 0)
+		time.Sleep(400 * time.Millisecond)
+	}
+}
+
 // ---- files and settings ----
 
 func (s *Shell) Open(target string) error { return shellRun(target, "") }

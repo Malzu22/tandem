@@ -25,6 +25,7 @@ class MainActivity : Activity() {
     private var ready = false
     private var busy = ""
     private var trouble = ""
+    private var edges = "inset(30,10)"
     private val redraw = { draw() }
 
     @android.annotation.SuppressLint("SetJavaScriptEnabled")
@@ -37,15 +38,21 @@ class MainActivity : Activity() {
         web.settings.textZoom = (100 * resources.configuration.fontScale.coerceIn(.85f, 1.4f)).toInt()
         web.setBackgroundColor(getColor(R.color.page))
         web.isVerticalScrollBarEnabled = false
+        // The wallpaper goes behind the status bar and the buttons at the bottom.
+        if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        else @Suppress("DEPRECATION") { window.decorView.systemUiVisibility = android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE or android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION }
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
+        @Suppress("DEPRECATION")
+        web.setOnApplyWindowInsetsListener { _, i -> val d = resources.displayMetrics.density; edges = "inset(${(i.systemWindowInsetTop / d).toInt()},${(i.systemWindowInsetBottom / d).toInt()})"; if (ready) web.evaluateJavascript(edges, null); i }
         web.addJavascriptInterface(Bridge(), "phone")
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse {
                 val p = r.url.path?.trimStart('/')?.ifEmpty { "index.html" } ?: "index.html"
-                val type = when (p.substringAfterLast('.')) { "html" -> "text/html"; "css" -> "text/css"; "js" -> "text/javascript"; "svg" -> "image/svg+xml"; "woff2" -> "font/woff2"; else -> "application/octet-stream" }
+                val type = when (p.substringAfterLast('.')) { "html" -> "text/html"; "css" -> "text/css"; "js" -> "text/javascript"; "svg" -> "image/svg+xml"; "woff2" -> "font/woff2"; "webp" -> "image/webp"; else -> "application/octet-stream" }
                 return runCatching { WebResourceResponse(type, "utf-8", assets.open("ui/$p")) }.getOrElse { WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, null) }
             }
             override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest) = true
-            override fun onPageFinished(v: WebView, u: String) { ready = true; draw() }
+            override fun onPageFinished(v: WebView, u: String) { ready = true; web.evaluateJavascript(edges, null); draw() }
         }
         web.loadUrl("https://tandem.invalid/index.html")
         if (Link.paired) LinkService.start(this)
@@ -69,7 +76,9 @@ class MainActivity : Activity() {
     override fun onConfigurationChanged(c: Configuration) { super.onConfigurationChanged(c); draw() }
 
     /** The "Connect this phone" button on the page that the code opens. */
+    private var point = "" // a switch that the computer asked for
     private fun incoming(i: Intent?) {
+        i?.getStringExtra("turn")?.let { point = it; draw() }
         val u = i?.data ?: return
         if (u.scheme != "tandem" || u.host != "pair") return
         val port = u.getQueryParameter("p")?.toIntOrNull() ?: return
@@ -104,6 +113,7 @@ class MainActivity : Activity() {
         val s = json("status" to Link.status, "paired" to Link.paired, "pc" to Link.pc, "busy" to busy, "trouble" to trouble, "version" to Link.version(),
             "caps" to Hub.caps().put("battery", pm.isIgnoringBatteryOptimizations(packageName)).put("notify", Build.VERSION.SDK_INT < 33 || Hub.has(POST_NOTIFICATIONS)))
         web.evaluateJavascript("draw(${JSONObject.quote(s.toString())})", null)
+        if (point.isNotEmpty()) { web.evaluateJavascript("point(${JSONObject.quote(point)})", null); point = "" }
     }
 
     private fun turnOn(what: String) {
@@ -119,6 +129,12 @@ class MainActivity : Activity() {
             "contacts" -> ask(2, READ_CONTACTS)
             "calls" -> ask(3, CALL_PHONE, READ_PHONE_STATE, ANSWER_PHONE_CALLS, READ_CALL_LOG)
             "photos" -> if (Build.VERSION.SDK_INT >= 33) ask(4, READ_MEDIA_IMAGES, READ_MEDIA_VIDEO) else ask(4, *listOfNotNull(READ_EXTERNAL_STORAGE, WRITE_EXTERNAL_STORAGE.takeIf { Build.VERSION.SDK_INT <= 28 }).toTypedArray())
+            "settings" -> startActivity(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:$p")))
+            "dnd" -> runCatching { startActivity(Intent("android.settings.NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS", Uri.parse("package:$p"))) }.onFailure { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+            "camera" -> ask(5, CAMERA)
+            "calendar" -> ask(6, READ_CALENDAR, WRITE_CALENDAR)
+            "files" -> if (Build.VERSION.SDK_INT >= 30) runCatching { startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$p"))) }.onFailure { startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+                else ask(7, READ_EXTERNAL_STORAGE, WRITE_EXTERNAL_STORAGE)
             "battery" -> startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$p")))
             "notify" -> askNotifications()
             "info" -> startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$p")))
@@ -147,6 +163,8 @@ class MainActivity : Activity() {
             when (what) {
                 "scan" -> { trouble = ""; draw(); scan() }
                 "on" -> runCatching { turnOn(arg) }.onFailure { turnOn("info") }
+                // Android has no way to give a permission back from here, so this opens the page where it's done.
+                "off" -> runCatching { turnOn(if (arg in setOf("notifs", "access", "settings", "dnd", "files")) arg else "info") }.onFailure { turnOn("info") }
                 "clip" -> Clip.send(this@MainActivity)
                 "files" -> @Suppress("DEPRECATION") startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 7)
                 "forget" -> Link.forget()

@@ -1,81 +1,94 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tandem</title>
 <style>
-@font-face { font-family: Overpass; src: url(overpass.woff2) format('woff2'); font-weight: 100 900; }
-:root { --ink: #10222e; --ink2: #4b616d; --page: #f7fafb; --soft: #e9eff1; --line: #d9e2e6; --green: #00744f; --good: #00744f; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) { :root { --ink: #eef3fb; --ink2: #a9b7ce; --page: #131c34; --soft: #202b48; --line: #2f3c5b; --good: #4fd39b; } }
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } [hidden] { display: none !important; }
-body { margin: 0; background: var(--page); font: 500 18px/1.4 Overpass, Roboto, sans-serif; color: var(--ink); user-select: none; }
-h1, h2, h3, p { margin: 0; } button { font: inherit; color: inherit; border: 0; background: none; padding: 0; text-align: left; }
-svg.i { width: 26px; height: 26px; fill: currentColor; flex: none; }
-.top { height: 232px; padding: 26px 24px; color: #fff; background: linear-gradient(180deg, #1c2a57, #b4506a 58%, #ffb867); position: relative; overflow: hidden; }
-.top .hills { position: absolute; left: 0; bottom: -1px; width: 100%; height: 118px; }
-.top b { font-size: 19px; font-weight: 700; } .top h1 { font-size: 33px; line-height: 1.1; font-weight: 750; letter-spacing: -.02em; margin-top: 16px; position: relative; text-wrap: balance; }
-.top p { position: relative; font-weight: 600; margin-top: 7px; text-shadow: 0 1px 6px #0006; }
-main { padding: 22px 18px 40px; max-width: 600px; margin: auto; }
-h2 { font-size: 21px; line-height: 1.25; margin: 30px 4px 11px; } .say { color: var(--ink2); margin: 0 4px 14px; }
-.big { width: 100%; min-height: 64px; border-radius: 20px; padding: 8px 20px 5px; font-weight: 700; font-size: 20px; color: #fff; background: var(--green); display: flex; align-items: center; justify-content: center; gap: 11px; text-align: center; }
-.big svg { margin-top: -3px; } .big:active { filter: brightness(.9); } .big.alt { background: var(--soft); color: var(--ink); }
-.pair2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; } .pair2 .big { flex-direction: column; gap: 7px; padding: 17px 10px 12px; font-size: 18px; line-height: 1.2; } .pair2 svg { width: 32px; height: 32px; }
-ol { list-style: none; padding: 0; margin: 4px 4px 26px; counter-reset: s; display: grid; gap: 19px; }
-ol li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: center; }
-ol li::before { content: counter(s); width: 40px; height: 40px; border-radius: 11px; background: var(--green); color: #fff; font-weight: 700; font-size: 20px; line-height: 43px; text-align: center; box-shadow: inset 0 0 0 2px var(--green), inset 0 0 0 4px #fff; }
-.list { background: var(--soft); border-radius: 22px; padding: 3px 16px; }
-.row { width: 100%; display: grid; grid-template-columns: 46px 1fr auto; gap: 14px; align-items: center; padding: 13px 0; min-height: 74px; } .row + .row { border-top: 1px solid var(--line); }
-.row .sign { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; background: var(--c); color: var(--t, #fff); position: relative; } .row .sign::after { content: ''; position: absolute; inset: 3px; border: 1.7px solid currentColor; border-radius: 10px; }
-.row .sign svg { width: 22px; height: 22px; } .row h3 { font-size: 18px; line-height: 1.25; font-weight: 650; } .row p { color: var(--ink2); font-size: 16px; line-height: 1.3; }
-.row em { font-style: normal; font-weight: 700; background: var(--green); color: #fff; border-radius: 13px; padding: 10px 15px 7px; } .row.on em { background: none; color: var(--good); padding: 0; } .row.on em svg { width: 28px; height: 28px; display: block; }
-.bad { background: #b5273c; color: #fff; border-radius: 19px; padding: 15px 18px 12px; margin-bottom: 16px; font-weight: 600; }
-.help { background: var(--soft); border-radius: 22px; padding: 17px 18px; margin-top: 12px; } .help h3 { font-size: 18px; } .help p { color: var(--ink2); margin: 6px 0 13px; } .help .big { min-height: 52px; font-size: 18px; background: var(--line); color: var(--ink); }
-.foot { margin: 30px 4px 0; color: var(--ink2); font-size: 16px; } .foot button { text-decoration: underline; text-underline-offset: 3px; font-weight: 650; padding: 13px 0; }
+@font-face { font-family: Inter; src: url(inter.woff2) format('woff2'); font-weight: 100 900; }
+:root { --ink: #0d1020; --ink2: rgba(22,26,50,.7); --pane: rgba(255,255,255,.5); --pane2: rgba(255,255,255,.62); --line: rgba(20,24,60,.12); --hi: rgba(255,255,255,.95); --hi2: rgba(255,255,255,.5); --good: #12a050; --img: url(day.webp); --off: rgba(24,28,70,.2);
+  --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1); --t: 30px; --b: 10px; }
+@media (prefers-color-scheme: dark) { :root { --ink: #fff; --ink2: rgba(235,238,250,.72); --pane: rgba(24,20,52,.5); --pane2: rgba(255,255,255,.14); --line: rgba(255,255,255,.13); --hi: rgba(255,255,255,.36); --hi2: rgba(255,255,255,.1); --good: #3be27e; --img: url(night.webp); --off: rgba(255,255,255,.24); } }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; } html { background: #4a3a9c; }
+body { margin: 0; font: 450 16px/1.4 Inter, system-ui, sans-serif; letter-spacing: -.011em; color: var(--ink); -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+body::before { content: ''; position: fixed; inset: 0 0 -120px; background: var(--img) center/cover; z-index: -1; }
+h1, h2, h3, p { margin: 0; } button { font: inherit; color: inherit; border: 0; background: none; padding: 0; text-align: left; letter-spacing: inherit; } [hidden] { display: none !important; }
+svg.i { width: 1em; height: 1em; fill: currentColor; flex: none; display: block; }
+main { padding: calc(var(--t) + 14px) 16px calc(var(--b) + 26px); max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+.g { background: linear-gradient(180deg, var(--hi2), transparent 90px), var(--pane); -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7); border-radius: 34px; box-shadow: 0 20px 44px -22px rgba(20,0,60,.55), inset 0 1.2px .6px var(--hi), inset 0 0 0 .8px var(--hi2); }
+.hero { color: #fff; text-align: center; padding: 6px 10px 12px; text-shadow: 0 1px 14px rgba(20,0,60,.45); }
+.link { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px; }
+.orb { width: 82px; height: 82px; border-radius: 41px; display: grid; place-items: center; font-size: 38px; color: #fff; background: linear-gradient(170deg, rgba(255,255,255,.5), rgba(255,255,255,.14)); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); box-shadow: inset 0 1.4px .8px rgba(255,255,255,.95), inset 0 -1px .8px rgba(255,255,255,.4), 0 16px 30px -14px rgba(20,0,60,.6); }
+.wire { display: flex; gap: 8px; } .wire i { width: 8px; height: 8px; border-radius: 4px; background: #fff; opacity: .4; animation: go 1.5s infinite; } .wire i:nth-child(2) { animation-delay: .18s; } .wire i:nth-child(3) { animation-delay: .36s; } .wire i:nth-child(4) { animation-delay: .54s; }
+@keyframes go { 30% { opacity: 1; transform: scale(1.35); } 60% { opacity: .4; transform: none; } } .on .wire i { animation-duration: 2.6s; background: #7dffb4; } .none .wire { display: none; } .none .orb + .wire + .orb { display: none; }
+h1 { font-size: 34px; line-height: 1.08; font-weight: 740; letter-spacing: -.045em; text-wrap: balance; } .hero p { font-size: 17px; font-weight: 520; opacity: .95; margin-top: 6px; min-height: 24px; }
+h2 { font-size: 20px; letter-spacing: -.03em; line-height: 1.2; padding: 16px 18px 2px; } .say { color: var(--ink2); padding: 0 18px 6px; font-size: 15px; }
+.big { width: 100%; min-height: 60px; border-radius: 30px; font-weight: 640; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; color: #fff; background: linear-gradient(180deg, #6db0ff, #1a62f4); box-shadow: inset 0 1.3px .6px rgba(255,255,255,.8), 0 16px 30px -14px rgba(20,70,255,.8); transition: transform .35s var(--spring); } .big:active, .act:active { transform: scale(.95); } .big svg { font-size: 24px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .act { padding: 16px 18px; min-height: 122px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; font-weight: 620; font-size: 16.5px; line-height: 1.2; border-radius: 32px; transition: transform .35s var(--spring); }
+.ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; color: #fff; flex: none; background: radial-gradient(110% 70% at 30% -5%, rgba(255,255,255,.6), transparent 62%), linear-gradient(168deg, var(--a), var(--c)); box-shadow: inset 0 1.1px .6px rgba(255,255,255,.85), 0 8px 16px -8px color-mix(in srgb, var(--c) 70%, #000); }
+ol { list-style: none; padding: 16px 20px 8px; margin: 0; counter-reset: s; } li { counter-increment: s; display: flex; gap: 14px; align-items: center; font-size: 17.5px; font-weight: 580; padding: 11px 0; line-height: 1.25; } li::before { content: counter(s); flex: none; width: 34px; height: 34px; border-radius: 17px; line-height: 34px; text-align: center; font-weight: 660; font-size: 16px; background: var(--pane2); box-shadow: inset 0 1px .5px var(--hi); }
+.list { padding: 0 0 6px; } .row { width: 100%; display: grid; grid-template-columns: 44px 1fr auto; gap: 13px; align-items: center; padding: 11px 18px; min-height: 66px; position: relative; } .row + .row::before { content: ''; position: absolute; top: 0; right: 18px; left: 75px; height: 1px; background: var(--line); }
+.row h3 { font-size: 16.5px; line-height: 1.25; font-weight: 610; } .row p { color: var(--ink2); font-size: 14.5px; line-height: 1.3; margin-top: 1px; }
+.sw { width: 62px; height: 34px; border-radius: 17px; background: var(--off); position: relative; transition: background .25s; box-shadow: inset 0 1px 4px rgba(0,0,30,.2); } .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 37px; height: 28px; border-radius: 14px; background: linear-gradient(180deg, #fff, #eef1fa); box-shadow: 0 3px 8px rgba(0,0,30,.3); transition: transform .45s var(--spring); } .row.on .sw { background: linear-gradient(180deg, #27bd5e, #3be27e); } .row.on .sw::after { transform: translateX(19px); }
+.row.here { animation: here 2.4s; border-radius: 26px; } @keyframes here { 0%, 60% { background: rgba(90,150,255,.4); } }
+.bad { background: linear-gradient(180deg, #ff6f78, #e0243a); color: #fff; border-radius: 28px; padding: 15px 19px; font-weight: 580; box-shadow: inset 0 1px .5px rgba(255,255,255,.6), 0 16px 30px -16px rgba(180,0,40,.8); }
+.help { padding: 17px 19px 19px; } .help h3 { font-size: 17px; letter-spacing: -.02em; } .help p { color: var(--ink2); margin: 5px 0 14px; font-size: 15px; } .plain { background: var(--pane2); color: var(--ink); box-shadow: inset 0 1px .5px var(--hi); min-height: 50px; font-size: 16.5px; }
+.foot { padding: 15px 19px; color: var(--ink2); font-size: 15px; } .foot button { color: var(--ink); font-weight: 620; padding: 13px 0 3px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style></head>
-<body>
-<header class="top"><b>Tandem</b><h1 id="title">Connect your computer</h1><p id="sub"></p>
-<svg class="hills" viewBox="0 0 400 118" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C60 24 120 38 190 54S320 18 400 46V118H0Z" fill="#23305c"/><path d="M0 118 166 62h68L400 118Z" fill="#0c1530"/><path d="M112 118 186 62h5L150 118Z" fill="#ffd25e"/><path d="M288 118 214 62h-5L250 118Z" fill="#ff5a4e"/></svg></header>
-<main>
-  <div class="bad" id="bad" role="alert" hidden></div>
-  <section id="first" hidden>
-    <ol><li>Open Tandem on your computer</li><li>Put this phone on the same Wi‑Fi</li><li>Scan the code that Tandem shows</li></ol>
-    <button class="big" data-act="scan"><svg class="i"><use href="icons.svg#qr"/></svg><span id="scan">Scan the code</span></button>
-  </section>
-  <section id="home" hidden>
-    <button class="big" id="retry" data-act="retry" hidden style="margin-bottom:14px">Try again now</button>
-    <div class="pair2"><button class="big alt" data-act="files"><svg class="i"><use href="icons.svg#photos"/></svg>Send files</button><button class="big alt" data-act="clip"><svg class="i"><use href="icons.svg#clipboard"/></svg>Send what I copied</button></div>
-    <h2>What your computer can use</h2><p class="say" id="left"></p>
-    <div class="list" id="list"></div>
-    <div class="help" id="help" hidden><h3>A switch is grey or won’t turn on?</h3><p>Android blocks some switches for apps that aren’t from a store. Open the app info, tap the three dots at the top right, and choose Allow restricted settings. Then try again.</p><button class="big" data-act="on" data-arg="info">Open the app info</button></div>
-    <div class="foot"><p>Copied something here that you want on your computer? Tap Copy to laptop on Tandem’s notification.</p><button id="forget">Disconnect this phone</button><p id="ver"></p></div>
-  </section>
+<body><main>
+<header class="hero none" id="hero"><div class="link"><span class="orb"><svg class="i"><use href="icons.svg#laptop"/></svg></span><span class="wire"><i></i><i></i><i></i><i></i></span><span class="orb"><svg class="i"><use href="icons.svg#screen"/></svg></span></div><h1 id="title">Connect your computer</h1><p id="sub"></p></header>
+<div class="bad" id="bad" role="alert" hidden></div>
+<section id="first" hidden style="display:grid;gap:14px"><div class="g"><ol><li>Open Tandem on your computer</li><li>Put this phone on the same Wi‑Fi</li><li>Scan the code that Tandem shows</li></ol></div>
+  <button class="big" data-act="scan"><svg class="i"><use href="icons.svg#qr"/></svg><span id="scan">Scan the code</span></button></section>
+<section id="home" hidden style="display:grid;gap:14px">
+  <button class="big" id="retry" data-act="retry" hidden>Try again now</button>
+  <div class="two"><button class="g act" data-act="files"><span class="ic" style="--a:#ffd976;--c:#ff7426"><svg class="i"><use href="icons.svg#photos"/></svg></span>Send photos and files</button><button class="g act" data-act="clip"><span class="ic" style="--a:#cfa7ff;--c:#7433ee"><svg class="i"><use href="icons.svg#clipboard"/></svg></span>Send what I copied</button></div>
+  <div id="lists" style="display:grid;gap:14px"></div>
+  <div class="g help" id="help" hidden><h3>A switch is grey or won’t turn on?</h3><p>Android blocks some switches for apps that aren’t from a store. Open the app info, tap the three dots at the top right, and choose Allow restricted settings. Then try again.</p><button class="big plain" data-act="on" data-arg="info">Open the app info</button></div>
+  <div class="g foot"><p>Copied something here that you want on your computer? Tap Copy to laptop on Tandem’s notification.</p><button id="forget">Disconnect this phone</button><p id="ver" style="padding-top:8px"></p></div>
+</section>
 </main>
 <script>
 const $ = i => document.getElementById(i);
-const rows = [
-  ['notifs', 'Notifications', 'See and answer them, and control music', 'alerts', '#ffcd00', '#14171c'],
-  ['sms', 'Texts', 'Read and send text messages', 'messages', '#1556a8'],
-  ['calls', 'Calls', 'Start, answer and hang up', 'phone', '#00744f'],
-  ['contacts', 'Contacts', 'Show names instead of numbers', 'person', '#7a4a28'],
-  ['photos', 'Photos', 'Look through and save them', 'photos', '#6d2e80'],
-  ['access', 'Screen control', 'Click and type on this phone from the computer. Pick Tandem under Installed apps.', 'screen', '#0e7f8c'],
-  ['battery', 'Stay connected', 'Keep the connection while the phone sleeps', 'bolt', '#46566c'],
+const groups = [
+  ['See and answer on the computer', [
+    ['notifs', 'Notifications', 'See and answer them, and control music', 'alerts', '#ffe170', '#ffa200'],
+    ['sms', 'Texts', 'Read and send text messages', 'messages', '#6bc1ff', '#1467f2'],
+    ['calls', 'Calls', 'Start, answer and hang up', 'phone', '#63ea93', '#0ca64c'],
+    ['contacts', 'Contacts', 'Show names instead of numbers', 'person', '#ff9fc0', '#ee3f78'],
+    ['calendar', 'Calendar', 'See your days and add events', 'calendar', '#ff9d83', '#ea2f4d'],
+    ['photos', 'Photos', 'Look through and save them', 'photos', '#ffd976', '#ff7426'],
+    ['files', 'Phone storage', 'Open and copy the files on this phone', 'files', '#74e5ff', '#0a93cf']]],
+  ['Control this phone', [
+    ['access', 'Screen control', 'Click and type from the computer, take screenshots and lock. Pick Tandem under Installed apps.', 'screen', '#8c8bff', '#3f2be0'],
+    ['settings', 'Phone settings', 'Change the brightness and auto-rotate', 'controls', '#a7b4cb', '#48546e'],
+    ['dnd', 'Do not disturb', 'Turn it on and off, and silence the phone', 'moon', '#b69cff', '#5a34e8'],
+    ['camera', 'Camera', 'See through this camera and take photos from the computer', 'camera', '#5a6277', '#12151f']]],
+  ['Keep it running', [
+    ['battery', 'Stay connected', 'Keep the connection while the phone sleeps', 'bolt', '#d3f57c', '#58a816']]],
 ];
 const tried = new Set(); let last = '';
+function inset(t, b) { document.documentElement.style.setProperty('--t', t + 'px'); document.documentElement.style.setProperty('--b', b + 'px'); }
 function draw(raw) {
   if (raw === last) return; last = raw;
-  const s = JSON.parse(raw);
+  const s = JSON.parse(raw), on = s.status === 'on';
   $('bad').hidden = !s.trouble; $('bad').textContent = s.trouble;
   $('first').hidden = s.paired; $('home').hidden = !s.paired;
-  $('title').textContent = s.busy ? 'Connecting' : !s.paired ? 'Connect your computer' : s.status === 'on' ? 'Connected' : 'Looking for your computer';
-  $('sub').textContent = s.paired ? s.status === 'on' ? s.pc : 'Open Tandem on ' + s.pc + ', on the same Wi‑Fi' : '';
-  $('scan').textContent = s.busy ? 'Connecting' : 'Scan the code'; $('retry').hidden = s.status === 'on'; $('ver').textContent = 'Tandem ' + s.version;
-  const off = rows.filter(r => !s.caps[r[0]]);
-  $('left').textContent = off.length ? 'Turn on what you want. Each one works without the others.' : 'Everything is on.';
-  $('list').replaceChildren(...rows.map(([k, name, text, ic, c, t]) => {
-    const on = s.caps[k], b = document.createElement('button'); b.className = 'row' + (on ? ' on' : ''); b.dataset.act = 'on'; b.dataset.arg = k; b.disabled = on;
-    b.innerHTML = `<span class="sign" style="--c:${c};${t ? '--t:' + t : ''}"><svg class="i"><use href="icons.svg#${ic}"/></svg></span><span><h3>${name}</h3>${on ? '' : `<p>${text}</p>`}</span><em>${on ? '<svg class="i"><use href="icons.svg#check"/></svg>' : 'Turn on'}</em>`;
-    if (on) b.setAttribute('aria-label', name + ', on'); return b;
+  $('hero').className = 'hero' + (s.busy ? '' : !s.paired ? ' none' : on ? ' on' : '');
+  $('title').textContent = s.busy ? 'Connecting' : !s.paired ? 'Connect your computer' : on ? s.pc : 'Looking for your computer';
+  $('sub').textContent = s.paired ? on ? 'Connected' : 'Open Tandem on ' + s.pc + ', on the same Wi‑Fi' : 'Your laptop and this phone, together';
+  $('scan').textContent = s.busy ? 'Connecting' : 'Scan the code'; $('retry').hidden = on; $('ver').textContent = 'Tandem ' + s.version;
+  $('lists').replaceChildren(...groups.map(([title, rows]) => {
+    const g = document.createElement('div'); g.className = 'g list';
+    const h = document.createElement('h2'); h.textContent = title; h.style.paddingBottom = '6px'; g.append(h);
+    for (const [k, name, text, ic, a, c] of rows) {
+      const yes = !!s.caps[k], b = document.createElement('button'); b.className = 'row' + (yes ? ' on' : ''); b.id = 'row-' + k; b.dataset.act = yes ? 'off' : 'on'; b.dataset.arg = k;
+      b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', yes); b.setAttribute('aria-label', name);
+      b.innerHTML = `<span class="ic" style="--a:${a};--c:${c}"><svg class="i"><use href="icons.svg#${ic}"/></svg></span><span><h3>${name}</h3>${yes ? '' : `<p>${text}</p>`}</span><span class="sw"></span>`;
+      g.append(b);
+    }
+    return g;
   }));
   $('help').hidden = !['notifs', 'access', 'sms', 'calls'].some(k => tried.has(k) && !s.caps[k]);
 }
+function point(k) { const r = $('row-' + (k === 'calllog' ? 'calls' : k)); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.remove('here'); void r.offsetWidth; r.classList.add('here'); } }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   if (b.dataset.act === 'on') { tried.add(b.dataset.arg); last = ''; }

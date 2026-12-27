@@ -47,6 +47,11 @@ object Hub {
         "calls" to has(CALL_PHONE, READ_PHONE_STATE, ANSWER_PHONE_CALLS, READ_CALL_LOG),
         "photos" to photosAllowed(),
         "access" to TouchService.on,
+        "settings" to Control.canChange(),
+        "dnd" to Control.canQuiet(),
+        "camera" to has(CAMERA),
+        "calendar" to Agenda.allowed(),
+        "files" to Storage.allowed(),
     )
 
     fun need(ok: Boolean, what: String) { if (!ok) throw Problem("permission:$what") }
@@ -58,6 +63,7 @@ object Hub {
             "model" to Build.MODEL, "android" to Build.VERSION.SDK_INT, "battery" to battery.takeIf { it >= 0 }, "charging" to charging,
             "volume" to a.getStreamVolume(AudioManager.STREAM_MUSIC), "maxVolume" to a.getStreamMaxVolume(AudioManager.STREAM_MUSIC), "caps" to caps(),
         )
+        runCatching { Control.state(i) }.onFailure { Log.w("Tandem", "state", it) }
         val s = i.toString()
         if (!force && s == lastInfo) return
         lastInfo = s
@@ -68,13 +74,14 @@ object Hub {
     /** Everything a computer needs to know when it has just connected. */
     fun greet() {
         LinkService.watch(ctx)
+        App.main.post { Control.watch() }
         info(true)
         NotifService.sendAll()
         Calls.send()
         MirrorService.sendState()
     }
 
-    fun lost() { MirrorService.stop() }
+    fun lost() { MirrorService.stop(); CameraActivity.stop() }
 
     fun answer(m: String, p: JSONObject): Any = when (m) {
         "sms.threads" -> Sms.threads()
@@ -98,6 +105,29 @@ object Hub {
             ctx.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_MUSIC, p.getInt("v"), 0)
             info(); OK
         }
+        "ctl.set" -> Control.set(p.getString("k"), p)
+        "ctl.panel" -> Control.panel(p.getString("what"))
+        "wake" -> { wakeUp(); OK }
+        "vibrate" -> Control.vibrate()
+        "screenshot" -> Control.screenshot()
+        "url.open" -> Control.url(p.getString("url"))
+        "alarm.set" -> Control.alarm(p)
+        "timer.set" -> Control.timer(p)
+        "cal.list" -> Agenda.list(p.getLong("from"), p.getLong("to"))
+        "cal.add" -> Agenda.add(p)
+        "cal.open" -> Agenda.open(p)
+        "fs.list" -> Storage.list(p.optString("path"))
+        "fs.get" -> Storage.get(p.getString("path"))
+        "fs.delete" -> Storage.delete(p.getString("path"))
+        "fs.rename" -> Storage.rename(p.getString("path"), p.getString("to"))
+        "fs.mkdir" -> Storage.folder(p.getString("path"))
+        "cam.start" -> CameraActivity.start()
+        "cam.stop" -> { CameraActivity.stop(); OK }
+        "cam.set" -> CameraActivity.set(p)
+        "cam.flip" -> CameraActivity.flip()
+        "cam.focus" -> CameraActivity.focus(p)
+        "cam.shoot" -> CameraActivity.shoot()
+        "setup.open" -> launch(Intent(ctx, MainActivity::class.java).putExtra("turn", p.optString("what")), "Turn something on in Tandem", "Tap to open it")
         "apps" -> apps()
         "app.open" -> launch(ctx.packageManager.getLaunchIntentForPackage(p.getString("pkg")) ?: throw Problem("gone"))
         "maps.open" -> maps(p.optString("q"), p.optString("mode"))
@@ -177,6 +207,7 @@ object Hub {
             "thumb" -> Photos.thumb(id, size) to false
             "photo" -> Photos.big(id, size) to false
             "part" -> Sms.picture(id, size) to false
+            "file" -> Storage.picture(id, size) to false
             else -> throw Problem("gone")
         }
         val out = ByteArrayOutputStream()

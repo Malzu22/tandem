@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"mime"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -83,6 +84,8 @@ func (e *Engine) uiHandler() http.Handler {
 	mux.HandleFunc("GET /ws", e.serveView)
 	mux.HandleFunc("GET /video", e.serveVideo)
 	mux.HandleFunc("GET /img/{kind}", e.serveImage)
+	mux.HandleFunc("GET /wallpaper", e.serveWallpaper)
+	mux.HandleFunc("POST /wallpaper", e.uiWallpaper)
 	mux.HandleFunc("POST /send", e.uiSend)
 	mux.HandleFunc("POST /phone/{device}/{method}", e.uiPhone)
 	mux.HandleFunc("POST /do/{what}", e.uiDo)
@@ -225,8 +228,12 @@ func (e *Engine) serveVideo(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer c.Close()
-	v := s.watch()
-	defer s.unwatch(v)
+	st := s.screen
+	if r.URL.Query().Get("from") == "camera" {
+		st = s.cam
+	}
+	v := st.watch()
+	defer st.unwatch(v)
 	again := time.NewTicker(time.Second)
 	defer again.Stop()
 	gone := make(chan struct{})
@@ -246,8 +253,8 @@ func (e *Engine) serveVideo(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		case <-again.C:
-			if s.waiting(v) {
-				_ = s.notify("mirror.key", nil)
+			if st.waiting(v) {
+				_ = s.notify(st.name+".key", nil)
 			}
 		case <-gone:
 			return
@@ -260,35 +267,117 @@ func (e *Engine) serveImage(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	kind, dev, id := r.PathValue("kind"), q.Get("d"), q.Get("id")
 	size, _ := strconv.Atoi(q.Get("s"))
-	key := strings.Join([]string{dev, kind, id, q.Get("s"), q.Get("v")}, "|")
-	img, mime, ok := e.thumbs.get(key)
-	if !ok {
-		s := e.session(dev)
-		if s == nil {
-			http.Error(w, "offline", http.StatusNotFound)
-			return
+	if kind == "saved" { // a picture that the phone has sent here
+		if p := e.saved(id); p != "" && strings.HasPrefix(mime.TypeByExtension(strings.ToLower(filepath.Ext(p))), "image/") {
+			w.Header().Set("Content-Type", mime.TypeByExtension(strings.ToLower(filepath.Ext(p))))
+			http.ServeFile(w, r, p)
+		} else {
+			http.NotFound(w, r)
 		}
-		ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
-		defer cancel()
-		b, err := s.request(ctx, "image", map[string]any{"kind": kind, "id": id, "size": size})
-		if err != nil {
+		return
+	}
+	key := strings.Join([]string{dev, kind, id, q.Get("s"), q.Get("v")}, "|")
+	img, typ, ok := e.thumbs.get(key)
+	if !ok {
+		var err error
+		if img, typ, err = e.phoneImage(r.Context(), dev, kind, id, size); err != nil {
 			http.Error(w, err.Error(), http.StatusNotFound)
 			return
 		}
-		var p struct{ Data, Mime string }
-		if json.Unmarshal(b, &p) == nil {
-			img, err = base64.StdEncoding.DecodeString(p.Data)
-		}
-		if err != nil || len(img) == 0 || !strings.HasPrefix(p.Mime, "image/") || strings.Contains(p.Mime, "svg") {
-			http.Error(w, "no picture", http.StatusNotFound)
-			return
-		}
-		mime = p.Mime
-		e.thumbs.put(key, img, mime)
+		e.thumbs.put(key, img, typ)
 	}
-	w.Header().Set("Content-Type", mime)
+	w.Header().Set("Content-Type", typ)
 	w.Header().Set("Cache-Control", "private, max-age=86400")
 	_, _ = w.Write(img)
+}
+
+// saved is where a file that arrived is on this computer, if it's still there.
+func (e *Engine) saved(id string) string {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	for _, t := range e.transfers {
+		if s := t.snapshot(); s.ID == id && s.Path != "" && exists(s.Path) {
+			return s.Path
+		}
+	}
+	return ""
+}
+
+// phoneImage asks a phone for a picture.
+func (e *Engine) phoneImage(ctx context.Context, dev, kind, id string, size int) ([]byte, string, error) {
+	s := e.session(dev)
+	if s == nil {
+		return nil, "", errOffline
+	}
+	ctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	b, err := s.request(ctx, "image", map[string]any{"kind": kind, "id": id, "size": size})
+	if err != nil {
+		return nil, "", err
+	}
+	var p struct{ Data, Mime string }
+	if err = json.Unmarshal(b, &p); err != nil {
+		return nil, "", err
+	}
+	img, err := base64.StdEncoding.DecodeString(p.Data)
+	if err != nil || len(img) == 0 || !strings.HasPrefix(p.Mime, "image/") || strings.Contains(p.Mime, "svg") {
+		return nil, "", errors.New("no picture")
+	}
+	return img, p.Mime, nil
+}
+
+// ---- the wallpaper ----
+
+func (e *Engine) setWallpaper(b []byte) error {
+	switch http.DetectContentType(b) {
+	case "image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp":
+	default:
+		return errors.New("choose a photo in JPG, PNG or WebP")
+	}
+	if err := os.WriteFile(e.dataPath("wallpaper"), b, 0o600); err != nil {
+		return err
+	}
+	e.cfg.mu.Lock()
+	e.cfg.Settings.Wallpaper = fmt.Sprintf("photo:%d", time.Now().UnixMilli())
+	e.cfg.mu.Unlock()
+	err := e.cfg.save()
+	e.changed()
+	return err
+}
+
+func (e *Engine) uiWallpaper(w http.ResponseWriter, r *http.Request) {
+	b, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 40<<20))
+	if err != nil {
+		reply(w, nil, errors.New("that photo is too large"))
+		return
+	}
+	reply(w, nil, e.setWallpaper(b))
+}
+
+func (e *Engine) serveWallpaper(w http.ResponseWriter, r *http.Request) {
+	b, err := os.ReadFile(e.dataPath("wallpaper"))
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", http.DetectContentType(b))
+	_, _ = w.Write(b)
+}
+
+// code is an address for a phone's camera, also drawn as a QR code.
+type code struct {
+	Host string   `json:"host"`
+	URL  string   `json:"url"`
+	QR   []string `json:"qr"`
+}
+
+func (e *Engine) codes(path string) []code {
+	var l []code
+	for _, h := range e.hosts() {
+		u := fmt.Sprintf("http://%s:%d/%s", h, e.opt.Port+1, path)
+		l = append(l, code{h, u, qrRows(u)})
+	}
+	return l
 }
 
 func (e *Engine) uiPhone(w http.ResponseWriter, r *http.Request) {
@@ -321,7 +410,7 @@ func (e *Engine) uiSend(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s := e.session(id); s != nil {
-		t, err := e.sendFile(s, name, q.Get("mime"), size, r.Body)
+		t, err := e.sendFile(s, name, q.Get("mime"), q.Get("dir"), size, r.Body)
 		reply(w, t.snapshot(), err)
 		return
 	}
@@ -355,18 +444,15 @@ func (e *Engine) uiDo(w http.ResponseWriter, r *http.Request) {
 	switch r.PathValue("what") {
 	case "pair":
 		pr := e.startPairing()
-		hosts := e.hosts()
-		type addr struct {
-			Host string   `json:"host"`
-			URL  string   `json:"url"`
-			QR   []string `json:"qr"`
+		reply(w, map[string]any{"addresses": e.codes("j/" + pr.Code + "#" + e.fp), "expires": pr.Expires}, nil)
+	case "update": // where a phone gets the newest version of its app
+		reply(w, map[string]any{"addresses": e.codes("Tandem.apk")}, nil)
+	case "wallpaper": // a photo that is on the phone
+		b, _, err := e.phoneImage(r.Context(), p.Device, "photo", p.ID, 2560)
+		if err == nil {
+			err = e.setWallpaper(b)
 		}
-		var as []addr
-		for _, h := range hosts {
-			u := fmt.Sprintf("http://%s:%d/j/%s#%s", h, e.opt.Port+1, pr.Code, e.fp)
-			as = append(as, addr{h, u, qrRows(u)})
-		}
-		reply(w, map[string]any{"addresses": as, "expires": pr.Expires}, nil)
+		reply(w, nil, err)
 	case "forget":
 		reply(w, nil, e.forget(p.Device))
 	case "rename":
@@ -403,15 +489,8 @@ func (e *Engine) uiDo(w http.ResponseWriter, r *http.Request) {
 		}
 		reply(w, nil, nil)
 	case "open", "reveal":
-		path := ""
-		e.mu.Lock()
-		for _, t := range e.transfers {
-			if s := t.snapshot(); s.ID == p.ID {
-				path = s.Path
-			}
-		}
-		e.mu.Unlock()
-		if path == "" || !exists(path) {
+		path := e.saved(p.ID)
+		if path == "" {
 			reply(w, nil, errors.New("that file was moved or deleted"))
 			return
 		}
@@ -442,6 +521,7 @@ func (e *Engine) uiDo(w http.ResponseWriter, r *http.Request) {
 		if n.Appearance != "day" && n.Appearance != "night" {
 			n.Appearance = "auto"
 		}
+		n.Wallpaper = clean(n.Wallpaper, "")
 		if n.StartWithPC != old.StartWithPC {
 			if err := e.opt.Desktop.SetStartup(n.StartWithPC); err != nil {
 				reply(w, nil, err)

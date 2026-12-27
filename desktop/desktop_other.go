@@ -54,6 +54,7 @@ func findAppBrowser() string {
 	return p
 }
 func raiseWindow() bool    { return false }
+func CloseWindow()         {}
 func ShowError(string)     {}
 func ComputerName() string { return "" }
 func DownloadsDir() string { return "" }

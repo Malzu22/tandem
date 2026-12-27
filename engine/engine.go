@@ -18,7 +18,7 @@ import (
 	"time"
 )
 
-const Version = "1.0.0"
+const Version = "1.1.0"
 
 const defaultPort = 47820
 
@@ -138,8 +138,19 @@ func (e *Engine) Start() error {
 			return err
 		}
 	}
-	if e.uiL, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", e.opt.UIPort)); err != nil {
-		return err
+	// The window keeps small things for its address, so the address stays the same if it can.
+	want := e.opt.UIPort
+	if want == 0 {
+		want = e.cfg.UIPort
+	}
+	if e.uiL, err = net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", want)); err != nil {
+		if e.uiL, err = net.Listen("tcp", "127.0.0.1:0"); err != nil {
+			return err
+		}
+	}
+	if p := e.UIPort(); p != e.cfg.UIPort && e.opt.UIPort == 0 {
+		e.cfg.UIPort = p
+		_ = e.cfg.save()
 	}
 	e.uiSrv = &http.Server{Handler: e.uiHandler(), ReadHeaderTimeout: 10 * time.Second}
 	e.webSrv = &http.Server{Handler: e.webHandler(), ReadHeaderTimeout: 10 * time.Second}
@@ -202,6 +213,7 @@ type deviceState struct {
 	Media  json.RawMessage `json:"media,omitempty"`
 	Call   json.RawMessage `json:"call,omitempty"`
 	Mirror json.RawMessage `json:"mirror,omitempty"`
+	Camera json.RawMessage `json:"camera,omitempty"`
 	Notifs []*Notif        `json:"notifs"`
 	Shared []sharedFile    `json:"shared,omitempty"`
 }
@@ -217,7 +229,7 @@ func (e *Engine) state() map[string]any {
 		ds := deviceState{Device: d, Notifs: []*Notif{}}
 		if s := e.sessions[d.ID]; s != nil {
 			ds.Online = true
-			ds.Info, ds.Media, ds.Call, ds.Mirror = s.info, s.media, s.call, s.mirror
+			ds.Info, ds.Media, ds.Call, ds.Mirror, ds.Camera = s.info, s.media, s.call, s.mirror, s.camera
 			ds.Notifs = s.sortedNotifs()
 		}
 		if w := e.web[d.ID]; w != nil {

@@ -39,6 +39,8 @@ type sim struct {
 	sms                       []map[string]any
 	stop                      chan struct{}
 	keyframe                  chan struct{}
+	info                      map[string]any
+	role                      string // of the video that plays
 }
 
 func main() {
@@ -80,10 +82,10 @@ func main() {
 			go s.receive(m.P)
 		default:
 			s.note(m.T + " " + string(m.P))
-			if m.T == "mirror.stop" {
+			if (m.T == "mirror.stop" && s.role == "video") || (m.T == "cam.stop" && s.role == "camera") {
 				s.endVideo("stopped")
 			}
-			if m.T == "mirror.key" && s.keyframe != nil {
+			if (m.T == "mirror.key" || m.T == "cam.key") && s.keyframe != nil {
 				select {
 				case s.keyframe <- struct{}{}:
 				default:
@@ -193,15 +195,21 @@ var now = time.Now()
 func ago(d time.Duration) int64 { return now.Add(-d).UnixMilli() }
 
 func (s *sim) hello() {
-	s.send("info", map[string]any{
-		"model": "Galaxy S24 Ultra", "android": 16, "battery": 82, "charging": false, "volume": 9, "maxVolume": 15,
-		"caps": map[string]bool{"notifs": true, "sms": true, "contacts": true, "calls": true, "calllog": true, "photos": true, "access": true},
-	})
+	s.info = map[string]any{
+		"v": 2, "app": "1.1.0", "model": "Galaxy S24 Ultra", "android": 16, "battery": 82, "charging": true, "chargeMins": 34, "volume": 9, "maxVolume": 15,
+		"volumes": map[string][]int{"media": {9, 15}, "ring": {11, 15}, "alarm": {12, 15}, "call": {5, 8}, "notif": {8, 15}},
+		"ringer":  "normal", "dnd": false, "torch": false, "bright": 0.62, "autoBright": false, "rotate": true, "timeout": 60000, "bt": true, "airplane": false,
+		"storage": []int64{143_000_000_000, 256_000_000_000}, "ram": []int64{4_600_000_000, 12_000_000_000}, "temp": 31.4,
+		"nextAlarm": now.Add(14 * time.Hour).Truncate(time.Hour).UnixMilli(),
+		"caps": map[string]bool{"notifs": true, "sms": true, "contacts": true, "calls": true, "calllog": true, "photos": true, "access": true,
+			"settings": true, "dnd": true, "camera": true, "calendar": true, "files": true},
+	}
+	s.send("info", s.info)
 	s.send("media", map[string]any{"pkg": "com.example.music", "app": "Music", "title": "Paper Lanterns", "artist": "The Long Drive", "album": "Hill Country", "art": "art1", "playing": true, "pos": 83000, "dur": 214000, "at": now.UnixMilli()})
 	s.send("notifs", []map[string]any{
 		{"key": "n0", "pkg": "maps", "app": "Maps", "title": "0.4 mi", "text": "Turn right onto Fredericksburg Rd", "time": ago(time.Second), "kind": "navigation", "ongoing": true},
 		{"key": "n1", "pkg": "chat", "app": "WhatsApp", "title": "Lena Ortiz", "text": "The gelato sample pack is ready, can you pick it up before five?", "time": ago(4 * time.Minute), "kind": "msg", "actions": []map[string]any{{"i": 0, "title": "Reply", "reply": true}, {"i": 1, "title": "Mark as read"}}},
-		{"key": "n2", "pkg": "bank", "app": "Calendar", "title": "Closing walkthrough", "text": "Today at 4:30 PM, 5515 Main St", "time": ago(31 * time.Minute), "actions": []map[string]any{{"i": 0, "title": "Directions"}}},
+		{"key": "n2", "pkg": "cal", "app": "Calendar", "title": "Closing walkthrough", "text": "Today at 4:30 PM, 5515 Main St", "time": ago(31 * time.Minute), "actions": []map[string]any{{"i": 0, "title": "Directions"}}},
 		{"key": "n3", "pkg": "mail", "app": "Gmail", "title": "Auction House", "text": "Your run list for Monday is attached", "time": ago(2 * time.Hour), "actions": []map[string]any{{"i": 0, "title": "Archive"}, {"i": 1, "title": "Reply", "reply": true}}},
 	})
 }
@@ -227,8 +235,10 @@ func (s *sim) answer(m engine.Msg) {
 func (s *sim) do(method string, raw json.RawMessage) (any, error) {
 	var p struct {
 		Kind, ID, Text, Number, Key, Cmd string
-		Thread                           int64
+		Thread, From                     int64
 		Size, Offset, Limit              int
+		K, Path, What, Name, To, Title   string
+		V                                any
 	}
 	_ = json.Unmarshal(raw, &p)
 	ok := map[string]bool{"ok": true}
@@ -307,16 +317,76 @@ func (s *sim) do(method string, raw json.RawMessage) (any, error) {
 		_ = os.WriteFile(f, b, 0o644)
 		go s.upload(f)
 		return ok, nil
+	case "ctl.set":
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if v, is := s.info["volumes"].(map[string][]int)[strings.TrimPrefix(p.K, "vol.")]; is && strings.HasPrefix(p.K, "vol.") {
+			v[0] = int(p.V.(float64))
+			s.info["volume"] = s.info["volumes"].(map[string][]int)["media"][0]
+		} else {
+			s.info[p.K] = p.V
+		}
+		s.send("info", s.info)
+		return ok, nil
+	case "cal.list":
+		day := time.UnixMilli(p.From)
+		at := func(d, h, m int) int64 {
+			return time.Date(day.Year(), day.Month(), day.Day()+d, h, m, 0, 0, day.Location()).UnixMilli()
+		}
+		t := time.Now()
+		soon := t.Add(70 * time.Minute).Truncate(30 * time.Minute)
+		l := []map[string]any{
+			{"id": "1", "title": "Closing walkthrough", "start": soon.UnixMilli(), "end": soon.Add(time.Hour).UnixMilli(), "where": "5515 Main St", "color": "#ff6b4a", "cal": "Work"},
+			{"id": "2", "title": "Dinner with Lena", "start": soon.Add(150 * time.Minute).UnixMilli(), "end": soon.Add(270 * time.Minute).UnixMilli(), "color": "#7b5cff", "cal": "Home"},
+		}
+		for i := 0; i < 28; i += 3 {
+			l = append(l, map[string]any{"id": fmt.Sprint(10 + i), "title": []string{"Auction preview", "Dentist", "School pickup", "Oil change"}[i/3%4], "start": at(i, 9+i%5, 30), "end": at(i, 10+i%5, 30), "color": []string{"#1fb8a6", "#ffae35", "#ff6b4a"}[i/3%3], "cal": "Home"})
+		}
+		l = append(l, map[string]any{"id": "90", "title": "New Year's Day", "start": time.Date(t.Year()+1, 1, 1, 0, 0, 0, 0, t.Location()).UnixMilli(), "end": time.Date(t.Year()+1, 1, 2, 0, 0, 0, 0, t.Location()).UnixMilli(), "allDay": true, "color": "#1fb8a6", "cal": "Holidays"})
+		return l, nil
+	case "fs.list":
+		f := func(n string, size int) map[string]any {
+			return map[string]any{"name": n, "size": size, "date": ago(time.Duration(len(n)*7) * time.Hour)}
+		}
+		d := func(n string, k int) map[string]any {
+			return map[string]any{"name": n, "dir": true, "count": k, "date": ago(time.Duration(len(n)*9) * time.Hour)}
+		}
+		switch p.Path {
+		case "", "/":
+			return map[string]any{"path": "", "items": []map[string]any{d("DCIM", 3), d("Documents", 8), d("Download", 5), d("Movies", 2), d("Music", 14), d("Pictures", 6), d("Recordings", 4)}}, nil
+		}
+		return map[string]any{"path": p.Path, "items": []map[string]any{d("Older", 12), f("Bill of sale.pdf", 214_000), f("Run list Monday.xlsx", 88_000), f("Car after detail.jpg", 3_800_000), f("Walkaround.mp4", 148_000_000), f("Voice note.m4a", 1_900_000)}}, nil
+	case "fs.get", "screenshot", "cam.shoot":
+		n := map[string]string{"screenshot": "Screenshot.jpg", "cam.shoot": "Photo.jpg"}[method]
+		if n == "" {
+			n = filepath.Base(p.Path)
+		}
+		f := filepath.Join(os.TempDir(), n)
+		_ = os.WriteFile(f, picture("photo", n, 1600), 0o644)
+		go s.upload(f)
+		return map[string]any{"ok": true, "name": n}, nil
+	case "cam.start":
+		if s.video == "" {
+			return nil, errors.New("permission:camera")
+		}
+		go s.play("camera")
+		return ok, nil
+	case "cam.stop":
+		if s.role == "camera" {
+			s.endVideo("stopped")
+		}
+		return ok, nil
 	case "mirror.start":
 		if s.video == "" {
 			s.send("mirror", map[string]any{"state": "waiting"})
 			return ok, nil
 		}
-		go s.play()
+		go s.play("video")
 		return ok, nil
 	case "image":
 		return map[string]string{"mime": "image/jpeg", "data": base64.StdEncoding.EncodeToString(picture(p.Kind, p.ID, max(p.Size, 96)))}, nil
-	case "media.cmd", "volume.set", "app.open", "maps.open", "notif.action", "notif.clear", "notif.open", "ring", "mirror.stop":
+	case "ctl.panel", "wake", "vibrate", "url.open", "alarm.set", "timer.set", "alarm.show", "cal.add", "cal.open", "fs.delete", "fs.rename", "fs.mkdir", "cam.set", "cam.focus", "cam.flip", "setup.open",
+		"media.cmd", "volume.set", "app.open", "maps.open", "notif.action", "notif.clear", "notif.open", "ring", "mirror.stop":
 		return ok, nil
 	}
 	return nil, errors.New("unknown")
@@ -333,7 +403,7 @@ func picture(kind, id string, size int) []byte {
 		return color.RGBA{c(0), c(2.1), c(4.2), 255}
 	}
 	w, ht := size, size
-	if kind == "photo" || kind == "part" {
+	if kind == "photo" || kind == "part" || kind == "file" {
 		ht = size * 3 / 4
 	}
 	img := image.NewRGBA(image.Rect(0, 0, w, ht))
@@ -363,20 +433,25 @@ func picture(kind, id string, size int) []byte {
 }
 
 // play streams the video file as if it were the phone's screen.
-func (s *sim) play() {
+func (s *sim) play(role string) {
 	b, err := os.ReadFile(s.video)
 	if err != nil {
 		s.endVideo(err.Error())
 		return
 	}
-	f, _, err := s.dial(engine.Hello{Role: "video"})
+	f, _, err := s.dial(engine.Hello{Role: role})
 	if err != nil {
 		s.endVideo(err.Error())
 		return
 	}
 	defer f.Conn.Close()
-	s.stop, s.keyframe = make(chan struct{}), make(chan struct{}, 1)
-	s.send("mirror", map[string]any{"state": "on", "w": 540, "h": 1170})
+	stop, keyframe := make(chan struct{}), make(chan struct{}, 1)
+	s.stop, s.keyframe, s.role = stop, keyframe, role
+	if role == "camera" {
+		s.send("camera", map[string]any{"state": "on", "facing": "back", "turn": 0, "zoom": 1, "min": 0.6, "max": 10, "flash": true, "torch": false})
+	} else {
+		s.send("mirror", map[string]any{"state": "on", "w": 540, "h": 1170})
+	}
 	frames, setup := split(b)
 	head := func(flag byte, t int) []byte {
 		return append([]byte{flag, 0, 0, 0, 0}, byte(t>>24), byte(t>>16), byte(t>>8), byte(t))
@@ -386,9 +461,9 @@ func (s *sim) play() {
 	defer tick.Stop()
 	for i := 0; ; i++ {
 		select {
-		case <-s.stop:
+		case <-stop:
 			return
-		case <-s.keyframe:
+		case <-keyframe:
 			i = 0
 		case <-tick.C:
 		}
@@ -409,6 +484,7 @@ func (s *sim) endVideo(why string) {
 		s.stop = nil
 	}
 	s.send("mirror", map[string]any{"state": "off", "why": why})
+	s.send("camera", nil)
 }
 
 type frame struct {

@@ -42,17 +42,14 @@ type session struct {
 	f    *Frames
 
 	// guarded by e.mu
-	info, media, call, mirror json.RawMessage
-	notifs                    map[string]*Notif
+	info, media, call, mirror, camera json.RawMessage
+	notifs                            map[string]*Notif
 
 	pmu     sync.Mutex
 	nextID  int64
 	pending map[int64]chan Msg
 
-	vmu     sync.Mutex
-	viewers map[*videoView]bool
-	config  []byte // the last video setup data
-	stop    *time.Timer
+	screen, cam *stream
 }
 
 func (e *Engine) acceptPhones() {
@@ -136,7 +133,7 @@ func (e *Engine) servePhone(c net.Conn) {
 		} else {
 			keep = true // the sender closes it
 		}
-	case "video":
+	case "video", "camera":
 		e.mu.Lock()
 		s := e.sessions[dev.ID]
 		e.mu.Unlock()
@@ -147,14 +144,19 @@ func (e *Engine) servePhone(c net.Conn) {
 		if err := f.WriteJSON(w); err != nil {
 			return
 		}
-		s.runVideo(f)
+		if h.Role == "camera" {
+			s.cam.run(f)
+		} else {
+			s.screen.run(f)
+		}
 	default:
 		no("role")
 	}
 }
 
 func (e *Engine) runSession(dev *Device, f *Frames) {
-	s := &session{e: e, id: dev.ID, name: dev.Name, f: f, notifs: map[string]*Notif{}, pending: map[int64]chan Msg{}, viewers: map[*videoView]bool{}}
+	s := &session{e: e, id: dev.ID, name: dev.Name, f: f, notifs: map[string]*Notif{}, pending: map[int64]chan Msg{}}
+	s.screen, s.cam = newStream(s, "mirror", 3*time.Minute), newStream(s, "cam", 5*time.Second)
 	e.mu.Lock()
 	old := e.sessions[dev.ID]
 	e.sessions[dev.ID] = s
@@ -225,7 +227,7 @@ func (s *session) handle(m Msg) {
 		return
 	case "pong":
 		return
-	case "info", "media", "call", "mirror":
+	case "info", "media", "call", "mirror", "camera":
 		p := m.P
 		if string(p) == "null" {
 			p = nil
@@ -240,6 +242,8 @@ func (s *session) handle(m Msg) {
 			s.call = p
 		case "mirror":
 			s.mirror = p
+		case "camera":
+			s.camera = p
 		}
 		e.mu.Unlock()
 		if m.T == "call" {
@@ -291,7 +295,7 @@ func (s *session) handle(m Msg) {
 		}
 		_ = json.Unmarshal(m.P, &c)
 		e.clipFrom(s.id, s.name, c.Text)
-	case "sms", "photos":
+	case "sms", "photos", "cal":
 		e.broadcastJSON(map[string]any{"t": m.T, "device": s.id})
 		return
 	case "forget":
