@@ -32,6 +32,7 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---- glass ---- the pane itself is drawn by glass.js; this is what surrounds it */
 .glass { border-radius: 34px; box-shadow: var(--shadow); }
+html:not(.gl) .glass[data-tint] { background: rgba(6,128,92,.86) !important; }
 html:not(.gl) .glass { background: color-mix(in srgb, var(--menu) 80%, transparent); backdrop-filter: blur(30px) saturate(1.7); box-shadow: var(--shadow), inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--hi2); }
 /* glass that lies on other things, so it has to use the browser's blur */
 .glassy { background: linear-gradient(180deg, var(--hi2), transparent 40%), var(--menu); backdrop-filter: blur(34px) saturate(1.8); box-shadow: var(--shadow), inset 0 1px 0 var(--hi), inset 0 0 0 1px var(--hi2); }
@@ -231,5 +232,11 @@ button.m { display: grid; place-items: center; align-content: center; gap: 7px; 
 
 @media (max-width: 1020px) { .home { grid-template-columns: minmax(0,1fr); padding-left: 24px; padding-right: 24px; } .home .widgets { display: none; } .pair { grid-template-columns: 1fr; justify-items: center; } .player { grid-template-columns: 1fr; justify-items: center; text-align: center; overflow: auto; } .player .controls { justify-content: center; } .player > div { width: 100%; } .player .vol { margin: 20px auto 0 !important; } }
 @media (max-width: 700px) { .icons { grid-template-columns: repeat(3, minmax(0,1fr)); } #dock { gap: 10px; } #dock .ic { --s: 52px; } .split { grid-template-columns: 1fr; overflow: auto; } .split:has(.talk) > :first-child { display: none; } .clocks { grid-template-columns: 1fr; overflow: auto; } .cam { grid-template-columns: 1fr; } .shutter { flex-direction: row; } }
+@media (max-height: 770px) { .gauge { width: 58px; height: 58px; } .gauge > svg:last-child { font-size: 20px; } .w .bignum { font-size: 26px; } .w .date { font-size: 38px; } .w.sq { padding: 13px 16px; } }
+@media (min-width: 1500px) and (min-height: 880px) {
+  .home { grid-template-columns: 440px minmax(0, 880px); padding-bottom: 150px; } .appi { font-size: 16px; } .appi .ic { --s: 122px; } .w.sq { height: 196px; } .gauge { width: 90px; height: 90px; } .gauge > svg:last-child { font-size: 30px; }
+  .w h3 { font-size: 17.5px; } .w p { font-size: 15.5px; } .w .bignum { font-size: 37px; } .w .date { font-size: 56px; } .kn { font-size: 27px; } .now { grid-template-columns: 100px minmax(0,1fr); } .now .art { width: 100px; height: 100px; } #dock .ic { --s: 80px; } #dock { gap: 24px; }
+  .cc { --u: min(calc((100vh - 156px) / 5), 172px); } button.m, .ringer button { font-size: 15.5px; } .conn button { font-size: 14px; } .ccnow h3 { font-size: 18px; } .ccnow p { font-size: 16px; } .stat b { font-size: 24px; } .stat span { font-size: 14.5px; } .hs label { font-size: 16px; grid-template-columns: 24px 72px 1fr; } .clocks { grid-template-columns: repeat(2, 460px); }
+}
 @media (max-height: 690px) { #dock .ic { --s: 54px; } .home { padding-bottom: 100px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

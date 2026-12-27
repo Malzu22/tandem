@@ -219,7 +219,7 @@ b = got(r['name']); check('a screenshot arrives on the computer', b and b[:4] ==
 do('ctl.set', k='lock', v=True); a1 = until(lambda: 'mWakefulness=Awake' not in sh('dumpsys power | grep mWakefulness='), 12); do('wake'); check('locking and waking', a1 and until(lambda: 'mWakefulness=Awake' in sh('dumpsys power | grep mWakefulness='), 12)); sh('wm dismiss-keyguard'); time.sleep(2)
 do('url.open', url='http://10.0.2.2:8077/index.html?link'); check('opening a link', until(lambda: 'chrome' in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 20)); sh('am force-stop com.android.chrome'); sh('input keyevent HOME')
 call(f"phone/{dev()['id']}/alarm.set", {'h': 6, 'm': 45, 'name': 'Early'}); print('info  alarm:', until(lambda: inf().get('nextAlarm'), 12), sh('dumpsys activity activities | grep -E "ResumedActivity"').strip()[:200]); do('timer.set', secs=600, name='Tea'); time.sleep(2); sh('input keyevent HOME')
-do('ctl.panel', what='bluetooth'); check('opening the Bluetooth page', until(lambda: 'settings' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower(), 15)); sh('input keyevent HOME')
+do('ctl.panel', what='bluetooth'); check('opening the Bluetooth page', until(lambda: 'settings' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower(), 15)); time.sleep(3); sh('input keyevent HOME'); time.sleep(2)
 do('setup.open', what='camera'); check('opening Tandem from the computer', until(lambda: PKG in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 15)); time.sleep(1); shot('2c-pointed'); sh('input keyevent HOME')
 
 # calendar
@@ -237,7 +237,7 @@ def refused(m, **p):
     except Exception: return True
 check('nothing outside the storage', refused('fs.list', path='../../../data') and refused('fs.get', path='../../../system/build.prop') and refused('fs.delete', path='') and refused('fs.delete', path='DCIM'))
 do('fs.rename', path='Documents/Deals/note.txt', to='renamed.txt'); do('fs.delete', path='Documents/Deals/renamed.txt'); check('renaming and deleting', until(lambda: ask('fs.list', path='Documents/Deals')['items'] == [], 10)); do('fs.delete', path='Documents/Deals')
-sh('input keyevent HOME')
+do('app.open', pkg='com.android.settings'); time.sleep(3)
 
 do('mirror.start', size=1280, fps=30); time.sleep(2); shot('3-ask')
 tap('Start', 'Start now', 'Share screen', 'Start recording', 'Share entire screen'); on = until(lambda: (dev().get('mirror') or {}).get('state') == 'on', 20)
@@ -282,7 +282,7 @@ with sync_playwright() as p:
         do('cam.set', zoom=2); check('zoom', until(lambda: abs(dev()['camera']['zoom'] - min(2, dev()['camera']['max'])) < .1, 8), dev().get('camera'))
         do('cam.flip'); check('the front camera', until(lambda: dev()['camera'].get('facing') == 'front', 15), dev().get('camera')); f0 = g.evaluate('view.frames'); g.wait_for_timeout(2500); check('it keeps going', g.evaluate('view.frames') > f0 + 3); g.screenshot(path=f'{logs}/android{API}-computer-camera2.png')
         g.evaluate("go('home')"); check('leaving turns it off', until(lambda: (dev().get('camera') or {}).get('state') != 'on', 12), dev().get('camera'))
-    bad = [c for c in con if 'ERROR' in c or 'Failed to load' not in c and 'video' not in c]; check('no errors in the window', not bad, bad[:4])
+    bad = [c for c in con if 'ERROR' in c or 'Failed to load' not in c and 'video' not in c and 'GL Driver Message' not in c]; check('no errors in the window', not bad, bad[:4])
     b.close()
 do('mirror.stop'); check('stopping', until(lambda: (dev().get('mirror') or {}).get('state') == 'off', 15))
 

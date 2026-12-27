@@ -64,6 +64,7 @@ class CameraActivity : Activity() {
     @Volatile private var wire: Wire? = null
     @Volatile private var ended = false
     private var id = ""
+    private var opening = false    // one at a time: a second one would throw the first out
     private var tries = 0          // cameras that can't do everything at once get less to do
     private var front = false
     private var torchOn = false
@@ -140,6 +141,8 @@ class CameraActivity : Activity() {
 
     @SuppressLint("MissingPermission")
     private fun open() {
+        if (opening || device != null || ended) return
+        opening = true
         try {
             val side = if (front) CameraCharacteristics.LENS_FACING_FRONT else CameraCharacteristics.LENS_FACING_BACK
             val ids = manager.cameraIdList
@@ -161,9 +164,9 @@ class CameraActivity : Activity() {
                 view.layoutParams = (view.layoutParams as FrameLayout.LayoutParams).apply { width = if (t > frame.height) frame.height * s.height / s.width else w; height = minOf(t, frame.height) }
             }
             manager.openCamera(id, object : CameraDevice.StateCallback() {
-                override fun onOpened(d: CameraDevice) { if (ended) { d.close(); return }; device = d; start() }
-                override fun onDisconnected(d: CameraDevice) { d.close(); if (device === d) end("Another app took the camera.") }
-                override fun onError(d: CameraDevice, e: Int) { d.close(); if (device === d || device == null) end("Your phone’s camera stopped working.") }
+                override fun onOpened(d: CameraDevice) { opening = false; if (ended) { d.close(); return }; device = d; start() }
+                override fun onDisconnected(d: CameraDevice) { opening = false; d.close(); if (device === d) end("Another app took the camera.") }
+                override fun onError(d: CameraDevice, e: Int) { opening = false; Log.w("Tandem", "camera error $e"); d.close(); if (device === d || device == null) end("Your phone’s camera stopped working.") }
             }, h)
         } catch (e: Exception) { Log.w("Tandem", "camera", e); end("Your phone’s camera didn’t start.") }
     }
@@ -226,7 +229,7 @@ class CameraActivity : Activity() {
     /** Some cameras can't make all three pictures at once. Ask for a little less each time. */
     private fun again() { if (ended) return; if (++tries > 3) end("Your phone’s camera didn’t start.") else { close(); open() } }
 
-    private fun close() { session = null; device?.close(); device = null }
+    private fun close() { session = null; device?.close(); device = null; opening = false }
 
     private fun request(kind: Int): CaptureRequest.Builder? = device?.createCaptureRequest(kind)?.apply {
         set(CaptureRequest.CONTROL_AF_MODE, if (chars?.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES)?.contains(CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_PICTURE) == true) CameraMetadata.CONTROL_AF_MODE_CONTINUOUS_PICTURE else CameraMetadata.CONTROL_AF_MODE_AUTO)
@@ -307,7 +310,7 @@ class CameraActivity : Activity() {
     private fun end(why: String) {
         if (ended) return
         ended = true
-        if (live === this) { live = null; Link.send("camera", json("state" to "off", "why" to why)) }
+        if (live === this) { live = null; Link.send("camera", json("state" to "off", "why" to why, "at" to System.currentTimeMillis())) }
         runOnUiThread { hold?.disable(); if (!isFinishing) finish() }
         h.post {
             close()

@@ -59,7 +59,7 @@ VIEWS.controls = () => {
       const used = i.storage ? 1 - i.storage[0] / i.storage[1] : 0;
       fill(stat, h('div', h('b', i.battery + '%'), h('span', i.charging ? i.chargeMins ? `Full in ${hoursLeft(i.chargeMins)}` : 'Charging' : 'Battery'), h('div.bar2', h('i', { style: `width:${i.battery}%` }))),
         i.storage ? h('div', h('b', bytes(i.storage[0])), h('span', 'free space'), h('div.bar2', h('i', { style: `width:${used * 100}%` }))) : null,
-        i.temp ? h('div', h('b', Math.round(US ? i.temp * 1.8 + 32 : i.temp) + '°'), h('span', i.temp > 41 ? 'Hot' : i.temp > 37 ? 'Warm' : 'Temperature is fine'), h('div.bar2', h('i', { style: `width:${Math.min(100, Math.max(8, (i.temp - 15) * 3))}%;${i.temp > 41 ? 'background:#ff4d5a' : ''}` }))) : null);
+        i.temp ? h('div', h('b', Math.round(US ? i.temp * 1.8 + 32 : i.temp) + '°'), h('span', i.temp > 41 ? 'Hot' : i.temp > 37 ? 'Warm' : 'Temperature'), h('div.bar2', h('i', { style: `width:${Math.min(100, Math.max(8, (i.temp - 15) * 3))}%;${i.temp > 41 ? 'background:#ff4d5a' : ''}` }))) : null);
     },
   };
 };
@@ -79,13 +79,13 @@ class Live {
     if (flag & 1) {
       for (let i = 0; i + 7 < data.length; i++) if (!data[i] && !data[i + 1] && data[i + 2] === 1 && (data[i + 3] & 31) === 7) {
         if (this.dec && this.dec.state !== 'closed') this.dec.close();
-        this.dec = new VideoDecoder({ output: f => this.paint(f), error: e => { console.warn('video', e.message); this.waitKey = true; if (this.setup) this.decode(this.setup); } });
+        this.dec = new VideoDecoder({ output: f => this.paint(f), error: e => { console.warn('video', e.message); this.waitKey = true; if (this.setup) this.decode(this.setup); this.lost(); } });
         this.dec.configure({ codec: 'avc1.' + [4, 5, 6].map(k => data[i + k].toString(16).padStart(2, '0')).join(''), optimizeForLatency: true }); this.waitKey = true; this.setup = buf; return;
       }
       return;
     }
     const d = this.dec; if (!d || d.state !== 'configured' || (this.waitKey && !(flag & 2))) return;
-    if (d.decodeQueueSize > 6 && !(flag & 2)) { this.waitKey = true; return; }
+    if (d.decodeQueueSize > 6 && !(flag & 2)) { this.waitKey = true; return this.lost(); }
     this.waitKey = false; d.decode(new EncodedVideoChunk({ type: flag & 2 ? 'key' : 'delta', timestamp: Number(new DataView(buf).getBigUint64(1)), data }));
   }
   paint(f) { // the camera's picture lies on its side; turn says how far
@@ -94,12 +94,13 @@ class Live {
     c.save(); c.translate(w / 2, t / 2); if (this.flip) c.scale(-1, 1); c.rotate(this.turn * Math.PI / 180); c.drawImage(f, -f.displayWidth / 2, -f.displayHeight / 2); c.restore(); f.close();
     if (!this.frames++) this.onframe?.();
   }
+  lost() { if (this.sock?.readyState === 1) this.sock.send('key'); }
   close() { this.gone = true; this.sock?.close(); if (this.dec && this.dec.state !== 'closed') this.dec.close(); }
 }
 VIEWS.camera = () => {
   const cv = h('canvas', { width: 720, height: 960, 'aria-label': 'What your phone’s camera sees' }), white = h('div.flashw'), finder = h('div.finder'), zooms = h('div.zooms'), last = h('button.lastshot', { title: 'Open the last photo', hidden: true });
   const torch = h('button.kn', { title: 'Light', 'aria-label': 'Light', onclick: () => attempt(ask('cam.set', { torch: !dev.camera?.torch })) }, icon('flash'));
-  let timed = false, busy = false, live = null, why = '', sig = '';
+  let timed = false, busy = false, live = null, sig = '', stale = '';
   const timer = h('button.kn', { title: '3 second timer', 'aria-label': '3 second timer', onclick: () => { timed = !timed; timer.classList.toggle('on', timed); } }, icon('timer'));
   const el = page('Camera', btn('Photos', 'photos', () => go('photos')), h('div.cam', finder, h('div.shutter', timer, torch, h('button.snap', { title: 'Take a photo (Space)', 'aria-label': 'Take a photo', onclick: shoot }), h('button.kn', { title: 'Switch camera', 'aria-label': 'Switch camera', onclick: () => attempt(ask('cam.flip')) }, icon('flip')), last)));
   async function shoot() {
@@ -116,14 +117,14 @@ VIEWS.camera = () => {
   let want = 0, zt = 0;
   const zoom = z => { want = z; clearTimeout(zt); zt = setTimeout(() => { ask('cam.set', { zoom: want }).catch(() => {}); setTimeout(() => { want = 0; }, 800); }, 60); };
   async function open() {
-    why = ''; fill(finder, empty('camera', 'Starting the camera', 'It opens on your phone too, so you can see what it sees.'));
-    try { await ask('cam.start'); } catch (e) { why = e; fill(finder, e.code === 'tapphone' ? empty('camera', 'Tap the notification on your phone', 'Android asks for that when the phone is locked.') : failed(e, open)); }
+    stale = JSON.stringify(dev.camera || null); fill(finder, empty('camera', 'Starting the camera', 'It opens on your phone too, so you can see what it sees.'));
+    try { await ask('cam.start'); } catch (e) { fill(finder, e.code === 'tapphone' ? empty('camera', 'Tap the notification on your phone', 'Android asks for that when the phone is locked.') : failed(e, open)); }
   }
   const me = {
     el, update() {
       const c = dev.camera, now = JSON.stringify([c, dev.online]); if (now === sig) return; sig = now;
       if (!dev.online) { live?.close(); live = null; return void fill(finder, failed(new Error(problems.offline))); }
-      if (c?.state !== 'on') { if (live) { live.close(); live = null; fill(finder, empty('camera', 'The camera is off', c?.why || 'It was closed on the phone.', btn('Turn it on', 'camera', open, 'go'))); } return; }
+      if (c?.state !== 'on') { if (live || (c && JSON.stringify(c) !== stale)) { live?.close(); live = null; fill(finder, empty('camera', 'The camera is off', c?.why || 'It was closed on the phone.', btn('Turn it on', 'camera', open, 'go'))); } return; }
       if (!live) { live = new Live('camera', cv, () => fill(finder, cv, zooms, white)); }
       live.turn = c.turn || 0; live.flip = c.facing === 'front'; torch.disabled = !c.flash; torch.classList.toggle('on', !!c.torch); torch.style.setProperty('--k', '#ff9d0a');
       const steps = [...new Set([c.min < 1 ? c.min : 1, 1, 2, 5, 10].filter(z => z <= c.max + .01 && z >= c.min - .01))], near = steps.reduce((a, b) => Math.abs(b - c.zoom) < Math.abs(a - c.zoom) ? b : a, 1);

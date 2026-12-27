@@ -31,7 +31,10 @@ const Glass = (() => {
     return t < 7 || t >= 18.5;
   }
 
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+  // Without a graphics card everything is still drawn, but only when something changes.
+  const want = { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' };
+  let gl = canvas.getContext('webgl2', { ...want, failIfMajorPerformanceCaveat: true }); const weak = !gl;
+  if (weak) gl = canvas.getContext('webgl2', want);
   if (!gl) return plain();
 
   const QUAD = `#version 300 es
@@ -213,7 +216,7 @@ const Glass = (() => {
   };
   const memo = new WeakMap();
   const lamp = [innerWidth * .28, -80], aim = [...lamp];
-  addEventListener('pointermove', e => { aim[0] = e.clientX; aim[1] = e.clientY - 120; }, { passive: true });
+  if (!weak) addEventListener('pointermove', e => { aim[0] = e.clientX; aim[1] = e.clientY - 120; }, { passive: true });
 
   function panes() {
     const l = [];
@@ -230,7 +233,7 @@ const Glass = (() => {
     return l;
   }
 
-  let far = 0, farGoal = 0, last = '', lastPaper = 0, before = 0, slow = 0, calm = false;
+  let far = 0, farGoal = 0, last = '', lastPaper = 0, before = 0, slow = 0, calm = weak;
   function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden || gl.isContextLost()) return;
@@ -242,7 +245,7 @@ const Glass = (() => {
     for (const i of [0, 1]) { lamp[i] += (aim[i] - lamp[i]) * Math.min(1, dt * 5); if (Math.abs(lamp[i] - aim[i]) < .5) lamp[i] = aim[i]; }
     const l = panes();
     const sig = l.map(p => p.join()).join(';') + far.toFixed(3) + lamp.map(Math.round) + night;
-    const tick = moving && now - lastPaper > 30;
+    const tick = moving && now - lastPaper > (far > .99 ? 64 : 30); // behind an open app it's blurred, and fewer steps will do
     if (!tick && !resized && !paperDirty && sig === last) return;
     if (tick) { time += Math.min(.12, (now - lastPaper) / 1000); if (dt > .045) slow++; else slow = Math.max(0, slow - 1); if (slow > 90) calm = true; } // a slow computer gets a wallpaper that stands still
     if (tick || resized || paperDirty) { paper(); lastPaper = now; paperDirty = false; }

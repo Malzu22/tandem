@@ -101,6 +101,15 @@ func (v *stream) waiting(w *videoView) bool {
 	return w.need
 }
 
+// lost is called when a window can't go on from the last picture: it fell behind
+// or its decoder stopped. It then gets nothing until the next complete picture.
+func (v *stream) lost(w *videoView) {
+	v.mu.Lock()
+	w.need = true
+	v.mu.Unlock()
+	_ = v.s.notify(v.name+".key", nil)
+}
+
 func (v *stream) unwatch(w *videoView) {
 	v.mu.Lock()
 	delete(v.viewers, w)

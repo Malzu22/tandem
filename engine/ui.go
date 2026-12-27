@@ -243,6 +243,7 @@ func (e *Engine) serveVideo(w http.ResponseWriter, r *http.Request) {
 				close(gone)
 				return
 			}
+			st.lost(v)
 		}
 	}()
 	for {

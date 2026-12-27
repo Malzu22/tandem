@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -328,4 +329,26 @@ func TestSafeName(t *testing.T) {
 			t.Errorf("%q: %q, want %q", in, got, want)
 		}
 	}
+}
+
+// A window that lost the thread gets nothing until the next complete picture.
+func TestVideoLost(t *testing.T) {
+	a, b := net.Pipe()
+	defer a.Close()
+	go io.Copy(io.Discard, b)
+	s := &session{f: NewFrames(a)}
+	st := newStream(s, "mirror", time.Hour)
+	w := st.watch()
+	if !st.waiting(w) {
+		t.Fatal("a new window should wait for a complete picture")
+	}
+	st.mu.Lock()
+	w.need = false
+	st.mu.Unlock()
+	st.lost(w)
+	if !st.waiting(w) {
+		t.Fatal("it should wait again")
+	}
+	st.unwatch(w)
+	st.stop.Stop()
 }

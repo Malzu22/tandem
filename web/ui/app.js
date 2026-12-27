@@ -621,20 +621,21 @@ VIEWS.screen = what => {
     else if (state === 'error') fill(stage, empty('warning', me.why, '', btn('Try again', null, () => me.open({}), 'go')));
     else fill(stage, empty('screen', 'See and use your phone here', '', btn('Show my phone’s screen', 'screen', () => me.open({}), 'go')));
   }
+  const lostIt = () => { if (sock?.readyState === 1) sock.send('key'); };
   function decode(buf) {
     const b = new Uint8Array(buf), flag = b[0], data = b.subarray(9);
     if (flag & 1) {
       for (let i = 0; i + 7 < data.length; i++) if (!data[i] && !data[i + 1] && data[i + 2] === 1 && (data[i + 3] & 31) === 7) {
         const codec = 'avc1.' + [4, 5, 6].map(k => data[i + k].toString(16).padStart(2, '0')).join('');
         if (dec && dec.state !== 'closed') dec.close();
-        dec = new VideoDecoder({ output: paint, error: e => { console.warn('video', e.message); waitKey = true; if (setup) decode(setup); } });
+        dec = new VideoDecoder({ output: paint, error: e => { console.warn('video', e.message); waitKey = true; if (setup) decode(setup); lostIt(); } });
         dec.configure({ codec, optimizeForLatency: true }); waitKey = true; setup = buf;
         return;
       }
       return;
     }
     if (!dec || dec.state !== 'configured' || (waitKey && !(flag & 2))) return;
-    if (dec.decodeQueueSize > 8 && !(flag & 2)) { waitKey = true; return; } // behind: jump to the next full picture
+    if (dec.decodeQueueSize > 8 && !(flag & 2)) { waitKey = true; return lostIt(); } // behind: jump to the next full picture
     waitKey = false;
     dec.decode(new EncodedVideoChunk({ type: flag & 2 ? 'key' : 'delta', timestamp: Number(new DataView(buf).getBigUint64(1)), data }));
   }
