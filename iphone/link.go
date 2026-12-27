@@ -592,6 +592,15 @@ func (l *Link) sync(m *mapClient, seen map[string]bool, most int) error {
 	return nil
 }
 
+// patience is how long a text waits for its turn: longer while the phone is
+// here but still handing over its older ones.
+func (l *Link) patience() time.Duration {
+	if s := l.Status(); s.Texts == Ready || s.Texts == Waiting && s.Notes == Ready {
+		return 25 * time.Second
+	}
+	return 4 * time.Second
+}
+
 // Send has the iPhone send a text, as an iMessage if it can.
 func (l *Link) Send(to, words string) error {
 	res := make(chan error, 1)
@@ -604,18 +613,17 @@ func (l *Link) Send(to, words string) error {
 		}
 		return err
 	}
-	late := time.After(40 * time.Second)
 	select {
 	case l.works <- f:
 	case <-l.stop:
 		return ErrAway
-	case <-time.After(8 * time.Second):
+	case <-time.After(l.patience()):
 		return ErrAway
 	}
 	select {
 	case err := <-res:
 		return err
-	case <-late:
+	case <-time.After(40 * time.Second):
 		return errors.New("timeout")
 	}
 }

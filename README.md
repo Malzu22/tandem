@@ -8,6 +8,8 @@ Your phone on your laptop, on a home screen made of glass: calls, texts, music, 
 
 ![The phone's switches on the laptop](docs/controls.png)
 
+![An iPhone, over Bluetooth](docs/iphone.png)
+
 ![The app on a Samsung](docs/phone.png)
 
 ## Setting it up

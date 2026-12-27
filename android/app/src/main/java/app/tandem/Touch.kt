@@ -129,8 +129,9 @@ class TouchService : AccessibilityService() {
         runCatching { e.source }.getOrNull()?.let { if (it.isEditable) focused = it }
     }
 
-    private fun usable(n: AccessibilityNodeInfo?) = n?.takeIf { it.refresh() && it.isFocused && it.isEditable }
-    private fun field() = usable(focused) ?: usable(rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT))?.also { focused = it }
+    private fun usable(n: AccessibilityNodeInfo?, sure: Boolean = true) = n?.takeIf { it.refresh() && it.isEditable && it.isVisibleToUser && (it.isFocused || !sure) }
+    // The field that was tapped last stays the one, even while Android is slow to say that it has the focus.
+    private fun field() = usable(focused, false) ?: usable(rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT))?.also { focused = it }
 
     private fun flush() {
         typing.removeCallbacks(write)
@@ -139,7 +140,7 @@ class TouchService : AccessibilityService() {
         if (n == null) {
             // Android remembers old screens; setting the service up again makes it look afresh.
             if (tries % 8 == 0) runCatching { serviceInfo = serviceInfo }
-            if (++tries > 40) { waiting.clear(); tries = 0 } else typing.postDelayed(write, 150)
+            if (++tries > 40) { android.util.Log.i("Tandem", "typing: no field, had ${focused?.viewIdResourceName}"); waiting.clear(); tries = 0 } else typing.postDelayed(write, 150)
             return
         }
         tries = 0
