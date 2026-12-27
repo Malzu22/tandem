@@ -83,9 +83,13 @@ def do(m, **p): # an action whose effect is checked right after it
     except Exception as e: print('info ', e, flush=True)
 def img(kind, id, s=200):
     r = urllib.request.Request(URL + f"img/{kind}?d={dev()['id']}&id={urllib.request.quote(str(id))}&s={s}", headers={'X-Tandem-Token': I['token']})
-    return urllib.request.urlopen(r, timeout=30).read()
+    try: return urllib.request.urlopen(r, timeout=30).read()
+    except urllib.error.HTTPError as e: print('info  picture', kind, id, e, e.read()[:200], flush=True); return b''
 
 
+def broke(t, e, tb): # say what the phone was doing
+    import traceback; traceback.print_exception(t, e, tb); print(adb('logcat', '-d', '-s', 'Tandem:*', 'AndroidRuntime:*')[-6000:], flush=True)
+sys.excepthook = broke
 print('Android API', API)
 sh('settings put global hide_error_dialogs 1'); sh('settings put system screen_off_timeout 1800000'); sh('input keyevent KEYCODE_WAKEUP'); sh('wm dismiss-keyguard')
 check('installs', 'Success' in adb('install', '-r', '-g', apk, timeout=300))
@@ -109,7 +113,7 @@ sh("cmd notification post -S bigtext -t 'Delivery today' box 'The package arrive
 n = until(lambda: [n for n in dev()['notifs'] if n['title'] == 'Delivery today'], 20)
 check('a notification reaches the computer', n and n[0]['text'] == 'The package arrives at four', n and n[0])
 if n:
-    check('its app icon', len(img('icon', n[0]['pkg'], 96)) > 200)
+    check('its app icon', until(lambda: len(img('icon', n[0]['pkg'], 96)) > 200, 12))
     do('notif.dismiss', key=n[0]['key']); check('dismissing it on the computer', until(lambda: not [x for x in dev()['notifs'] if x['title'] == 'Delivery today'], 10))
 
 # contacts and texts
@@ -214,7 +218,7 @@ except Exception as e: r = {'name': 'none', 'why': str(e)}
 b = got(r['name']); check('a screenshot arrives on the computer', b and b[:4] == b'\x89PNG' and struct.unpack('>I', b[16:20])[0] > 900, r)
 do('ctl.set', k='lock', v=True); a1 = until(lambda: 'mWakefulness=Awake' not in sh('dumpsys power | grep mWakefulness='), 12); do('wake'); check('locking and waking', a1 and until(lambda: 'mWakefulness=Awake' in sh('dumpsys power | grep mWakefulness='), 12)); sh('wm dismiss-keyguard'); time.sleep(2)
 do('url.open', url='http://10.0.2.2:8077/index.html?link'); check('opening a link', until(lambda: 'chrome' in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 20)); sh('am force-stop com.android.chrome'); sh('input keyevent HOME')
-do('alarm.set', h=6, m=45, name='Early'); print('info  alarm:', until(lambda: inf().get('nextAlarm'), 12), sh('dumpsys activity activities | grep -E "ResumedActivity"').strip()[:200]); do('timer.set', secs=600, name='Tea'); time.sleep(2); sh('input keyevent HOME')
+call(f"phone/{dev()['id']}/alarm.set", {'h': 6, 'm': 45, 'name': 'Early'}); print('info  alarm:', until(lambda: inf().get('nextAlarm'), 12), sh('dumpsys activity activities | grep -E "ResumedActivity"').strip()[:200]); do('timer.set', secs=600, name='Tea'); time.sleep(2); sh('input keyevent HOME')
 do('ctl.panel', what='bluetooth'); check('opening the Bluetooth page', until(lambda: 'settings' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower(), 15)); sh('input keyevent HOME')
 do('setup.open', what='camera'); check('opening Tandem from the computer', until(lambda: PKG in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 15)); time.sleep(1); shot('2c-pointed'); sh('input keyevent HOME')
 

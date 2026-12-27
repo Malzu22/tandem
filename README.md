@@ -1,12 +1,14 @@
 # Tandem
 
-Your phone on your laptop, on a screen that works like a car's: big signs for calls, texts, music, maps, photos and the phone's own apps.
+Your phone on your laptop, on a home screen made of glass: calls, texts, music, maps, photos, the camera, the phone's switches and its own apps.
 
 **[Download Tandem for Windows](https://github.com/Malzu22/tandem/raw/dist/Tandem.exe)**. The Samsung app is inside it. The iPhone needs no app.
 
 ![Tandem on a laptop](docs/home.png)
 
-![Using the phone's screen on the laptop](docs/screen.png)
+![The phone's switches on the laptop](docs/controls.png)
+
+![The app on a Samsung](docs/phone.png)
 
 ## Setting it up
 
@@ -21,6 +23,8 @@ Your phone on your laptop, on a screen that works like a car's: big signs for ca
 
 **iPhone.** Tap Connect this iPhone. To keep it, tap Share in Safari and Add to Home Screen.
 
+**Updating.** Download `Tandem.exe` again and open it: it closes the older one and takes its place, with your phones still connected. Then click **Update Tandem on your phone** on the home screen and scan the code.
+
 ## What works on which phone
 
 | | Samsung / Android | iPhone |
@@ -33,11 +37,16 @@ Your phone on your laptop, on a screen that works like a car's: big signs for ca
 | Music controls, directions | Yes | No |
 | See and use the phone's screen | Yes | No |
 | Browse photos, open apps, find my phone | Yes | No |
-
-Apple doesn't let other companies' apps do the rest.
+| Flashlight, brightness, every volume, silent, Do not disturb, auto-rotate, lock, wake | Yes | No |
+| Screenshots that land on the laptop | Yes, Android 11 or newer | No |
+| Use the phone's camera from the laptop, and take photos | Yes | No |
+| Calendar, alarms and timers | Yes | No |
+| Look through the phone's storage, copy both ways, delete | Yes | No |
 
 Good to know:
 
+- Android doesn't let apps switch Wi‑Fi, Bluetooth, the hotspot or airplane mode. Those buttons open the right page of the phone's settings on the laptop, one click from the switch.
+- While the camera is in use it also shows on the phone, with a Stop button.
 - Chats sent as RCS (the "chat features" in Google Messages) aren't in the phone's text message store, so they show up as notifications you can answer, not in Messages.
 - Android asks on the phone every time the screen is shared. Apps such as banks can hide themselves; they show up black.
 - What you copy on the phone goes to the laptop when you tap **Copy to laptop** on Tandem's notification. Android doesn't let apps read the clipboard in the background.
@@ -57,7 +66,7 @@ The phone and the computer talk directly over your own network. Nothing goes thr
 |---|---|
 | `engine/` | Pairing, the link to the phone, files and the two web servers (Go) |
 | `desktop/`, `cmd/tandem/` | The Windows program: icon, pop-ups, clipboard, window |
-| `web/ui/` | The laptop's screen |
+| `web/ui/` | The laptop's screen. `glass.js` draws the wallpaper and the glass with WebGL |
 | `web/join/` | The page after the code, and the iPhone page |
 | `android/` | The Android app (Kotlin) |
 | `cmd/simphone/` | A stand-in phone for testing |
@@ -71,4 +80,4 @@ go run ./cmd/tandem
 
 The signed app that ends up inside `Tandem.exe` is `web/apk/Tandem.apk`. Its signing key isn't in this repository.
 
-Uses [gorilla/websocket](https://github.com/gorilla/websocket) (BSD), [go-qrcode](https://github.com/skip2/go-qrcode) (MIT), [Phosphor icons](https://phosphoricons.com) (MIT) and the [Overpass](https://github.com/RedHatOfficial/Overpass) typeface (OFL).
+The glass follows the recipe of the liquid glass block in [HyperFrames](https://github.com/heygen-com/hyperframes) by HeyGen (Apache 2.0). Uses [gorilla/websocket](https://github.com/gorilla/websocket) (BSD), [go-qrcode](https://github.com/skip2/go-qrcode) (MIT), [Phosphor icons](https://phosphoricons.com) (MIT) and the [Inter](https://github.com/rsms/inter) typeface (OFL).
