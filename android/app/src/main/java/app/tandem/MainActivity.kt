@@ -113,7 +113,7 @@ class MainActivity : Activity() {
         val s = json("status" to Link.status, "paired" to Link.paired, "pc" to Link.pc, "busy" to busy, "trouble" to trouble, "version" to Link.version(),
             "caps" to Hub.caps().put("battery", pm.isIgnoringBatteryOptimizations(packageName)).put("notify", Build.VERSION.SDK_INT < 33 || Hub.has(POST_NOTIFICATIONS)))
         web.evaluateJavascript("draw(${JSONObject.quote(s.toString())})", null)
-        if (point.isNotEmpty()) { web.evaluateJavascript("point(${JSONObject.quote(point)})", null); point = "" }
+        if (point.isNotEmpty() && visible) { val k = JSONObject.quote(point); point = ""; web.postDelayed({ web.evaluateJavascript("point($k)", null) }, 400) }
     }
 
     private fun turnOn(what: String) {

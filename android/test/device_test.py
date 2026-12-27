@@ -220,7 +220,7 @@ do('ctl.set', k='lock', v=True); a1 = until(lambda: 'mWakefulness=Awake' not in 
 do('url.open', url='http://10.0.2.2:8077/index.html?link'); check('opening a link', until(lambda: 'chrome' in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 20)); sh('am force-stop com.android.chrome'); sh('input keyevent HOME')
 call(f"phone/{dev()['id']}/alarm.set", {'h': 6, 'm': 45, 'name': 'Early'}); print('info  alarm:', until(lambda: inf().get('nextAlarm'), 12), sh('dumpsys activity activities | grep -E "ResumedActivity"').strip()[:200]); do('timer.set', secs=600, name='Tea'); time.sleep(2); sh('input keyevent HOME')
 do('ctl.panel', what='bluetooth'); check('opening the Bluetooth page', until(lambda: 'settings' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower(), 15)); time.sleep(3); sh('input keyevent HOME'); time.sleep(2)
-do('setup.open', what='camera'); check('opening Tandem from the computer', until(lambda: PKG in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 15)); time.sleep(1); shot('2c-pointed'); sh('input keyevent HOME')
+do('setup.open', what='camera'); check('opening Tandem from the computer', until(lambda: PKG in sh('dumpsys activity activities | grep -E "ResumedActivity"'), 15)); time.sleep(3); shot('2c-pointed'); sh('input keyevent HOME')
 
 # calendar
 sh("content insert --uri 'content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name=me&account_type=LOCAL' --bind account_name:s:me --bind account_type:s:LOCAL --bind name:s:mine --bind calendar_displayName:s:Mine --bind calendar_color:i:-49023 --bind calendar_access_level:i:700 --bind ownerAccount:s:me --bind visible:i:1 --bind sync_events:i:1 --bind isPrimary:i:1")
@@ -264,7 +264,7 @@ with sync_playwright() as p:
         g.screenshot(path=f'{logs}/android{API}-computer-scrolled.png')
         # Android's own search box, to click and type in
         sh('am start -W -a android.settings.APP_SEARCH_SETTINGS'); g.wait_for_timeout(5000); g.locator('.device canvas').focus(); g.keyboard.type('battery', delay=60); g.wait_for_timeout(5000)
-        g.keyboard.press('Backspace'); g.wait_for_timeout(800); g.screenshot(path=f'{logs}/android{API}-computer-typed.png')
+        g.keyboard.press('Backspace'); g.wait_for_timeout(3000); g.screenshot(path=f'{logs}/android{API}-computer-typed.png')
         typed = until(lambda: [t for t, _, _ in nodes()], 40) or re.findall(r'mText="?([^"\n]*)|text=([a-z]+)', sh('dumpsys activity top | grep -iE "search_src_text|open_search_view_edit_text"')) or []; check('typing on the phone', 'batter' in typed, typed[:12]) if typed else print('info  this screen could not be read; see the picture of the typed text', flush=True); time.sleep(4); until(lambda: dev()['info']['caps']['access'], 20)
         g.evaluate("view.leave && 0"); g.locator('.tools button').nth(1).click(); g.wait_for_timeout(2500)
         check('the home button', 'launcher' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower())
