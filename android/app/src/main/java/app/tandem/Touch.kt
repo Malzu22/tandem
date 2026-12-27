@@ -189,7 +189,9 @@ class TouchService : AccessibilityService() {
         var a = n.textSelectionStart.let { if (it in 0..t.length) it else t.length }
         var b = n.textSelectionEnd.let { if (it in 0..t.length) it else t.length }
         // Right after writing, some fields still tell where the cursor was before.
-        if (before == wrote && SystemClock.uptimeMillis() - wroteAt < 1500) { a = cursor; b = cursor }
+        // One that says the very beginning usually just doesn't know.
+        if (before.isNotEmpty() && before == wrote && (SystemClock.uptimeMillis() - wroteAt < 1500 || a == 0 && b == 0)) { a = cursor; b = cursor }
+        android.util.Log.i("Tandem", "typing: ${before.length} letters, at $a to $b, told ${n.textSelectionStart} to ${n.textSelectionEnd}, hint ${n.isShowingHintText}, ${waiting.size} waiting")
         while (waiting.isNotEmpty()) {
             val (next, at) = waiting.removeFirst()(t, minOf(a, b), maxOf(a, b))
             t = next; a = at; b = at
@@ -199,6 +201,7 @@ class TouchService : AccessibilityService() {
         // The next key builds on this text, so it has to be there first.
         for (i in 1..12) { if (n.refresh() && n.text?.toString() == t) break; Thread.sleep(25) }
         wrote = t; cursor = a; wroteAt = SystemClock.uptimeMillis()
+        if (n.text?.toString() != t) android.util.Log.i("Tandem", "typing: the field has ${n.text?.length} letters, not ${t.length}")
     }
 
     companion object {

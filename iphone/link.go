@@ -112,6 +112,7 @@ type Link struct {
 	gatt   GATT
 
 	reading sync.Mutex // the contacts
+	telling sync.Mutex // the status
 
 	kick  chan struct{} // look for new texts
 	works chan func(*mapClient) error
@@ -158,7 +159,9 @@ func (l *Link) set(f func(*Status)) {
 	l.mu.Unlock()
 	if old != now {
 		log.Printf("iPhone: notifications %s, texts %s, contacts %s", now.Notes, now.Texts, now.Contacts)
-		l.ev.Status(now)
+		l.telling.Lock() // so that the last one told is the one that is true
+		l.ev.Status(l.Status())
+		l.telling.Unlock()
 	}
 }
 
