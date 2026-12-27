@@ -301,7 +301,7 @@ VIEWS.update = () => {
     let p; try { p = await act('update'); } catch (e) { return void fill(card, failed(e, load)); }
     const a = p.addresses[n % p.addresses.length];
     fill(card, h('div.pair', h('div.qr', { 'data-url': a.url }, drawCode(a.qr)), h('div', h('h1', 'Update Tandem on your phone'),
-      h('ol', h('li', h('div', h('b', 'Scan this with the phone’s camera'), h('p', 'It downloads the new app from this computer.'))), h('li', h('div', h('b', 'Open the download and tap Update'), h('p', 'Your phone stays connected to this laptop, and everything you turned on stays on.'))), h('li', h('div', h('b', 'Open Tandem and turn on the new switches'), h('p', 'Phone settings, Do not disturb, Camera, Calendar and Phone storage.')))),
+      h('ol', h('li', h('div', h('b', 'Scan this with the phone’s camera'), h('p', 'It downloads the new app from this computer.'))), h('li', h('div', h('b', 'Open the download and tap Update'), h('p', 'Your phone stays connected to this laptop.'))), h('li', h('div', h('b', 'Open Tandem and look at the switches'), h('p', 'New ones: Phone settings, Do not disturb, Camera, Calendar and Phone storage.')))),
       h('p.help', 'If Samsung blocks it, turn off Auto Blocker in Settings, Security and privacy, while you update.', p.addresses.length > 1 ? [' If the page doesn’t open, ', h('button.link', { onclick: () => { n++; load(); } }, 'try a different code'), '.'] : null),
       h('div', { style: 'margin-top:20px' }, btn('Back', 'back', () => go('home'))))));
   })();
