@@ -89,7 +89,8 @@ jobs:
         run: |
           mkdir -p out logs
           go vet ./engine ./cmd/tandem 2>&1 | grep -v "possible misuse of unsafe" || true
-          go test ./engine 2>&1 | tee logs/windows.log | tail -20
+          go test -v ./bluetooth 2>&1 | tee logs/bluetooth.log
+          go test ./engine ./iphone 2>&1 | tee logs/windows.log | tail -20
           GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o out/Tandem.exe ./cmd/tandem
           go build -o simphone.exe ./cmd/simphone
           GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui -X github.com/Malzu22/tandem/engine.Version=0.9.0" -o older.exe ./cmd/tandem
