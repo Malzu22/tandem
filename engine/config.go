@@ -28,6 +28,8 @@ type Device struct {
 	KeyHash  string    `json:"keyHash"`
 	Added    time.Time `json:"added"`
 	LastSeen time.Time `json:"lastSeen"`
+	BT       uint64    `json:"bt,omitempty,string"` // an iPhone's Bluetooth address
+	BTName   string    `json:"btName,omitempty"`
 }
 
 // Settings are the person's choices.

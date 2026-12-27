@@ -130,12 +130,10 @@ func TestWithoutRadio(t *testing.T) {
 	if !errors.Is(err, iphone.ErrOff) {
 		t.Errorf("no radio is told as %v", err)
 	}
-	if _, err := r.Dial(1, 0x1132); err == nil {
-		t.Error("called a phone without a radio")
-	} else {
-		t.Logf("dial: %v", err)
+	if _, err := r.Dial(1, 0x1132); !errors.Is(err, iphone.ErrOff) {
+		t.Errorf("a call without a radio is told as %v", err)
 	}
-	if _, err := r.Serve(nil); err == nil {
+	if _, _, err := r.Serve(nil); err == nil {
 		t.Error("served without a radio")
 	} else {
 		t.Logf("serve: %v", err)

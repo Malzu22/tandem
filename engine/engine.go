@@ -16,10 +16,12 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/Malzu22/tandem/iphone"
 )
 
 // Version is a variable so that tests can pretend to be an older one.
-var Version = "1.1.0"
+var Version = "1.2.0"
 
 const defaultPort = 47820
 
@@ -44,6 +46,7 @@ type Options struct {
 	Desktop  Desktop
 	Web      fs.FS // web/ui, web/join and web/apk
 	Hosts    []string
+	Radio    iphone.Radio // for an iPhone; nil if this computer can't
 }
 
 type Engine struct {
@@ -60,6 +63,7 @@ type Engine struct {
 	lastClip  string
 	pair      *pairing
 	views     map[*view]bool
+	books     map[string]*chatBook
 	dirty     bool
 	thumbs    *byteCache
 
@@ -68,6 +72,7 @@ type Engine struct {
 	uiSrv, webSrv     *http.Server
 	closed            chan struct{}
 	once              sync.Once
+	reports           sync.Once
 	stateWake         chan struct{}
 	busy              sync.WaitGroup // connections from phones
 }
@@ -102,7 +107,7 @@ func New(o Options) (*Engine, error) {
 	}
 	e := &Engine{
 		opt: o, cfg: cfg, cert: cert, fp: fp,
-		sessions: map[string]*session{}, web: map[string]*webPhone{}, views: map[*view]bool{},
+		sessions: map[string]*session{}, web: map[string]*webPhone{}, views: map[*view]bool{}, books: map[string]*chatBook{},
 		thumbs: newByteCache(80 << 20), closed: make(chan struct{}), stateWake: make(chan struct{}, 1),
 	}
 	return e, nil
@@ -166,6 +171,11 @@ func (e *Engine) Start() error {
 	}
 	go e.pushState()
 	go e.housekeeping()
+	for _, d := range e.cfg.list() {
+		if d.Kind == "iphone" {
+			e.startApple(d)
+		}
+	}
 	return nil
 }
 
@@ -186,9 +196,13 @@ func (e *Engine) Close() {
 		}
 		e.mu.Lock()
 		for _, s := range e.sessions {
-			s.f.Conn.Close()
+			s.end()
 		}
+		books := e.books
 		e.mu.Unlock()
+		for _, b := range books {
+			b.save()
+		}
 		done := make(chan struct{})
 		go func() { e.busy.Wait(); close(done) }()
 		select {
@@ -217,6 +231,8 @@ type deviceState struct {
 	Camera json.RawMessage `json:"camera,omitempty"`
 	Notifs []*Notif        `json:"notifs"`
 	Shared []sharedFile    `json:"shared,omitempty"`
+	Radio  *bluetooth      `json:"radio,omitempty"` // an iPhone's Bluetooth
+	Page   bool            `json:"page,omitempty"`  // an iPhone's web page is open
 }
 
 func (e *Engine) state() map[string]any {
@@ -232,9 +248,14 @@ func (e *Engine) state() map[string]any {
 			ds.Online = true
 			ds.Info, ds.Media, ds.Call, ds.Mirror, ds.Camera = s.info, s.media, s.call, s.mirror, s.camera
 			ds.Notifs = s.sortedNotifs()
+			if s.apple != nil {
+				ds.Online = s.apple.online()
+				ds.Radio = &bluetooth{Name: d.BTName, Status: s.apple.link.Status()}
+			}
 		}
 		if w := e.web[d.ID]; w != nil {
-			ds.Online = w.online()
+			ds.Page = w.online()
+			ds.Online = ds.Online || ds.Page
 			ds.Shared = w.files()
 		}
 		out = append(out, ds)
@@ -256,6 +277,7 @@ func (e *Engine) state() map[string]any {
 		"transfers": tr,
 		"clips":     clips,
 		"hasApp":    e.apk() != nil,
+		"bluetooth": e.opt.Radio != nil,
 	}
 	if e.pair != nil {
 		st["pairedAs"] = e.pair.Done
@@ -429,12 +451,13 @@ func (e *Engine) forget(id string) error {
 	e.mu.Unlock()
 	if s != nil {
 		_ = s.notify("forget", nil)
-		time.AfterFunc(300*time.Millisecond, func() { s.f.Conn.Close() })
+		time.AfterFunc(300*time.Millisecond, s.end)
 	}
 	if w != nil {
 		w.close()
 	}
 	err := e.cfg.remove(id)
+	e.dropBook(id)
 	e.changed()
 	return err
 }

@@ -1,6 +1,7 @@
 package iphone_test
 
 import (
+	"io"
 	"strings"
 	"sync"
 	"testing"
@@ -58,7 +59,9 @@ func TestLink(t *testing.T) {
 	p.Receive(standin.Msg{Name: "Jane Doe", From: "+12105550142", Text: long, At: time.Now().Add(-time.Hour)})
 	p.Receive(standin.Msg{From: "+18005550199", Text: `Code <42> & "more" sender_addressing='+1666'`, At: time.Now().Add(-time.Minute)})
 	h := &heard{notes: map[uint32]iphone.Note{}}
-	l := iphone.Start(p, iphone.Found{Addr: p.Addr, Name: p.Name}, h.events())
+	var l *iphone.Link
+	_, _, _ = p.Serve(func(_ uint64, c io.ReadWriteCloser) { l.Reports(c); c.Close() })
+	l = iphone.Start(p, iphone.Found{Addr: p.Addr, Name: p.Name}, h.events())
 	defer l.Close()
 	h.wait(t, "everything connects", func() bool { return h.status == iphone.Status{Notes: "ready", Texts: "ready", Contacts: "ready"} })
 	h.wait(t, "the old texts", func() bool { return len(h.texts) == 2 })
@@ -131,7 +134,9 @@ func TestBlocked(t *testing.T) {
 	p := standin.New("iPhone")
 	p.Allow(false)
 	h := &heard{notes: map[uint32]iphone.Note{}}
-	l := iphone.Start(p, iphone.Found{Addr: p.Addr, Name: p.Name}, h.events())
+	var l *iphone.Link
+	_, _, _ = p.Serve(func(_ uint64, c io.ReadWriteCloser) { l.Reports(c); c.Close() })
+	l = iphone.Start(p, iphone.Found{Addr: p.Addr, Name: p.Name}, h.events())
 	defer l.Close()
 	h.wait(t, "it says no", func() bool { return h.status.Notes == "missing" && h.status.Texts == "blocked" })
 	p.Allow(true)

@@ -110,7 +110,7 @@ class MainActivity : Activity() {
     private fun draw() = runOnUiThread {
         if (!ready) return@runOnUiThread
         val pm = getSystemService(PowerManager::class.java)
-        val s = json("status" to Link.status, "paired" to Link.paired, "pc" to Link.pc, "busy" to busy, "trouble" to trouble, "version" to Link.version(),
+        val s = json("sdk" to Build.VERSION.SDK_INT, "status" to Link.status, "paired" to Link.paired, "pc" to Link.pc, "busy" to busy, "trouble" to trouble, "version" to Link.version(),
             "caps" to Hub.caps().put("battery", pm.isIgnoringBatteryOptimizations(packageName)).put("notify", Build.VERSION.SDK_INT < 33 || Hub.has(POST_NOTIFICATIONS)))
         web.evaluateJavascript("draw(${JSONObject.quote(s.toString())})", null)
         if (point.isNotEmpty() && visible) { val k = JSONObject.quote(point); point = ""; web.postDelayed({ web.evaluateJavascript("point($k)", null) }, 400) }
@@ -141,12 +141,11 @@ class MainActivity : Activity() {
         }
     }
 
-    private var asked = 0L
-    private fun ask(code: Int, vararg p: String) { asked = System.currentTimeMillis(); requestPermissions(p, code) }
+    private fun ask(code: Int, vararg p: String) = requestPermissions(p, code)
 
     override fun onRequestPermissionsResult(code: Int, p: Array<String>, r: IntArray) {
-        // Refused without showing the question: only the settings page can change it now.
-        if (code < 9 && r.isNotEmpty() && r.any { it != 0 } && System.currentTimeMillis() - asked < 400) turnOn("info")
+        // Refused, maybe without even showing the question: the screen says what to do about it.
+        if (code < 9 && r.any { it != 0 }) web.evaluateJavascript("refused()", null)
         LinkService.watch(this); Contacts.forgetCache(); Hub.info(true); Calls.send(); draw()
     }
 

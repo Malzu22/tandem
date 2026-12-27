@@ -41,6 +41,7 @@ type sim struct {
 	keyframe                  chan struct{}
 	info                      map[string]any
 	role                      string // of the video that plays
+	denied                    bool   // the texts
 }
 
 func main() {
@@ -102,6 +103,14 @@ func (s *sim) commands() {
 	for sc.Scan() {
 		var m engine.Msg
 		if json.Unmarshal(sc.Bytes(), &m) != nil {
+			continue
+		}
+		if m.T == "deny" { // as when Android doesn't give the app the texts
+			s.mu.Lock()
+			s.denied = true
+			s.mu.Unlock()
+			s.info["caps"].(map[string]bool)["sms"] = false
+			s.send("info", s.info)
 			continue
 		}
 		if m.T == "upload" {
@@ -196,7 +205,7 @@ func ago(d time.Duration) int64 { return now.Add(-d).UnixMilli() }
 
 func (s *sim) hello() {
 	s.info = map[string]any{
-		"v": 2, "app": "1.1.0", "model": "Galaxy S24 Ultra", "android": 16, "battery": 82, "charging": true, "chargeMins": 34, "volume": 9, "maxVolume": 15,
+		"v": 3, "app": "1.2.0", "model": "Galaxy S24 Ultra", "android": 16, "battery": 82, "charging": true, "chargeMins": 34, "volume": 9, "maxVolume": 15,
 		"volumes": map[string][]int{"media": {9, 15}, "ring": {11, 15}, "alarm": {12, 15}, "call": {5, 8}, "notif": {8, 15}},
 		"ringer":  "normal", "dnd": false, "torch": false, "bright": 0.62, "autoBright": false, "rotate": true, "timeout": 60000, "bt": true, "airplane": false,
 		"storage": []int64{143_000_000_000, 256_000_000_000}, "ram": []int64{4_600_000_000, 12_000_000_000}, "temp": 31.4,
@@ -208,7 +217,7 @@ func (s *sim) hello() {
 	s.send("media", map[string]any{"pkg": "com.example.music", "app": "Music", "title": "Paper Lanterns", "artist": "The Long Drive", "album": "Hill Country", "art": "art1", "playing": true, "pos": 83000, "dur": 214000, "at": now.UnixMilli()})
 	s.send("notifs", []map[string]any{
 		{"key": "n0", "pkg": "maps", "app": "Maps", "title": "0.4 mi", "text": "Turn right onto Fredericksburg Rd", "time": ago(time.Second), "kind": "navigation", "ongoing": true},
-		{"key": "n1", "pkg": "chat", "app": "WhatsApp", "title": "Lena Ortiz", "text": "The gelato sample pack is ready, can you pick it up before five?", "time": ago(4 * time.Minute), "kind": "msg", "actions": []map[string]any{{"i": 0, "title": "Reply", "reply": true}, {"i": 1, "title": "Mark as read"}}},
+		{"key": "n1", "pkg": "chat", "app": "WhatsApp", "title": "Lena Ortiz", "text": "The gelato sample pack is ready, can you pick it up before five?", "time": ago(4 * time.Minute), "kind": "msg", "chat": map[string]any{"title": "Lena Ortiz", "msgs": []map[string]any{{"who": "Lena Ortiz", "text": "Good morning!", "time": ago(9 * time.Minute)}, {"who": "", "text": "Morning! Any news?", "time": ago(8 * time.Minute)}, {"who": "Lena Ortiz", "text": "The gelato sample pack is ready, can you pick it up before five?", "time": ago(4 * time.Minute)}}}, "actions": []map[string]any{{"i": 0, "title": "Reply", "reply": true}, {"i": 1, "title": "Mark as read"}}},
 		{"key": "n2", "pkg": "cal", "app": "Calendar", "title": "Closing walkthrough", "text": "Today at 4:30 PM, 5515 Main St", "time": ago(31 * time.Minute), "actions": []map[string]any{{"i": 0, "title": "Directions"}}},
 		{"key": "n3", "pkg": "mail", "app": "Gmail", "title": "Auction House", "text": "Your run list for Monday is attached", "time": ago(2 * time.Hour), "actions": []map[string]any{{"i": 0, "title": "Archive"}, {"i": 1, "title": "Reply", "reply": true}}},
 	})
@@ -242,6 +251,12 @@ func (s *sim) do(method string, raw json.RawMessage) (any, error) {
 	}
 	_ = json.Unmarshal(raw, &p)
 	ok := map[string]bool{"ok": true}
+	s.mu.Lock()
+	denied := s.denied
+	s.mu.Unlock()
+	if denied && strings.HasPrefix(method, "sms.") {
+		return nil, errors.New("permission:sms")
+	}
 	switch method {
 	case "sms.threads":
 		last := []string{"Running ten minutes late, sorry!", "Photo", "The plates came in, I left them on your desk", "Thank you!!", "Can we move it to Thursday?", "👍", "وصلت، أنتظرك عند الباب", "Invoice 2041 is paid", "Call me when you're free"}

@@ -77,11 +77,11 @@ type closer func()
 
 func (c closer) Close() error { c(); return nil }
 
-func (p *Phone) Serve(f func(uint64, io.ReadWriteCloser)) (io.Closer, error) {
+func (p *Phone) Serve(f func(uint64, io.ReadWriteCloser)) (io.Closer, <-chan struct{}, error) {
 	p.mu.Lock()
 	p.accept = f
 	p.mu.Unlock()
-	return closer(func() { p.mu.Lock(); p.accept = nil; p.mu.Unlock() }), nil
+	return closer(func() { p.mu.Lock(); p.accept = nil; p.mu.Unlock() }), make(chan struct{}), nil
 }
 
 func (p *Phone) Dial(addr uint64, service uint16) (io.ReadWriteCloser, error) {

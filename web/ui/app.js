@@ -58,6 +58,7 @@ const NAMES = { notifs: 'Notifications', sms: 'Texts', contacts: 'Contacts', cal
 const problems = {
   offline: 'Your phone isn’t connected right now.',
   timeout: 'Your phone didn’t answer. Unlock it and try again.',
+  contacts: 'The iPhone hasn’t shared its contacts yet.',
   tapphone: 'Tap the Tandem notification on your phone to open it.',
   gone: 'That isn’t on your phone any more.',
   'this version of the phone app can’t do that yet': 'Update Tandem on your phone to use this.',
@@ -183,6 +184,8 @@ const APPS = {
   apps: ['Phone apps', 'apps', '#ffa6e0', '#c52fb6'], shot: ['Screenshot', 'shot', '#d3f57c', '#58a816'], ring: ['Find my phone', 'ring', '#ff9a94', '#dc2138'], settings: ['Settings', 'settings', '#c3cbd9', '#69758b'],
 };
 const DOCK = ['phone', 'messages', 'screen', 'controls', 'music'], IPHONE = ['files', 'clipboard', 'settings'];
+const iphone = () => dev?.kind === 'iphone';
+const dockKeys = () => !iphone() ? DOCK : dev.radio ? ['messages', 'alerts', 'music'] : IPHONE;
 function appIcon(key, badge) {
   const [, ic, a, b] = APPS[key], n = new Date();
   const inside = key === 'calendar' ? h('div.day', h('small', DAY.format(n).slice(0, 3)), String(n.getDate())) : key === 'clock' ? hands(n) : icon(ic);
@@ -194,8 +197,16 @@ function hands(n) {
     ['line', { ...at((n.getHours() % 12 + n.getMinutes() / 60) * 30, 22), stroke: '#28304a', 'stroke-width': 7 }], ['line', { ...at(n.getMinutes() * 6, 33), stroke: '#28304a', 'stroke-width': 5 }], ['circle', { cx: 50, cy: 50, r: 5, fill: '#ff3f5c' }]]);
 }
 const real = l => (l || []).filter(n => !n.ongoing);
+// The iPhone doesn't hand over its apps' icons, so they are drawn here.
+const TILES = { 'com.apple.MobileSMS': ['messages', '#6be88b', '#12b347'], 'com.apple.mobilephone': ['phone', '#63ea93', '#0ca64c'], 'com.apple.facetime': ['video', '#63ea93', '#0ca64c'], 'com.apple.mobilemail': ['send', '#6bc1ff', '#1467f2'], 'com.apple.mobilecal': ['calendar', '#ff9d83', '#ea2f4d'], 'com.apple.reminders': ['check', '#ffd976', '#ff7426'], 'com.apple.Music': ['music', '#ff86ad', '#ee1f5c'], 'net.whatsapp.WhatsApp': ['talk', '#5ee887', '#12a84a'], 'com.apple.Photos': ['photos', '#ffd976', '#ff7426'], 'com.apple.mobiletimer': ['alarm', '#5a6277', '#12151f'], 'com.apple.Maps': ['maps', '#7ff0ce', '#079a84'] };
+function appPic(n) {
+  if (!iphone()) return picture('app', img('icon', n.pkg, 96));
+  const t = TILES[n.pkg], c = faces[[...n.pkg].reduce((a, x) => (a * 31 + x.codePointAt(0)) >>> 0, 0) % faces.length];
+  return h('span.app.tile', { style: t ? `--a:${t[1]};--b:${t[2]}` : `--a:${c}bb;--b:${c}` }, t ? icon(t[0]) : ([...(n.app || '?')][0] || '?').toUpperCase());
+}
+const oldApp = d => d?.kind === 'android' && d.online && !!d.info && !(d.info.v >= 3);
 const badges = k => !dev ? 0 : k === 'alerts' ? real(dev.notifs).length : k === 'messages' ? real(dev.notifs).filter(n => n.kind === 'msg').length : 0;
-const usable = k => dev && (dev.kind === 'iphone' ? IPHONE.includes(k) : dev.online || ['settings', 'files', 'clipboard'].includes(k));
+const usable = k => dev && (iphone() ? IPHONE.includes(k) || !!dev.radio && (k === 'messages' || ['alerts', 'music'].includes(k) && dev.radio.notes === 'ready') : dev.online || ['settings', 'files', 'clipboard'].includes(k));
 
 const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EASE = 'cubic-bezier(.22,1,.3,1)';
@@ -243,8 +254,8 @@ function drawBar() {
 }
 let dockSig = '';
 function drawDock() {
-  const keys = dev?.kind === 'iphone' ? IPHONE : DOCK, sig = JSON.stringify([keys, keys.map(k => [usable(k), badges(k)]), dev?.id]);
-  document.body.classList.toggle('paired0', !S?.devices.length); document.body.classList.toggle('few', dev?.kind === 'iphone');
+  const keys = dockKeys(), sig = JSON.stringify([keys, keys.map(k => [usable(k), badges(k)]), dev?.id]);
+  document.body.classList.toggle('paired0', !S?.devices.length); document.body.classList.toggle('few', iphone() && !dev.radio);
   if (sig === dockSig) return; dockSig = sig;
   fill($('#dock'), keys.map(k => h('button', { title: APPS[k][0], 'aria-label': APPS[k][0], 'data-app': k, disabled: !usable(k), onclick: e => launch(k, e) }, appIcon(k, badges(k)))));
 }
@@ -261,10 +272,10 @@ function update() {
   const [paper, stamp] = (S.settings.wallpaper || 'dusk').split(':');
   Glass.set(S.settings.appearance, paper, 'wallpaper?' + (stamp || ''));
   for (let i = waiting.length; i--;) if (waiting[i]()) waiting.splice(i, 1);
-  if (!S.devices.length && viewName !== 'pair') return go('pair');
+  if (!S.devices.length && viewName !== 'pair' && viewName !== 'iphone') return go('pair');
   if (viewName === 'pair' && view.paired && S.pairedAs && S.pairedAs !== view.paired.before) { chosen = S.pairedAs; store('device', chosen); dev = S.devices.find(d => d.id === chosen) || dev; go('home'); return toast(`${dev.name} is connected.`); }
   if (!viewName) return go('home');
-  if (before !== dev?.id && viewName !== 'pair' && viewName !== 'settings') return go('home');
+  if (before !== dev?.id && viewName !== 'pair' && viewName !== 'settings' && viewName !== 'iphone') return go('home');
   drawBar(); drawDock(); Pill.draw();
   view.update?.();
 }
@@ -290,6 +301,8 @@ async function today() { // the next few days, for the home screen
   if (agendaOf !== dev.id || Date.now() - agendaAt > 300000) { agendaOf = dev.id; agendaAt = Date.now(); agenda = await ask('cal.list', { from: midnight(Date.now()), to: midnight(Date.now()) + 7 * 864e5 }).catch(() => []); }
   return agenda.filter(e => e.end > Date.now()).sort((a, b) => a.start - b.start);
 }
+const noteCard = (x, glass) => glass('wide', 'button', { class: 'w glass wide extra', onclick: () => go('alerts', x.key), style: 'padding:0' },
+          h('div.wn', appPic(x), h('div', { style: 'min-width:0' }, h('h3.cut', { dir: 'auto' }, x.title || x.app), h('p.cut', { dir: 'auto' }, x.text)), h('time', when(x.time).replace(/\s?[AP]M/i, ''))));
 const span = e => e.allDay ? 'All day' : `${T.format(e.start)} to ${T.format(e.end)}`;
 VIEWS.home = () => {
   const icons = h('div.icons'), widgets = h('div.widgets');
@@ -298,16 +311,27 @@ VIEWS.home = () => {
   const glass = (cls, tag, props, ...kids) => h(`${tag}.w.glass.${cls}`, { 'data-g': 'panel', ...props }, kids);
   const me = {
     el, update() {
-      const keys = dev.kind === 'iphone' ? IPHONE : Object.keys(APPS).filter(k => !DOCK.includes(k)), n = new Date();
+      const keys = iphone() ? IPHONE : Object.keys(APPS).filter(k => !DOCK.includes(k)), n = new Date();
       const s1 = JSON.stringify([dev.id, keys.map(k => [usable(k), badges(k)]), n.getDate(), n.getMinutes()]);
       if (s1 !== isig) { isig = s1; fill(icons, keys.map(k => h('button.appi', { 'data-app': k, disabled: !usable(k), onclick: e => launch(k, e) }, appIcon(k, badges(k)), h('span', APPS[k][0])))); }
       const i = dev.info || {}, now = JSON.stringify([dev, next, n.getDate()]);
       if (now === sig) return; sig = now;
       const w = [];
-      if (dev.kind === 'iphone') {
-        w.push(glass('wide', 'div', {}, h('h3', { style: 'font-size:19px;margin-bottom:6px' }, dev.online ? 'Your iPhone is on the Tandem page' : 'Open Tandem on your iPhone'),
-          h('p', dev.online ? 'Drop photos or files anywhere in this window and they show up there. Texts, calls and notifications from an iPhone aren’t part of Tandem yet.' : 'Open the page you saved in Safari. If you closed it, connect the phone again with a new code.'),
+      if (iphone()) {
+        const r = dev.radio, gauge = i.battery != null && r?.notes === 'ready';
+        if (gauge) {
+          const len = 201;
+          w.push(glass('sq', 'div', {}, h('div.gauge' + (i.battery <= 20 ? '.low' : ''), svg('g', 74, () => [['circle', { cx: 37, cy: 37, r: 32 }], ['circle', { cx: 37, cy: 37, r: 32, 'stroke-dasharray': len, 'stroke-dashoffset': len * (1 - i.battery / 100) }]]), icon('screen')), h('div', h('div.bignum', String(i.battery), h('small', '%')), h('p.cut', { style: 'margin-top:4px' }, dev.name))));
+          const u = real(dev.notifs).filter(n => n.kind === 'msg').length;
+          w.push(glass('sq', 'button', { onclick: () => go('messages') }, h('span.app.tile', { style: '--a:#6be88b;--b:#12b347;width:58px;height:58px;font-size:26px' }, icon('messages')), h('div', h('h3', u ? u === 1 ? '1 new text' : `${u} new texts` : 'Messages'), h('p.cut', u ? 'Click to answer' : 'Read and write texts'))));
+        }
+        if (r && (r.notes !== 'ready' || r.texts !== 'ready')) w.push(glass('wide', 'button', { onclick: () => go('iphone') }, h('h3', { style: 'font-size:18px;margin-bottom:5px' }, radioState(r)[0]), h('p', radioState(r)[1])));
+        if (!r && S.bluetooth) w.push(glass('wide', 'button', { onclick: () => go('iphone'), 'data-tint': '.05,.62,.3,.7' }, h('div.navcard', { style: 'padding:0' }, h('span.arrow', icon('messages')), h('div', { style: 'min-width:0' }, h('h3', 'Get its texts and notifications'), h('p', 'Connect this iPhone over Bluetooth. You do it once, and nothing is installed on it.')))));
+        if (dev.media) w.push(nowPlaying());
+        if (!r) w.push(glass('wide', 'div', {}, h('h3', { style: 'font-size:19px;margin-bottom:6px' }, dev.page ? 'Your iPhone is on the Tandem page' : 'Open Tandem on your iPhone'),
+          h('p', dev.page ? 'Drop photos or files anywhere in this window and they show up there.' : 'For photos, files and copying, open the page you saved in Safari. If you closed it, connect the phone again with a new code.'),
           S.devices.filter(d => d.id !== dev.id).map(d => btn('Switch to ' + d.name, 'screen', () => { chosen = d.id; store('device', d.id); update(); go('home'); }, 'small', { style: 'margin-top:12px' }))));
+        for (const x of real(dev.notifs).slice(0, 5)) w.push(noteCard(x, glass));
       } else if (!dev.online) {
         w.push(glass('wide', 'div', {}, h('h3', { style: 'font-size:19px;margin-bottom:6px' }, dev.name + ' isn’t connected'), h('p', 'Put it on the same Wi‑Fi as this computer. It connects by itself, usually within a few seconds. If it doesn’t, open Tandem on the phone.')));
       } else {
@@ -320,10 +344,9 @@ VIEWS.home = () => {
         const nav = dev.notifs.find(n => n.kind === 'navigation');
         if (nav) w.push(glass('wide', 'button', { onclick: () => startScreen({ pkg: nav.pkg }), 'data-tint': '.02,.5,.36,.72' }, h('div.navcard', { style: 'padding:0' }, h('span.arrow', icon('maps')), h('div', { style: 'min-width:0' }, h('h3', nav.title), h('p.cut', nav.text)))));
         if (dev.media) w.push(nowPlaying());
-        if (!i.v) w.push(glass('wide', 'button', { onclick: () => go('update') }, h('h3', 'Update Tandem on your phone'), h('p', 'The new version adds the flashlight, camera, sound, calendar and more. Click to see how.')));
-        else w.push(h('div.w.glass.wide.quick', { 'data-g': 'panel' }, flip('torch'), flip('dnd'), flip('silent'), h('button.kn', { title: 'Screenshot', 'aria-label': 'Screenshot', onclick: screenshot }, icon('shot')), h('button.kn', { title: 'Lock the phone', 'aria-label': 'Lock the phone', onclick: () => attempt(ask('ctl.set', { k: 'lock', v: true }), 'Your phone is locked') }, icon('lock'))));
-        for (const x of real(dev.notifs).slice(0, 4)) w.push(glass('wide', 'button', { class: 'w glass wide extra', onclick: () => go('alerts', x.key), style: 'padding:0' },
-          h('div.wn', picture('app', img('icon', x.pkg, 96)), h('div', { style: 'min-width:0' }, h('h3.cut', { dir: 'auto' }, x.title || x.app), h('p.cut', { dir: 'auto' }, x.text)), h('time', when(x.time).replace(/\s?[AP]M/i, '')))));
+        if (oldApp(dev)) w.push(glass('wide', 'button', { onclick: () => go('update') }, h('h3', 'Update Tandem on your phone'), h('p', i.v ? 'The new one shows your chats here, and helps when Android blocks Texts. Click to see how.' : 'The new version adds the flashlight, camera, sound, calendar and more. Click to see how.')));
+        if (i.v) w.push(h('div.w.glass.wide.quick', { 'data-g': 'panel' }, flip('torch'), flip('dnd'), flip('silent'), h('button.kn', { title: 'Screenshot', 'aria-label': 'Screenshot', onclick: screenshot }, icon('shot')), h('button.kn', { title: 'Lock the phone', 'aria-label': 'Lock the phone', onclick: () => attempt(ask('ctl.set', { k: 'lock', v: true }), 'Your phone is locked') }, icon('lock'))));
+        for (const x of real(dev.notifs).slice(0, 4)) w.push(noteCard(x, glass));
       }
       fill(widgets, w);
       // as many notifications as there is room for
@@ -398,44 +421,60 @@ async function dial(n) {
 }
 // ---- texts ----
 VIEWS.messages = arg => {
-  let threads = null, open = null, lastLog = '', q = '';
+  let threads = null, open = null, lastLog = '', q = '', problem = '';
   const list = h('div', { style: 'margin-top:10px' }), right = h('div.talk');
   const search = h('input', { placeholder: 'Search texts', oninput: e => { q = e.target.value.toLowerCase(); drawList(); } });
   const el = page('Messages', btn('New text', 'compose', () => compose()), h('div.split', h('div', h('label.field', icon('search'), search), list), right));
-  const none = () => fill(right, empty('messages', 'Pick a conversation', 'Texts you send here go out from your phone, with your number.'));
+  const none = () => fill(right, empty('messages', 'Pick a conversation', iphone() ? 'Your iPhone sends what you write here, as an iMessage when it can.' : 'Texts you send here go out from your phone, with your number.'));
   none();
   async function load() {
-    try { threads = await ask('sms.threads'); drawList(); }
+    try { const r = await ask('msg.threads'); threads = r.threads; problem = r.problem || ''; if (open?.id != null) { const t = threads.find(t => t.id === open.id); if (t) { t.unread = 0; const no = open.no; Object.assign(open, t, { unread: 0 }); if (no !== open.no && (no || open.no)) foot(); } } drawList(); }
     catch (e) { fill(list, failed(e, load)); }
+  }
+  // Why the phone's own texts are missing, and what to do about it.
+  function notice() {
+    if (!problem) return null;
+    if (iphone()) { const [title, text] = radioState(dev.radio || {}, true); return h('button.notice', { onclick: () => go('iphone') }, h('b', title), h('span', text)); }
+    return h('div.notice', h('b', 'Your phone isn’t sharing its texts yet'),
+      h('span', dev.info?.v ? 'Turn on Texts in the Tandem app. Newer Samsungs block that switch the first time: the app shows what to tap.' : 'Turn on Texts in the Tandem app on your phone.'),
+      threads?.length ? h('span', 'Until then you see the chats that are in its notifications.') : dev.info?.caps?.notifs === false ? h('span', 'Turn on Notifications too, and new chats show up here, WhatsApp included.') : null,
+      h('div', dev.info?.v ? btn('Open it on the phone', 'screen', () => attempt(ask('setup.open', { what: 'sms' }), 'Look at your phone'), 'go small') : null, btn('Use Google Messages', 'open', () => attempt(act('googletexts')), 'small', { title: 'Opens Google’s own page for texts in your browser' })));
   }
   function drawList() {
     if (!threads) return fill(list, loading());
     const hit = threads.filter(t => !q || (t.name + ' ' + t.numbers.join(' ') + ' ' + t.snippet).toLowerCase().includes(q));
-    fill(list, hit.length ? hit.map(t => h('button.row', { 'aria-current': String(open?.id === t.id), onclick: () => show(t) }, face(t.name),
-      h('div', h('h3.cut', { dir: 'auto' }, t.name || t.numbers.join(', ')), h('p.cut', { dir: 'auto' }, t.snippet || 'Picture')),
-      h('div.end', when(t.date), t.unread ? h('span.badge', String(t.unread)) : null))) : empty('messages', q ? 'Nothing found' : 'No texts yet', ''));
+    fill(list, notice(), hit.length ? hit.map(t => h('button.row', { 'aria-current': String(open != null && open.id === t.id), onclick: () => show(t) }, face(t.name),
+      h('div', h('h3.cut', { dir: 'auto' }, t.name || t.numbers.join(', ')), h('p.cut', { dir: 'auto' }, t.app ? h('b.via', t.app) : null, t.snippet || 'Picture')),
+      h('div.end', when(t.date), t.unread ? h('span.badge', String(t.unread)) : null))) : problem && !q ? null : empty('messages', q ? 'Nothing found' : 'No texts yet', !q && iphone() ? 'An iPhone shares its newest texts. Others show up here as they come in.' : ''));
   }
-  const log = h('div.log');
+  const log = h('div.log'), write = h('div.write');
+  const box = h('textarea', { rows: 1, placeholder: 'Text message', dir: 'auto', oninput: grow, onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } } });
+  const go2 = iconBtn('Send', 'send', send, 'go');
+  function grow() { box.style.height = 'auto'; box.style.height = box.scrollHeight + 'px'; }
+  async function send() {
+    const text = box.value.trim(), t = open; if (!text || go2.disabled) return;
+    box.value = ''; grow(); go2.disabled = true;
+    const ok = await attempt(ask('msg.send', { id: t.id, number: t.numbers[0], text })); go2.disabled = false;
+    if (ok) setTimeout(async () => { if (t.id == null) await load(); loadLog(); }, 400); else if (open === t && !box.value) { box.value = text; grow(); }
+  }
+  function foot() { // where the answer is written, or why it can't be
+    const t = open, many = !t.app && !t.pkg && t.numbers.length > 1;
+    const why = t.no || (many ? 'Group texts can be read here. To answer, open the group on your phone.' : '');
+    if (!why) return fill(write, h('div.field', box), go2);
+    fill(write, h('p', { style: 'flex:1;color:var(--ink2)' }, why), iphone() ? null : btn('Open on phone', 'screen', () => startScreen(t.pkg ? { pkg: t.pkg } : { sms: t.numbers })));
+  }
   async function show(t) {
-    open = t; t.unread = 0; lastLog = ''; drawList();
-    const box = h('textarea', { rows: 1, placeholder: 'Text message', dir: 'auto', oninput: grow, onkeydown: e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } } });
-    function grow() { box.style.height = 'auto'; box.style.height = box.scrollHeight + 'px'; }
-    async function send() {
-      const text = box.value.trim(); if (!text) return;
-      box.value = ''; grow();
-      if (await attempt(ask('sms.send', { number: t.numbers[0], text }))) setTimeout(loadLog, 400); else { box.value = text; grow(); }
-    }
-    fill(log, loading());
-    fill(right, h('div.who', face(t.name), h('div', { style: 'flex:1;min-width:0' }, h('h2.cut', { dir: 'auto' }, t.name || t.numbers[0]), h('p.cut', { style: 'color:var(--ink2)' }, t.numbers.join(', '))),
-      t.numbers.length === 1 ? iconBtn('Call', 'phone', () => dial(t.numbers[0])) : null), log,
-      t.numbers.length === 1 ? h('div.write', h('div.field', box), iconBtn('Send', 'send', send, 'go'))
-        : h('div.write', h('p', { style: 'flex:1;color:var(--ink2)' }, 'Group texts can be read here. To answer, open the group on your phone.'), btn('Open on phone', 'screen', () => startScreen({ sms: t.numbers }))));
-    if (t.numbers.length === 1) box.focus();
+    open = t; t.unread = 0; lastLog = ''; drawList(); box.value = ''; grow();
+    fill(log, loading()); foot();
+    const about = t.numbers.join(', ') || t.app || '';
+    fill(right, h('div.who', face(t.name), h('div', { style: 'flex:1;min-width:0' }, h('h2.cut', { dir: 'auto' }, t.name || t.numbers[0]), about && about !== t.name ? h('p.cut', { style: 'color:var(--ink2)' }, about) : null),
+      !iphone() && t.numbers.length === 1 ? iconBtn('Call', 'phone', () => dial(t.numbers[0])) : null), log, write);
+    if (box.isConnected) box.focus();
     loadLog();
   }
   async function loadLog() {
     const t = open; if (!t || t.id == null) return;
-    let l; try { l = await ask('sms.messages', { thread: t.id }); } catch (e) { return void (open === t && !lastLog && fill(log, failed(e, loadLog))); }
+    let l; try { l = await ask('msg.messages', { id: t.id }); } catch (e) { return void (open === t && !lastLog && fill(log, failed(e, loadLog))); }
     if (open !== t) return;
     const sig = JSON.stringify(l); if (sig === lastLog) return;
     const end = !lastLog || log.scrollHeight - log.scrollTop - log.clientHeight < 90; lastLog = sig;
@@ -444,16 +483,18 @@ VIEWS.messages = arg => {
       const d = dayName(m.date), out = [];
       if (d !== day) { day = d; out.push(h('div.day', d)); }
       out.push(h('div.msg' + (m.me ? '.me' : ''), { dir: 'auto', title: FULL.format(m.date) + ', ' + T.format(m.date) }, (m.parts || []).map(p => h('img', { src: img('part', p.id, 1000), alt: 'Picture', onclick: () => zoom(img('part', p.id, 2400)), onload: () => { if (end) log.scrollTop = 1e9; } })),
-        m.from && t.numbers.length > 1 && !m.me ? h('small', m.from) : null, m.text || null, h('small', T.format(m.date) + (m.failed ? ', not sent' : m.pending ? ', sending' : ''))));
+        m.from && (t.group || t.numbers.length > 1) && !m.me ? h('small', m.from) : null, m.text || null, h('small', T.format(m.date) + (m.failed ? ', not sent' : m.pending ? ', sending' : ''))));
       return out;
     }));
     if (end) log.scrollTop = 1e9;
   }
+  const same = (a, b) => a.includes('@') || b.includes('@') ? a.toLowerCase() === b.toLowerCase() : digits(a).slice(-9) === digits(b).slice(-9);
+  const mine = n => threads?.find(t => !t.app && t.numbers.length === 1 && same(t.numbers[0], n));
   async function compose(to) {
-    open = { id: null }; drawList();
+    open = { id: null, numbers: [] }; drawList();
     const hits = h('div', { style: 'flex:1;overflow:auto;padding:0 12px' });
     const who = h('input', { placeholder: 'Name or number', 'data-focus': true, oninput: find, onkeydown: e => { if (e.key === 'Enter' && digits(who.value).length > 2) start('', digits(who.value)); } });
-    const start = (name, number) => { const old = threads?.find(t => t.numbers.length === 1 && digits(t.numbers[0]).slice(-9) === digits(number).slice(-9)); show(old || { id: null, name, numbers: [number], snippet: '', date: Date.now() }); if (!old) fill(log, empty('messages', name || number, 'Write the first text below.')); };
+    const start = (name, number) => { const old = mine(number); show(old || { id: null, name, numbers: [number], snippet: '', date: Date.now() }); if (!old) fill(log, empty('messages', name || number, 'Write the first text below.')); };
     async function find() {
       const v = who.value.toLowerCase(), all = await getContacts().catch(() => []);
       const l = all.filter(c => !v || c.name.toLowerCase().includes(v) || (digits(v) && digits(c.number).includes(digits(v)))).slice(0, 60);
@@ -464,9 +505,8 @@ VIEWS.messages = arg => {
     if (to) who.value = to;
     who.focus(); find();
   }
-  load();
-  let t;
-  return { el, event(m) { if (m.t === 'sms' && m.device === dev.id) { clearTimeout(t); t = setTimeout(async () => { await load(); if (open?.id == null && open?.numbers) { const f = threads?.find(x => x.numbers.length === 1 && digits(x.numbers[0]).slice(-9) === digits(open.numbers[0]).slice(-9)); if (f) open = f; } loadLog(); }, 300); } } };
+  let t, shared = '';
+  return { el, update() { const now = JSON.stringify([dev.id, dev.info?.caps?.sms, dev.radio?.texts]); if (now !== shared) { shared = now; load(); } }, event(m) { if (m.t === 'sms' && m.device === dev.id) { clearTimeout(t); t = setTimeout(async () => { await load(); if (open && open.id == null && open.numbers.length) { const f = mine(open.numbers[0]); if (f) open = f; } else if (open?.id != null && threads && !threads.some(x => x.id === open.id) && open.name) { const f = threads.find(x => x.name === open.name && !x.app === !open.app); if (f) { open = f; foot(); } } loadLog(); }, 300); } } };
 };
 
 // ---- music ----
@@ -477,16 +517,16 @@ VIEWS.music = () => {
     el, leave: () => clearInterval(timer), update() {
       const m = dev.media, i = dev.info || {}, now = JSON.stringify([m, i.volume]);
       if (now === sig) return; sig = now; clearInterval(timer);
-      if (!m) return void fill(body, empty('music', 'Nothing is playing', 'Start a song, podcast or video on your phone and control it from here. The sound stays on the phone.', btn('Open an app', 'apps', () => go('apps'))));
+      if (!m) return void fill(body, empty('music', 'Nothing is playing', 'Start a song, podcast or video on your phone and control it from here. The sound stays on the phone.', iphone() ? null : btn('Open an app', 'apps', () => go('apps'))));
       const at = () => Math.min(m.dur || 1e12, m.pos + (m.playing ? Date.now() - m.seen : 0));
       m.seen ||= Date.now();
-      const left = h('span'), right = h('span', m.dur ? clock(m.dur) : ''), pos = h('input', { type: 'range', min: '0', max: String(m.dur || 0), 'aria-label': 'Position', oninput: () => { held = true; tick(); }, onchange: () => { held = false; media('seek', +pos.value); } });
+      const left = h('span'), right = h('span', m.dur ? clock(m.dur) : ''), pos = h('input', { type: 'range', min: '0', max: String(m.dur || 0), 'aria-label': 'Position', disabled: iphone(), oninput: () => { held = true; tick(); }, onchange: () => { held = false; media('seek', +pos.value); } });
       let held = false;
       const tick = () => { if (!held) pos.value = at(); left.textContent = clock(+pos.value); pos.style.setProperty('--v', (pos.value / (m.dur || 1) * 100) + '%'); };
       const vol = h('input', { type: 'range', min: '0', max: String(i.maxVolume || 15), 'aria-label': 'Volume', oninput: () => paint(), onchange: () => attempt(ask('volume.set', { v: +vol.value })) });
       vol.value = i.volume || 0; const paint = () => vol.style.setProperty('--v', (vol.value / (i.maxVolume || 15) * 100) + '%'); paint();
       fill(body, h('div.player', cover(800),
-        h('div', { style: 'min-width:0' }, h('h2', { dir: 'auto' }, m.title || m.app), h('p.by', { dir: 'auto' }, m.artist || m.app), controls(), m.dur ? [pos, h('div.times', left, right)] : null, h('div.vol', { style: 'margin-top:20px' }, icon('volume'), vol))));
+        h('div', { style: 'min-width:0' }, h('h2', { dir: 'auto' }, m.title || m.app), h('p.by', { dir: 'auto' }, m.artist || m.app), controls(), m.dur ? [pos, h('div.times', left, right)] : null, iphone() ? h('div', { style: 'display:flex;gap:12px;margin-top:20px' }, btn('Quieter', 'volume', () => media('quieter')), btn('Louder', 'volume', () => media('louder'))) : h('div.vol', { style: 'margin-top:20px' }, icon('volume'), vol))));
       if (m.dur) { tick(); timer = setInterval(tick, 500); }
     },
   };
@@ -567,19 +607,19 @@ VIEWS.alerts = key => {
       const l = real(dev.notifs), now = JSON.stringify(l);
       if (now === sig && !force) return; sig = now;
       el.querySelector('.head .btn').disabled = !l.length;
-      if (dev.info && !dev.info.caps?.notifs) return void fill(list, empty('alerts', 'Notifications are off', 'Open Tandem on your phone and turn on Notifications to see and answer them here.'));
+      if (dev.info && !dev.info.caps?.notifs) return void fill(list, iphone() ? empty('alerts', ...radioState(dev.radio || {}), btn('See what to do', 'bt', () => go('iphone'), 'go')) : empty('alerts', 'Notifications are off', 'Open Tandem on your phone and turn on Notifications to see and answer them here.'));
       const had = document.activeElement?.dataset?.reply;
       fill(list, l.length ? l.map(n => {
         const acts = n.actions || [], rep = acts.find(a => a.reply), open = rep && replying === n.key;
         const send = async () => { const t = draft[n.key]?.trim(); if (!t) return; if (await attempt(ask('notif.action', { key: n.key, i: rep.i, text: t }), 'Sent')) { delete draft[n.key]; replying = null; me.update(true); } };
         const box = open && h('input', { placeholder: 'Reply to ' + (n.title || n.app), dir: 'auto', 'data-reply': n.key, oninput: e => { draft[n.key] = e.target.value; }, onkeydown: e => e.key === 'Enter' && send() });
         if (box) { box.value = draft[n.key] || ''; if (had === n.key || !had) setTimeout(() => box.focus()); }
-        return h('article.note', picture('app', img('icon', n.pkg, 96)), h('div', { style: 'min-width:0' }, h('div.meta', `${n.app}, ${when(n.time)}`), h('h3', { dir: 'auto' }, n.title || n.app)),
-          h('button.close', { title: 'Dismiss', 'aria-label': 'Dismiss', onclick: () => attempt(ask('notif.dismiss', { key: n.key })) }, icon('x')),
+        return h('article.note', appPic(n), h('div', { style: 'min-width:0' }, h('div.meta', `${n.app}, ${when(n.time)}`), h('h3', { dir: 'auto' }, n.title || n.app)),
+          n.fixed ? h('span') : h('button.close', { title: 'Dismiss', 'aria-label': 'Dismiss', onclick: () => attempt(ask('notif.dismiss', { key: n.key })) }, icon('x')),
           h('div.text', { dir: 'auto' }, n.text),
           h('div.acts', open ? [h('div.field', box), btn('Send', 'send', send, 'go small')] : null,
             acts.filter(a => !(a.reply && open)).map(a => btn(a.title, null, () => { if (a.reply) { replying = n.key; me.update(true); } else attempt(ask('notif.action', { key: n.key, i: a.i })); }, 'small')),
-            btn('Open on phone', 'screen', () => startScreen({ notif: n.key }), 'small')));
+            iphone() ? null : btn('Open on phone', 'screen', () => startScreen({ notif: n.key }), 'small')));
       }) : empty('alerts', 'No notifications', 'When your phone gets one, it shows up here and in Windows.'));
     },
   };
@@ -766,10 +806,51 @@ VIEWS.pair = () => {
         h('li', h('div', h('b', 'Scan and tap the link'), h('p', 'Use the normal camera app, on a Samsung or an iPhone.'))),
         h('li', h('div', h('b', 'Follow the page that opens'), h('p', 'A Samsung installs the Tandem app from this computer. An iPhone needs no app.')))),
       h('p.help', 'If the page doesn’t open, click Allow if Windows asks about the network', p.addresses.length > 1 ? [', or ', h('button.link', { onclick: () => { n++; load(); } }, 'try a different code')] : null, '.'),
-      S.devices.length ? h('div', { style: 'margin-top:20px' }, btn('Back', 'back', () => go('home'))) : null)));
+      S.bluetooth || S.devices.length ? h('div', { style: 'margin-top:20px;display:flex;gap:10px;flex-wrap:wrap' }, S.devices.length ? btn('Back', 'back', () => go('home')) : null, S.bluetooth ? btn('iPhone over Bluetooth', 'bt', () => go('iphone')) : null) : null)));
     timer = setTimeout(load, Math.max(60000, new Date(p.expires) - Date.now() - 60000));
   })();
   return me;
+};
+
+// ---- an iPhone's texts and notifications, over Bluetooth ----
+// What to tell about the connection: a title, and what to do.
+function radioState(r, texts) {
+  const me = S.settings.name, st = texts ? r.texts : r.notes !== 'ready' ? r.notes : r.texts;
+  if (st === 'off') return ['Bluetooth is off on this laptop', 'Turn it on in Windows, and the iPhone connects by itself.'];
+  if (st === 'blocked') return ['The iPhone isn’t sharing them yet', `Two switches are off on it. Click to see where they are.`];
+  if (st === 'missing') return ['The iPhone isn’t sharing them yet', 'It needs a switch, or to be paired again. Click to see how.'];
+  if (st === 'away') return ['Looking for your iPhone', 'Keep it near this laptop with Bluetooth on. It connects by itself.'];
+  return ['Connecting to your iPhone', 'This can take half a minute.'];
+}
+VIEWS.iphone = () => {
+  const card = h('div.card.glass', { 'data-g': 'sheet', style: 'max-width:900px;width:100%' }), el = h('div.welcome', card);
+  let timer = 0, found = null, sig = '', gone = false;
+  const again = () => attempt(act('bt.again', { device: dev?.id }), 'Trying again');
+  const use = async f => { const r = await attempt(act('bt.use', { device: iphone() ? dev.id : '', id: f.addr, text: f.name })); if (r) { if (r.device !== dev?.id) { chosen = r.device; store('device', chosen); } toast('Connecting to ' + f.name, false, null, 'bt'); } };
+  const step = (title, ...more) => h('li', h('div', h('b', title), more));
+  const WORDS = { ready: 'Working', waiting: 'Connecting', away: 'Looking for the iPhone', off: 'Bluetooth is off', blocked: 'Off on the iPhone', missing: 'Not shared yet' };
+  function draw() {
+    const r = iphone() ? dev.radio : null, now = JSON.stringify([r, found, dev?.id]); if (now === sig) return; sig = now;
+    if (!r) {
+      const l = found?.phones || [], phones = l.some(f => /iphone/i.test(f.name)) ? l.filter(f => /iphone/i.test(f.name)) : l;
+      return fill(card, h('div.pair.one', h('div', h('h1', 'Your iPhone’s texts and notifications'), h('p.help', { style: 'margin-top:8px' }, 'They come over Bluetooth, the way a car gets them. Nothing is installed on the iPhone.'),
+        h('ol', step('Open Bluetooth on the iPhone', h('p', 'Settings, then Bluetooth. Leave that screen open.')),
+          step('Pair it with this laptop', h('p', found?.off ? 'Bluetooth is off on this laptop. Turn it on first.' : 'In the window that opens, choose Bluetooth and pick the iPhone. The same number shows on both: tap Pair, and allow what the iPhone asks.'), btn('Add the iPhone', 'bt', () => attempt(act('bt.add')), phones.length ? 'small' : 'go small', { style: 'margin-top:10px' })),
+          step('Pick it here', phones.length ? h('div.phones', phones.map(f => btn(f.name, 'screen', () => use(f), 'go small'))) : h('p', found ? 'It shows up here once it’s paired.' : 'Looking for paired phones'))),
+        h('div', { style: 'margin-top:22px' }, btn('Back', 'back', () => go('home'))))));
+    }
+    const all = [r.notes, r.texts, r.contacts].every(x => x === 'ready'), ask = [r.notes, r.texts, r.contacts].some(x => x === 'blocked' || x === 'missing');
+    const line = (ic, title, st) => h('div.opt', h('span.st' + (st === 'ready' ? '.ok' : st === 'blocked' || st === 'missing' ? '.no' : ''), icon(st === 'ready' ? 'check' : ic)), h('div', h('h3', title), h('p', WORDS[st] || st)));
+    fill(card, h('div.pair.one', h('div', h('h1', all ? 'Everything works' : r.name || 'Your iPhone'), h('p.help', { style: 'margin-top:8px' }, all ? 'Texts, notifications, calls and music from your iPhone are on this laptop now.' : ask ? 'Almost there. The iPhone still has to share a few things.' : 'Keep the iPhone near this laptop and unlocked.'),
+      h('div.box', { style: 'margin-top:18px' }, line('alerts', 'Notifications, calls and music', r.notes), line('messages', 'Texts', r.texts), line('person', 'Contacts', r.contacts)),
+      ask ? [h('ol', step('On the iPhone, open Settings, then Bluetooth', h('p', `Tap the small i next to ${S.settings.name}.`)), step('Turn on every switch there', h('p', 'Share System Notifications, Show Notifications and Sync Contacts.')),
+        step('A switch is missing?', h('p', 'Tap Forget This Device there, remove the iPhone in Windows’ Bluetooth settings too, and pair them again while Tandem is open.'), btn('Add the iPhone', 'bt', () => attempt(act('bt.add')), 'small', { style: 'margin-top:10px' }))),
+        h('p.help', 'Do you also use Microsoft’s Phone Link with this iPhone? Disconnect it there, because only one program at a time can read the texts.')] : null,
+      h('div', { style: 'display:flex;gap:10px;margin-top:22px;flex-wrap:wrap' }, all ? btn('Open Messages', 'messages', () => go('messages'), 'go') : btn('Try again', 'update', again, 'go'), btn('Back', 'back', () => go('home')), btn('Stop using Bluetooth', null, () => attempt(act('bt.stop', { device: dev.id }), 'Tandem let go of the iPhone'))))));
+  }
+  async function look() { if (!(iphone() && dev.radio)) { try { found = await act('bt.phones'); } catch (e) { toast(e.message, true); } } if (gone) return; draw(); timer = setTimeout(look, 3000); }
+  act('bt.invite').catch(() => {}); look();
+  return { el, update: draw, leave() { gone = true; clearTimeout(timer); } };
 };
 
 addEventListener('keydown', e => {

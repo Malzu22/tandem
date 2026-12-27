@@ -93,7 +93,13 @@ func (c *conn) Close() error {
 	return nil
 }
 
+var winsock sync.Once
+
 func newSocket() (*conn, error) {
+	winsock.Do(func() {
+		var d syscall.WSAData
+		_ = syscall.WSAStartup(0x202, &d)
+	})
 	s, _, err := pSocket.Call(32, 1, 3) // AF_BTH, SOCK_STREAM, BTHPROTO_RFCOMM
 	if s == badSocket {
 		return nil, failure(err)
@@ -197,30 +203,30 @@ func (s *server) Close() error {
 	return nil
 }
 
-func (r *radio) Serve(accept func(uint64, io.ReadWriteCloser)) (io.Closer, error) {
+func (r *radio) Serve(accept func(uint64, io.ReadWriteCloser)) (io.Closer, <-chan struct{}, error) {
 	c, err := newSocket()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	a := sockaddr(0, 0, 0xFFFFFFFF) // any free channel
 	if n, _, err := pBind.Call(c.s, uintptr(unsafe.Pointer(&a[0])), uintptr(len(a))); int32(n) != 0 {
 		c.Close()
-		return nil, failure(err)
+		return nil, nil, failure(err)
 	}
 	if n, _, err := pListen.Call(c.s, 2); int32(n) != 0 {
 		c.Close()
-		return nil, failure(err)
+		return nil, nil, failure(err)
 	}
 	size := int32(len(a))
 	if n, _, err := pGetSockName.Call(c.s, uintptr(unsafe.Pointer(&a[0])), uintptr(unsafe.Pointer(&size))); int32(n) != 0 {
 		c.Close()
-		return nil, failure(err)
+		return nil, nil, failure(err)
 	}
 	s := &server{c: c}
 	p, err := publish(reports(a[26]))
 	if err != nil {
 		c.Close()
-		return nil, err
+		return nil, nil, err
 	}
 	s.recs = append(s.recs, p)
 	if p, err := publish(reader()); err == nil {
@@ -228,7 +234,9 @@ func (r *radio) Serve(accept func(uint64, io.ReadWriteCloser)) (io.Closer, error
 	} else {
 		log.Print("Bluetooth: contacts record: ", err)
 	}
+	gone := make(chan struct{})
 	go func() {
+		defer close(gone)
 		for {
 			from := make([]byte, 40)
 			size := int32(len(from))
@@ -239,7 +247,7 @@ func (r *radio) Serve(accept func(uint64, io.ReadWriteCloser)) (io.Closer, error
 			go accept(binary.LittleEndian.Uint64(from[2:]), &conn{s: n})
 		}
 	}()
-	return s, nil
+	return s, gone, nil
 }
 
 // ---- the phones that are paired ----

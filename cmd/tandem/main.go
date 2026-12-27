@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Malzu22/tandem/bluetooth"
 	"github.com/Malzu22/tandem/desktop"
 	"github.com/Malzu22/tandem/engine"
 	"github.com/Malzu22/tandem/web"
@@ -68,7 +69,7 @@ func main() {
 	}
 	sh := &desktop.Shell{Profile: filepath.Join(dir, "Window")}
 	opt := engine.Options{
-		DataDir: dir, Port: *port, Desktop: sh, Web: web.Files,
+		DataDir: dir, Port: *port, Desktop: sh, Web: web.Files, Radio: bluetooth.New(),
 		Defaults: engine.Settings{Name: name, DownloadDir: filepath.Join(downloads, "Tandem"), AutoClip: true, Toasts: true, Appearance: "auto"},
 	}
 	if *hosts != "" {

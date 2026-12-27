@@ -138,4 +138,4 @@ func (v *stream) stopSoon() {
 	})
 }
 
-func (s *session) input(p json.RawMessage) { _ = s.f.WriteJSON(Msg{T: "input", P: p}) }
+func (s *session) input(p json.RawMessage) { _ = s.notify("input", p) }

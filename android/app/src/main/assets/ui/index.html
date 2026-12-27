@@ -29,6 +29,7 @@ ol { list-style: none; padding: 16px 20px 8px; margin: 0; counter-reset: s; } li
 .row.here { animation: here 2.4s; border-radius: 26px; } @keyframes here { 0%, 60% { background: rgba(90,150,255,.4); } }
 .bad { background: linear-gradient(180deg, #ff6f78, #e0243a); color: #fff; border-radius: 28px; padding: 15px 19px; font-weight: 580; box-shadow: inset 0 1px .5px rgba(255,255,255,.6), 0 16px 30px -16px rgba(180,0,40,.8); }
 .help { padding: 17px 19px 19px; } .help h3 { font-size: 17px; letter-spacing: -.02em; } .help p { color: var(--ink2); margin: 5px 0 14px; font-size: 15px; } .plain { background: var(--pane2); color: var(--ink); box-shadow: inset 0 1px .5px var(--hi); min-height: 50px; font-size: 16.5px; }
+.steps { margin: 2px 12px 12px; padding: 16px 16px 16px; border-radius: 26px; background: rgba(255,150,0,.16); box-shadow: inset 0 0 0 1.5px rgba(255,160,20,.55); } .steps h3 { font-size: 17px; letter-spacing: -.02em; } .steps p { color: var(--ink2); font-size: 15px; margin-top: 3px; } .steps ol { padding: 8px 0 10px; } .steps li { font-size: 16px; font-weight: 480; padding: 8px 0; } .steps li b { font-weight: 680; }
 .foot { padding: 15px 19px; color: var(--ink2); font-size: 15px; } .foot button { color: var(--ink); font-weight: 620; padding: 13px 0 3px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style></head>
@@ -41,7 +42,6 @@ ol { list-style: none; padding: 16px 20px 8px; margin: 0; counter-reset: s; } li
   <button class="big" id="retry" data-act="retry" hidden>Try again now</button>
   <div class="two"><button class="g act" data-act="files"><span class="ic" style="--a:#ffd976;--c:#ff7426"><svg class="i"><use href="icons.svg#photos"/></svg></span>Send photos and files</button><button class="g act" data-act="clip"><span class="ic" style="--a:#cfa7ff;--c:#7433ee"><svg class="i"><use href="icons.svg#clipboard"/></svg></span>Send what I copied</button></div>
   <div id="lists" style="display:grid;gap:14px"></div>
-  <div class="g help" id="help" hidden><h3>A switch is grey or won’t turn on?</h3><p>Android blocks some switches for apps that aren’t from a store. Open the app info, tap the three dots at the top right, and choose Allow restricted settings. Then try again.</p><button class="big plain" data-act="on" data-arg="info">Open the app info</button></div>
   <div class="g foot"><p>Copied something here that you want on your computer? Tap Copy to laptop on Tandem’s notification.</p><button id="forget">Disconnect this phone</button><p id="ver" style="padding-top:8px"></p></div>
 </section>
 </main>
@@ -64,8 +64,22 @@ const groups = [
   ['Keep it running', [
     ['battery', 'Stay connected', 'Keep the connection while the phone sleeps', 'bolt', '#d3f57c', '#58a816']]],
 ];
-const tried = new Set(); let last = '';
+const tried = new Set(); let last = '', stuck = '';
+// What Android calls each of them on the app's own page.
+const PERMS = { sms: 'SMS', contacts: 'Contacts', calls: 'Phone and Call logs', photos: 'Photos and videos', camera: 'Camera', calendar: 'Calendar' };
+const held = (k, sdk) => sdk >= 33 && (k === 'notifs' || k === 'access') || sdk >= 35 && k === 'sms'; // for apps that aren't from a store
+let lastTried = '';
+function refused() { stuck = lastTried; redraw(); $('steps-' + stuck)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+function guide(k, name, sdk) {
+  const steps = ['Tap <b>Open the app info</b> below.'];
+  if (held(k, sdk)) steps.push('Tap the <b>three dots</b> at the top right, then <b>Allow restricted settings</b>. No dots? Scroll to the bottom.');
+  steps.push(PERMS[k] ? `Tap <b>Permissions</b>, then <b>${PERMS[k]}</b>, and allow it.` : 'Come back here and tap the switch again.');
+  const d = document.createElement('div'); d.className = 'steps'; d.id = 'steps-' + k;
+  d.innerHTML = `<h3>${held(k, sdk) ? 'Android is holding this one back' : 'Android said no'}</h3><p>${held(k, sdk) ? 'It does that once with every app that isn’t from a store. You only do this one time.' : 'You can still allow it:'}</p><ol>${steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol><button class="big plain" data-act="on" data-arg="info">Open the app info</button>`;
+  return d;
+}
 function inset(t, b) { document.documentElement.style.setProperty('--t', t + 'px'); document.documentElement.style.setProperty('--b', b + 'px'); }
+function redraw() { const r = last; last = ''; if (r) draw(r); }
 function draw(raw) {
   if (raw === last) return; last = raw;
   const s = JSON.parse(raw), on = s.status === 'on';
@@ -83,15 +97,18 @@ function draw(raw) {
       b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', yes); b.setAttribute('aria-label', name);
       b.innerHTML = `<span class="ic" style="--a:${a};--c:${c}"><svg class="i"><use href="icons.svg#${ic}"/></svg></span><span><h3>${name}</h3>${yes ? '' : `<p>${text}</p>`}</span><span class="sw"></span>`;
       g.append(b);
+      if (yes && stuck === k) stuck = '';
+      if (!yes && (stuck === k || tried.has(k) && back && (k === 'notifs' || k === 'access'))) g.append(guide(k, name, s.sdk));
     }
     return g;
   }));
-  $('help').hidden = !['notifs', 'access', 'sms', 'calls'].some(k => tried.has(k) && !s.caps[k]);
 }
+// Coming back from a settings page with the switch still off means that it was held back.
+let back = false; document.addEventListener('visibilitychange', () => { if (!document.hidden && tried.size) { back = true; redraw(); } });
 function point(k) { const r = $('row-' + (k === 'calllog' ? 'calls' : k)); if (r) { r.scrollIntoView({ block: 'center' }); r.classList.remove('here'); void r.offsetWidth; r.classList.add('here'); } }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  if (b.dataset.act === 'on') { tried.add(b.dataset.arg); last = ''; }
+  if (b.dataset.act === 'on' && b.dataset.arg !== 'info') { tried.add(b.dataset.arg); lastTried = b.dataset.arg; stuck = ''; back = false; }
   phone.act(b.dataset.act, b.dataset.arg || '');
 });
 $('forget').onclick = e => { const b = e.target; if (b.dataset.sure) return phone.act('forget', ''); b.dataset.sure = 1; b.textContent = 'Tap again to disconnect'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Disconnect this phone'; }, 4000); };

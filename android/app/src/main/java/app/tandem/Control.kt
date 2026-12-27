@@ -72,7 +72,7 @@ object Control {
     }
 
     fun state(o: JSONObject) {
-        o.put("v", 2).put("app", Link.version())
+        o.put("v", 3).put("app", Link.version())
         val a = audio
         o.put("volumes", JSONObject().apply { for ((k, s) in streams) put(k, org.json.JSONArray().put(a.getStreamVolume(s)).put(a.getStreamMaxVolume(s))) })
         o.put("ringer", when (a.ringerMode) { AudioManager.RINGER_MODE_SILENT -> "silent"; AudioManager.RINGER_MODE_VIBRATE -> "vibrate"; else -> "normal" })

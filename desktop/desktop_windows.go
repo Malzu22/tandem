@@ -589,3 +589,34 @@ func (s *Shell) PickFolder(title string) (string, error) {
 	defer pCoTaskMemFree.Call(uintptr(unsafe.Pointer(name)))
 	return wide(name), nil
 }
+
+// ---- keeping messages private ----
+
+var (
+	crypt32    = syscall.NewLazyDLL("crypt32.dll")
+	pProtect   = crypt32.NewProc("CryptProtectData")
+	pUnprotect = crypt32.NewProc("CryptUnprotectData")
+	pLocalFree = kernel32.NewProc("LocalFree")
+)
+
+type dataBlob struct {
+	size uint32
+	data *byte
+}
+
+// Seal encrypts so that only the person signed in to Windows can read it.
+func (s *Shell) Seal(b []byte) ([]byte, error)   { return protect(pProtect, b) }
+func (s *Shell) Unseal(b []byte) ([]byte, error) { return protect(pUnprotect, b) }
+
+func protect(p *syscall.LazyProc, b []byte) ([]byte, error) {
+	if len(b) == 0 {
+		return nil, errors.New("nothing to protect")
+	}
+	in, out := dataBlob{uint32(len(b)), &b[0]}, dataBlob{}
+	r, _, err := p.Call(uintptr(unsafe.Pointer(&in)), 0, 0, 0, 0, 1, uintptr(unsafe.Pointer(&out)))
+	if r == 0 {
+		return nil, err
+	}
+	defer pLocalFree.Call(uintptr(unsafe.Pointer(out.data)))
+	return append([]byte{}, unsafe.Slice(out.data, out.size)...), nil
+}

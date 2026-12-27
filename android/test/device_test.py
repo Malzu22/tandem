@@ -133,6 +133,17 @@ if check('a text arrives, with the name', t and t[0]['name'] == 'Lena Ortiz', t 
     m = until(lambda: [m for m in ask('sms.messages', thread=t[0]['id']) if m['text'].startswith('Answer from')], 15)
     check('answering from the computer', m and [x for x in m if x['text'] == 'Answer from the computer صباح الخير'], m)
 
+# the Messages screen: the phone's own texts, and chats that are only notifications
+r = until(lambda: ask('msg.threads'), 15) or {}
+lena = [x for x in r.get('threads', []) if x['name'] == 'Lena Ortiz']
+check('the Messages screen shows her once', len(lena) == 1 and not r.get('problem') and not isinstance(lena[0]['id'], str), r)
+l = [m['text'] for m in ask('msg.messages', id=lena[0]['id'])] if lena else []; check('every text shows once', l.count('Hello from the emulator') == 1 and l.count('Answered from the notification') == 1, l)
+print('info ', sh("cmd notification post -S messaging --conversation 'Weekend plan' --message 'Ali:Who is driving?' --message 'Sara:I can' chat1 'x'").strip()[:200])
+c = until(lambda: [x for x in ask('msg.threads')['threads'] if x['name'] == 'Weekend plan'], 15)
+check('a chat from a notification', c and c[0]['snippet'] == 'I can' and c[0]['app'], c or [x for x in dev()['notifs']][:3])
+if c: l = ask('msg.messages', id=c[0]['id']); check('what was said in it', [m['text'] for m in l] == ['Who is driving?', 'I can'], l)
+
+
 # calls
 adb('emu', 'gsm', 'call', '2105550144')
 c = until(lambda: (dev().get('call') or {}).get('number') and dev()['call'], 20)
@@ -293,6 +304,26 @@ sh('dumpsys deviceidle unforce'); sh('dumpsys battery reset'); sh('input keyeven
 pc.kill(); pc.wait(); time.sleep(4); start_pc(); check('reconnects after the computer restarts', until(lambda: dev()['online'], 45))
 sh('svc wifi disable'); sh('svc data disable'); time.sleep(3); sh('svc wifi enable'); sh('svc data enable')
 time.sleep(6); check('reconnects after the network drops', until(lambda: dev()['online'] and ask('apps'), 90), getattr(until, 'why', ''))
+
+# texts that Android holds back
+sh(f'appops set {PKG} ACCESS_RESTRICTED_SETTINGS deny'); print('info  held back:', sh(f'appops get {PKG} ACCESS_RESTRICTED_SETTINGS').strip()[:200])
+for x in ('READ_SMS', 'SEND_SMS'): sh(f'pm revoke {PKG} android.permission.{x}')
+sh(f'am start -n {PKG}/app.tandem.MainActivity')
+check('connects again with the texts off', until(lambda: dev()['online'] and dev()['info']['caps']['sms'] is False, 60), dev().get('info'))
+adb('emu', 'sms', 'send', '2105550144', 'Only in a notification')
+r = until(lambda: [x for x in [ask('msg.threads')] if any('Only in a notification' in t['snippet'] for t in x['threads'])], 30)
+if check('a text shows up without the permission', r and r[0]['problem'] == 'permission:sms', r or (ask('msg.threads'), [(n['pkg'], n['title'], n.get('chat')) for n in dev()['notifs']])):
+    t = [t for t in r[0]['threads'] if 'Only in' in t['snippet']][0]; print('info ', t)
+    if not t.get('no'):
+        do('msg.send', id=t['id'], text='Answered without it'); check('and can be answered', until(lambda: 'Answered without it' in sh('content query --uri content://sms/sent --projection body'), 20), ask('msg.messages', id=t['id']))
+do('setup.open', what='sms'); time.sleep(4); tap('Texts', secs=15); time.sleep(3); shot('4-held'); seen = [t for t, _, _ in nodes()]; print('info  after tapping Texts:', seen[:12])
+g = lambda: [t for t, _, _ in nodes() if 'Android is holding this one back' in t or 'Android said no' in t]
+if not g(): tap('OK', 'Close', 'Don’t allow', "Don't allow", 'Dismiss', secs=8); time.sleep(2)
+ok = until(g, 15); shot('4-guide'); check('the app shows what to do', ok, [t for t, _, _ in nodes()][:30])
+tap('Open the app info', secs=10); check('and opens the right page', until(lambda: 'settings' in sh('dumpsys activity activities | grep -E "ResumedActivity"').lower(), 10)); time.sleep(2); shot('4-info')
+sh(f'appops set {PKG} ACCESS_RESTRICTED_SETTINGS allow')
+for x in ('READ_SMS', 'SEND_SMS'): sh(f'pm grant {PKG} android.permission.{x}')
+sh('input keyevent BACK'); time.sleep(2); check('once allowed, the guide goes and the texts come', until(lambda: dev()['info']['caps']['sms'] and not ask('msg.threads').get('problem'), 30) and not g(), dev()['info']['caps'])
 sh(f'am start -n {PKG}/app.tandem.MainActivity'); time.sleep(3); shot('4-end')
 call('do/forget', {'device': dev()['id']}); time.sleep(3); shot('5-removed'); check('removing the phone disconnects it', until(lambda: 'Scan the code' in [t for t, _, _ in nodes()], 20))
 

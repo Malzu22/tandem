@@ -24,8 +24,11 @@ type Notif struct {
 	Kind    string   `json:"kind,omitempty"` // Android's category: "msg", "navigation", "call"...
 	Ongoing bool     `json:"ongoing,omitempty"`
 	Silent  bool     `json:"silent,omitempty"`
-	Old     bool     `json:"old,omitempty"` // was already there when the phone connected
+	Old     bool     `json:"old,omitempty"`   // was already there when the phone connected
+	Fixed   bool     `json:"fixed,omitempty"` // can't be cleared from here
 	Actions []Action `json:"actions,omitempty"`
+
+	Chat *ChatInfo `json:"chat,omitempty"`
 }
 
 type Action struct {
@@ -34,12 +37,13 @@ type Action struct {
 	Reply bool   `json:"reply,omitempty"`
 }
 
-// session is a connected Android phone.
+// session is a connected phone: an Android phone with the app, or an iPhone over Bluetooth.
 type session struct {
-	e    *Engine
-	id   string
-	name string
-	f    *Frames
+	e     *Engine
+	id    string
+	name  string
+	f     *Frames // nil for an iPhone
+	apple *apple  // nil for an Android phone
 
 	// guarded by e.mu
 	info, media, call, mirror, camera json.RawMessage
@@ -50,6 +54,18 @@ type session struct {
 	pending map[int64]chan Msg
 
 	screen, cam *stream
+
+	twinMu sync.Mutex
+	twins  map[string]string // ordinary texts, and the chat with the same person
+}
+
+// end closes the connection.
+func (s *session) end() {
+	if s.apple != nil {
+		s.apple.link.Close()
+	} else {
+		s.f.Conn.Close()
+	}
 }
 
 func (e *Engine) acceptPhones() {
@@ -162,7 +178,7 @@ func (e *Engine) runSession(dev *Device, f *Frames) {
 	e.sessions[dev.ID] = s
 	e.mu.Unlock()
 	if old != nil {
-		old.f.Conn.Close()
+		old.end()
 	}
 	log.Printf("%s connected", dev.Name)
 	e.changed()
@@ -263,6 +279,11 @@ func (s *session) handle(m Msg) {
 			}
 		}
 		e.mu.Unlock()
+		for _, n := range l {
+			if n != nil {
+				e.book(s.id).addChat(n)
+			}
+		}
 	case "notif":
 		var n Notif
 		if json.Unmarshal(m.P, &n) != nil || n.Key == "" {
@@ -276,6 +297,10 @@ func (s *session) handle(m Msg) {
 			delete(s.notifs, all[len(all)-1].Key)
 		}
 		e.mu.Unlock()
+		if n.Chat != nil {
+			e.book(s.id).addChat(&n)
+			e.broadcastJSON(map[string]any{"t": "sms", "device": s.id})
+		}
 		fresh := was == nil || was.Text != n.Text || was.Title != n.Title
 		if fresh && !n.Ongoing && !n.Silent && n.Kind != "call" {
 			e.toast(n.Title, n.Text, n.App)
@@ -289,6 +314,9 @@ func (s *session) handle(m Msg) {
 		e.mu.Lock()
 		delete(s.notifs, g.Key)
 		e.mu.Unlock()
+		if s.apple == nil && e.book(s.id).lostNotif(g.Key) {
+			e.broadcastJSON(map[string]any{"t": "sms", "device": s.id})
+		}
 	case "clip":
 		var c struct {
 			Text string `json:"text"`
@@ -365,6 +393,9 @@ func (s *session) sortedNotifs() []*Notif { // e.mu is held
 }
 
 func (s *session) notify(t string, p any) error {
+	if s.f == nil {
+		return errOffline
+	}
 	b, err := json.Marshal(p)
 	if err != nil {
 		return err
@@ -379,6 +410,13 @@ func (s *session) request(ctx context.Context, method string, p any) (json.RawMe
 	b, err := json.Marshal(p)
 	if err != nil {
 		return nil, err
+	}
+	if s.apple != nil {
+		v, err := s.apple.ask(ctx, method, b)
+		if err != nil {
+			return nil, err
+		}
+		return json.Marshal(v)
 	}
 	ch := make(chan Msg, 1)
 	s.pmu.Lock()

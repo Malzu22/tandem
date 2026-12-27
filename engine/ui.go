@@ -219,7 +219,7 @@ func (e *Engine) stillHere() {
 
 func (e *Engine) serveVideo(w http.ResponseWriter, r *http.Request) {
 	s := e.session(r.URL.Query().Get("d"))
-	if s == nil {
+	if s == nil || s.f == nil {
 		http.Error(w, "offline", http.StatusNotFound)
 		return
 	}
@@ -395,8 +395,13 @@ func (e *Engine) uiPhone(w http.ResponseWriter, r *http.Request) {
 	if len(b) == 0 {
 		b = []byte("{}")
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), 45*time.Second)
 	defer cancel()
+	if m := r.PathValue("method"); strings.HasPrefix(m, "msg.") {
+		res, err := s.messagesCall(ctx, m, b)
+		reply(w, res, err)
+		return
+	}
 	res, err := s.request(ctx, r.PathValue("method"), json.RawMessage(b))
 	reply(w, res, err)
 }
@@ -410,7 +415,7 @@ func (e *Engine) uiSend(w http.ResponseWriter, r *http.Request) {
 		reply(w, nil, errors.New("bad size"))
 		return
 	}
-	if s := e.session(id); s != nil {
+	if s := e.session(id); s != nil && s.f != nil {
 		t, err := e.sendFile(s, name, q.Get("mime"), q.Get("dir"), size, r.Body)
 		reply(w, t.snapshot(), err)
 		return
@@ -456,6 +461,30 @@ func (e *Engine) uiDo(w http.ResponseWriter, r *http.Request) {
 		reply(w, nil, err)
 	case "forget":
 		reply(w, nil, e.forget(p.Device))
+	case "bt.phones": // the phones that Windows is paired with
+		res, err := e.bluetoothPhones()
+		reply(w, res, err)
+	case "bt.add":
+		if e.opt.Radio != nil {
+			reply(w, nil, e.opt.Radio.Add())
+		}
+	case "bt.invite": // while the setup screen is open
+		if e.opt.Radio != nil {
+			go e.opt.Radio.Invite(true)
+		}
+		reply(w, nil, nil)
+	case "bt.use":
+		id, err := e.useBluetooth(p.Device, p.ID, p.Text)
+		reply(w, map[string]string{"device": id}, err)
+	case "bt.again":
+		if s := e.session(p.Device); s != nil && s.apple != nil {
+			s.apple.link.Again()
+		}
+		reply(w, nil, nil)
+	case "bt.stop":
+		reply(w, nil, e.stopBluetooth(p.Device))
+	case "googletexts":
+		reply(w, nil, e.opt.Desktop.Open("https://messages.google.com/web"))
 	case "rename":
 		d := e.cfg.device(p.Device)
 		if d == nil {

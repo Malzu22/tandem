@@ -272,7 +272,7 @@ VIEWS.settings = () => {
   const toggle = (key, title, text) => h('div.opt', h('div', h('h3', title), h('p', text)), h('button.switch', { role: 'switch', 'aria-checked': String(!!S.settings[key]), 'aria-label': title, onclick: () => save({ [key]: !S.settings[key] }) }));
   return {
     el: page('Settings', null, h('div.body', body)), update() {
-      const now = JSON.stringify([S.settings, S.devices.map(d => [d.id, d.name, d.online, d.info?.caps, d.info?.v])]); if (now === sig) return; sig = now;
+      const now = JSON.stringify([S.settings, S.devices.map(d => [d.id, d.name, d.online, d.info?.caps, d.info?.v, d.radio])]); if (now === sig) return; sig = now;
       const paper = (S.settings.wallpaper || 'dusk').split(':');
       const papers = Object.entries(Glass.looks).map(([k, c]) => h('button.paper', { 'aria-pressed': String(paper[0] === k), onclick: () => save({ wallpaper: k }) }, h('i', { style: `background-image:radial-gradient(90% 70% at 85% 0,${c[4]},transparent 60%),radial-gradient(80% 60% at 10% 100%,${c[1]},transparent 70%),linear-gradient(150deg,${c[2]},${c[3]})` }), c[0]));
       papers.push(h('button.paper', { 'aria-pressed': String(paper[0] === 'photo'), onclick: () => photoPicker.click() }, h('i', { style: paper[0] === 'photo' ? `background-image:url("wallpaper?${paper[1]}")` : 'background:var(--fill2)' }, paper[0] === 'photo' ? null : icon('photos')), 'My photo'));
@@ -281,7 +281,7 @@ VIEWS.settings = () => {
         h('h2', 'Phones'), h('div.box', S.devices.map(d => {
           const off = d.online && d.info?.caps ? Object.keys(d.info.caps).filter(k => !d.info.caps[k] && NAMES[k]).map(k => NAMES[k]) : [];
           const rm = btn('Remove', null, () => { if (rm.dataset.sure) attempt(act('forget', { device: d.id }), d.name + ' was removed'); else { rm.dataset.sure = 1; rm.textContent = 'Remove it?'; rm.classList.add('stop'); setTimeout(() => { delete rm.dataset.sure; rm.textContent = 'Remove'; rm.classList.remove('stop'); }, 4000); } }, 'small');
-          return h('div.opt', h('i.dot' + (d.online ? '.on' : '')), h('div', h('h3', { dir: 'auto' }, d.name), h('p', !d.online ? 'Not connected' : d.kind === 'android' && !d.info?.v ? 'The app on this phone needs an update' : off.length ? 'Still off on the phone: ' + off.join(', ') : 'Connected')), d.online && d.kind === 'android' && !d.info?.v ? btn('Update', 'update', () => go('update'), 'go small') : null, rm);
+          return h('div.opt', h('i.dot' + (d.online ? '.on' : '')), h('div', h('h3', { dir: 'auto' }, d.name), h('p', d.kind === 'iphone' ? (d.radio ? d.radio.notes === 'ready' && d.radio.texts === 'ready' ? 'Texts and notifications work' : radioState(d.radio)[0] : d.online ? 'Photos, files and copying' : 'Not connected') : !d.online ? 'Not connected' : oldApp(d) ? 'The app on this phone needs an update' : off.length ? 'Still off on the phone: ' + off.join(', ') : 'Connected')), oldApp(d) ? btn('Update', 'update', () => go('update'), 'go small') : null, d.kind === 'iphone' && S.bluetooth ? btn('Bluetooth', 'bt', () => { chosen = d.id; store('device', d.id); update(); go('iphone'); }, 'small') : null, rm);
         }), h('div.opt', h('div', h('h3', 'Connect another phone'), h('p', 'Samsung and other Android phones, or an iPhone')), btn('Show the code', 'qr', () => go('pair'), 'go small'))),
         h('h2', 'This computer'), h('div.box',
           toggle('startWithPC', 'Start with Windows', 'Tandem waits next to the clock, so your phone connects by itself.'),
@@ -301,9 +301,9 @@ VIEWS.update = () => {
     let p; try { p = await act('update'); } catch (e) { return void fill(card, failed(e, load)); }
     const a = p.addresses[n % p.addresses.length];
     fill(card, h('div.pair', h('div.qr', { 'data-url': a.url }, drawCode(a.qr)), h('div', h('h1', 'Update Tandem on your phone'),
-      h('ol', h('li', h('div', h('b', 'Scan this with the phone’s camera'), h('p', 'It downloads the new app from this computer.'))), h('li', h('div', h('b', 'Open the download and tap Update'), h('p', 'Your phone stays connected to this laptop.'))), h('li', h('div', h('b', 'Open Tandem and look at the switches'), h('p', 'New ones: Phone settings, Do not disturb, Camera, Calendar and Phone storage.')))),
+      h('ol', h('li', h('div', h('b', 'Scan this with the phone’s camera'), h('p', 'It downloads the new app from this computer.'))), h('li', h('div', h('b', 'Open the download and tap Update'), h('p', 'Your phone stays connected to this laptop.'))), h('li', h('div', h('b', 'Open Tandem and look at the switches'), h('p', 'Turn on Texts and Notifications to see your messages. If Android blocks one, the app shows what to tap.')))),
       h('p.help', 'If Samsung blocks it, turn off Auto Blocker in Settings, Security and privacy, while you update.', p.addresses.length > 1 ? [' If the page doesn’t open, ', h('button.link', { onclick: () => { n++; load(); } }, 'try a different code'), '.'] : null),
       h('div', { style: 'margin-top:20px' }, btn('Back', 'back', () => go('home'))))));
   })();
-  return { el: h('div.welcome', card), update() { if (dev?.info?.v) { toast('Tandem on your phone is up to date'); go('home'); } } };
+  return { el: h('div.welcome', card), update() { if (dev?.online && dev.info && !oldApp(dev)) { toast('Tandem on your phone is up to date'); go('home'); } } };
 };

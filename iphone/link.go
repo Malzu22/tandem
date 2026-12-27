@@ -16,8 +16,9 @@ type Radio interface {
 	// Dial opens one of a phone's classic services.
 	Dial(addr uint64, service uint16) (io.ReadWriteCloser, error)
 	// Serve offers this computer's side of the texts, which is how an iPhone
-	// knows to share them, and hands over the connections that the phone makes.
-	Serve(accept func(addr uint64, c io.ReadWriteCloser)) (io.Closer, error)
+	// knows to share them, and hands over the connections that phones make.
+	// gone is closed when it ends, for example because Bluetooth was turned off.
+	Serve(accept func(addr uint64, c io.ReadWriteCloser)) (stop io.Closer, gone <-chan struct{}, err error)
 	// Open connects to a phone's Bluetooth LE side.
 	Open(f Found) (GATT, error)
 	// Invite makes this computer visible to an iPhone that isn't connected.
@@ -178,7 +179,7 @@ func state(err error) string {
 	switch {
 	case errors.Is(err, ErrOff):
 		return Off
-	case errors.Is(err, ErrAway):
+	case errors.Is(err, ErrAway), errors.Is(err, errLost):
 		return Away
 	case errors.Is(err, ErrNotPaired), errors.Is(err, ErrNoService):
 		return Missing
@@ -256,6 +257,7 @@ func (l *Link) notes() error {
 	}
 	l.radio.Invite(false)
 	l.set(func(s *Status) { s.Notes = Ready })
+	defer l.ev.Cleared() // they can't be answered any more
 	l.look()
 	l.Again() // the phone is here, so the texts can connect too
 
@@ -412,19 +414,10 @@ func (l *Link) look() {
 	}
 }
 
+// Reports takes a connection on which the phone says what changed.
+func (l *Link) Reports(c io.ReadWriteCloser) { _ = serveEvents(c, func(event) { l.look() }) }
+
 func (l *Link) runTexts() {
-	served, err := l.radio.Serve(func(addr uint64, c io.ReadWriteCloser) {
-		defer c.Close()
-		if addr != 0 && addr != l.phone.Addr {
-			return
-		}
-		_ = serveEvents(c, func(e event) { l.look() })
-	})
-	if err != nil {
-		log.Print("iPhone texts: this computer's side: ", err)
-	} else {
-		defer served.Close()
-	}
 	wait := 4 * time.Second
 	for {
 		began := time.Now()

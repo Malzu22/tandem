@@ -61,13 +61,15 @@ class NotifService : NotificationListenerService() {
             val b = m as? Bundle ?: return@mapNotNull null
             val t = b.getCharSequence("text")?.toString() ?: return@mapNotNull null
             val who = (if (Build.VERSION.SDK_INT >= 28) b.getParcelable<android.app.Person>("sender_person")?.name else null) ?: b.getCharSequence("sender")
-            who?.toString() to t
+            Said(who?.toString(), t, b.getLong("time"))
         } ?: emptyList()
         if (said.isNotEmpty()) {
             val group = x.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION)
-            if (chat.isEmpty()) said.lastOrNull { it.first != null }?.let { title = it.first!! }
+            if (chat.isEmpty()) said.lastOrNull { it.who != null }?.let { title = it.who!! }
             text = said.takeLast(6).joinToString("\n") { (who, t) -> if (who == null) "You: $t" else if (group) "$who: $t" else t }
         }
+        // The conversation itself, for the Messages screen. Some apps don't mark theirs as one.
+        val talk = if (said.isEmpty() && n.category == Notification.CATEGORY_MESSAGE && title.isNotEmpty() && text.isNotEmpty() && n.actions?.any { reply(it) != null } == true) listOf(Said(title, text, s.postTime)) else said
         x.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.let { if (text.isEmpty()) text = it.joinToString("\n") }
         if (title.isEmpty() && text.isEmpty()) return null
         @Suppress("DEPRECATION") val info = x.getParcelable<ApplicationInfo>("android.appInfo")
@@ -76,9 +78,13 @@ class NotifService : NotificationListenerService() {
         val rank = Ranking()
         val quiet = currentRanking?.getRanking(s.key, rank) == true && rank.importance in 1..2
         return json("key" to s.key, "pkg" to s.packageName, "app" to app, "title" to title, "text" to text.take(3000), "time" to s.postTime,
-            "kind" to n.category, "ongoing" to (s.isOngoing || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0), "silent" to (quiet || said.isNotEmpty() && said.last().first == null),
+            "kind" to n.category, "ongoing" to (s.isOngoing || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0), "silent" to (quiet || said.isNotEmpty() && said.last().who == null),
+            "chat" to if (talk.isEmpty() || title.isEmpty()) null else json("title" to title, "group" to x.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION),
+                "sms" to (s.packageName == android.provider.Telephony.Sms.getDefaultSmsPackage(this)), "msgs" to talk.toJson { json("who" to (it.who ?: ""), "text" to it.text, "time" to it.time) }),
             "actions" to n.actions?.withIndex()?.filter { !it.value.title.isNullOrBlank() }?.toJson { (i, a) -> json("i" to i, "title" to a.title.toString(), "reply" to (reply(a) != null)) })
     }
+
+    private data class Said(val who: String?, val text: String, val time: Long)
 
     private fun reply(a: Notification.Action) = a.remoteInputs?.firstOrNull { it.allowFreeFormInput }
 
