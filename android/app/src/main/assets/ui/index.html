@@ -29,7 +29,7 @@ ol { list-style: none; padding: 16px 20px 8px; margin: 0; counter-reset: s; } li
 .row.here { animation: here 2.4s; border-radius: 26px; } @keyframes here { 0%, 60% { background: rgba(90,150,255,.4); } }
 .bad { background: linear-gradient(180deg, #ff6f78, #e0243a); color: #fff; border-radius: 28px; padding: 15px 19px; font-weight: 580; box-shadow: inset 0 1px .5px rgba(255,255,255,.6), 0 16px 30px -16px rgba(180,0,40,.8); }
 .help { padding: 17px 19px 19px; } .help h3 { font-size: 17px; letter-spacing: -.02em; } .help p { color: var(--ink2); margin: 5px 0 14px; font-size: 15px; } .plain { background: var(--pane2); color: var(--ink); box-shadow: inset 0 1px .5px var(--hi); min-height: 50px; font-size: 16.5px; }
-.steps { margin: 2px 12px 12px; padding: 16px 16px 16px; border-radius: 26px; background: rgba(255,150,0,.16); box-shadow: inset 0 0 0 1.5px rgba(255,160,20,.55); } .steps h3 { font-size: 17px; letter-spacing: -.02em; } .steps p { color: var(--ink2); font-size: 15px; margin-top: 3px; } .steps ol { padding: 8px 0 10px; } .steps li { font-size: 16px; font-weight: 480; padding: 8px 0; } .steps li b { font-weight: 680; }
+.steps { margin: 2px 12px 12px; padding: 16px 16px 16px; border-radius: 26px; background: rgba(255,150,0,.16); box-shadow: inset 0 0 0 1.5px rgba(255,160,20,.55); } .steps h3 { font-size: 17px; letter-spacing: -.02em; } .steps p { color: var(--ink2); font-size: 15px; margin-top: 3px; } .steps ol { padding: 8px 0 0; } .steps li > span { flex: 1; } .steps .big { min-height: 48px; font-size: 16.5px; } .steps li { font-size: 16px; font-weight: 480; padding: 8px 0; } .steps li b { font-weight: 680; }
 .foot { padding: 15px 19px; color: var(--ink2); font-size: 15px; } .foot button { color: var(--ink); font-weight: 620; padding: 13px 0 3px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style></head>
@@ -71,11 +71,11 @@ const held = (k, sdk) => sdk >= 33 && (k === 'notifs' || k === 'access') || sdk 
 let lastTried = '';
 function refused() { stuck = lastTried; redraw(); $('steps-' + stuck)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 function guide(k, name, sdk) {
-  const steps = ['Tap <b>Open the app info</b> below.'];
+  const steps = ['<button class="big" data-act="on" data-arg="info">Open the app info</button>'];
   if (held(k, sdk)) steps.push('Tap the <b>three dots</b> at the top right, then <b>Allow restricted settings</b>. No dots? Scroll to the bottom.');
   steps.push(PERMS[k] ? `Tap <b>Permissions</b>, then <b>${PERMS[k]}</b>, and allow it.` : 'Come back here and tap the switch again.');
   const d = document.createElement('div'); d.className = 'steps'; d.id = 'steps-' + k;
-  d.innerHTML = `<h3>${held(k, sdk) ? 'Android is holding this one back' : 'Android said no'}</h3><p>${held(k, sdk) ? 'It does that once with every app that isn’t from a store. You only do this one time.' : 'You can still allow it:'}</p><ol>${steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol><button class="big plain" data-act="on" data-arg="info">Open the app info</button>`;
+  d.innerHTML = `<h3>${held(k, sdk) ? 'Android is holding this one back' : 'Android said no'}</h3><p>${held(k, sdk) ? 'It does that once with every app that isn’t from a store. You only do this one time.' : 'You can still allow it:'}</p><ol>${steps.map(s => `<li><span>${s}</span></li>`).join('')}</ol>`;
   return d;
 }
 function inset(t, b) { document.documentElement.style.setProperty('--t', t + 'px'); document.documentElement.style.setProperty('--b', b + 'px'); }

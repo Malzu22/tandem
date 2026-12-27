@@ -3,6 +3,7 @@ package bluetooth
 import (
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"io"
 	"log"
 	"sync"
@@ -45,13 +46,13 @@ func failure(err error) error {
 	}
 	switch no {
 	case 10047, 10050: // there is no Bluetooth, or it's off
-		return iphone.ErrOff
+		return fmt.Errorf("%w (%d)", iphone.ErrOff, no)
 	case 10060, 10064, 10065, 10051:
-		return iphone.ErrAway
+		return fmt.Errorf("%w (%d)", iphone.ErrAway, no)
 	case 10049, 10061, 10108, 10110:
-		return iphone.ErrNoService
+		return fmt.Errorf("%w (%d)", iphone.ErrNoService, no)
 	case 10013:
-		return iphone.ErrNotPaired
+		return fmt.Errorf("%w (%d)", iphone.ErrNotPaired, no)
 	}
 	return err
 }

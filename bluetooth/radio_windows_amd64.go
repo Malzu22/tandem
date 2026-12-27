@@ -2,6 +2,7 @@ package bluetooth
 
 import (
 	"errors"
+	"fmt"
 	"log"
 	"os"
 	"os/exec"
@@ -281,7 +282,7 @@ func said(res *com, err error) error {
 			}
 		}
 	}
-	return errors.New("the iPhone turned that down")
+	return fmt.Errorf("the iPhone turned that down (%d)", st)
 }
 
 var iidService3 = guid("b293a950-0c53-437c-a9b3-5c3210c6e569")
@@ -293,7 +294,7 @@ func (g *gatt) service(uuid string) (*com, error) { // g.mu is held
 	res, err := g.dev3.async(20*time.Second, 11, uintptr(unsafe.Pointer(guid(uuid))), 1)
 	if err := said(res, err); err != nil {
 		res.release()
-		return nil, err
+		return nil, fmt.Errorf("service %s: %w", uuid[:8], err)
 	}
 	defer res.release()
 	l, err := res.get(8)
@@ -309,13 +310,13 @@ func (g *gatt) service(uuid string) (*com, error) { // g.mu is held
 		x.release()
 	}
 	if s == nil {
-		return nil, iphone.ErrNoService
+		return nil, fmt.Errorf("service %s: %w", uuid[:8], iphone.ErrNoService)
 	}
 	op, err := s.start(10, 3) // shared with other programs
 	if err == nil {
 		if r, err := await(op, 10*time.Second); err == nil && r.num != 1 && r.num != 2 {
 			s.close()
-			return nil, errors.New("another program is using the iPhone's notifications")
+			return nil, fmt.Errorf("service %s: another program is using it (%d)", uuid[:8], r.num)
 		}
 	}
 	g.services[uuid] = s
@@ -338,7 +339,7 @@ func (g *gatt) char(service, uuid string) (*com, error) {
 	res, err := s.async(15*time.Second, 14, uintptr(unsafe.Pointer(guid(uuid))), 1)
 	if err := said(res, err); err != nil {
 		res.release()
-		return nil, err
+		return nil, fmt.Errorf("characteristic %s: %w", uuid[:8], err)
 	}
 	defer res.release()
 	l, err := res.get(8)
@@ -399,7 +400,7 @@ func (g *gatt) Listen(service, uuid string, f func([]byte)) error {
 	if err := said(res, err); err != nil {
 		res.release()
 		stop()
-		return err
+		return fmt.Errorf("listening to %s: %w", uuid[:8], err)
 	}
 	res.release()
 	g.mu.Lock()

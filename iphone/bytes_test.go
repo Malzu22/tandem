@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"strings"
 	"testing"
+	"time"
 )
 
 // phone answers with fixed packets and keeps what it was sent.
@@ -121,3 +122,32 @@ func TestReading(t *testing.T) {
 		t.Errorf("%+v %v", l, err)
 	}
 }
+
+// A link that stops answering is given up and made again.
+func TestSilence(t *testing.T) {
+	old := probeAfter
+	probeAfter = time.Second
+	defer func() { probeAfter = old }()
+	g := &deaf{}
+	l := &Link{radio: g, stop: make(chan struct{}), kick: make(chan struct{}, 1), redo: make(chan struct{}, 2), ev: Events{Status: func(Status) {}, Cleared: func() {}, Media: func(*Media) {}}}
+	done := make(chan error, 1)
+	go func() { done <- l.notes() }()
+	select {
+	case err := <-done:
+		if err != errLost {
+			t.Error(err)
+		}
+	case <-time.After(20 * time.Second):
+		t.Error("never noticed")
+	}
+}
+
+type deaf struct{ Radio }
+
+func (d *deaf) Invite(bool)                               {}
+func (d *deaf) Open(Found) (GATT, error)                  { return d, nil }
+func (d *deaf) Listen(string, string, func([]byte)) error { return nil }
+func (d *deaf) Write(string, string, []byte) error        { return nil }
+func (d *deaf) Read(string, string) ([]byte, error)       { return nil, ErrNoService }
+func (d *deaf) Alive() bool                               { return true }
+func (d *deaf) Close()                                    {}

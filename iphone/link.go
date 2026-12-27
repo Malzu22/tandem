@@ -213,6 +213,8 @@ func (l *Link) runNotes() {
 
 var errLost = errors.New("the connection was lost")
 
+var probeAfter = 75 * time.Second
+
 func (l *Link) notes() error {
 	select {
 	case <-l.stop:
@@ -282,7 +284,7 @@ func (l *Link) notes() error {
 	media := &Media{}
 	alive := time.NewTicker(2 * time.Second)
 	defer alive.Stop()
-	dead := 0
+	dead, silent, heard := 0, 0, time.Now()
 	fetch := func(req, head []byte, want int) (map[byte]string, error) {
 		for len(data) > 0 {
 			<-data
@@ -311,6 +313,7 @@ func (l *Link) notes() error {
 		case <-l.stop:
 			return nil
 		case e := <-source:
+			heard = time.Now()
 			if e.what == 2 {
 				l.ev.Gone(e.uid)
 				continue
@@ -355,6 +358,17 @@ func (l *Link) notes() error {
 			} else if dead++; dead >= 3 {
 				l.ev.Media(nil)
 				return errLost
+			}
+			// A switch that was turned off and on again on the iPhone leaves a
+			// connection that looks fine but says nothing. So ask it something.
+			if dead == 0 && time.Since(heard) > probeAfter {
+				heard = time.Now()
+				q := askAppName(Messages)
+				if _, err := fetch(q, q[:len(q)-1], 1); err == nil {
+					silent = 0
+				} else if silent++; silent >= 2 {
+					return errLost
+				}
 			}
 		}
 	}

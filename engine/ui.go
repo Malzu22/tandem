@@ -481,6 +481,9 @@ func (e *Engine) uiDo(w http.ResponseWriter, r *http.Request) {
 			s.apple.link.Again()
 		}
 		reply(w, nil, nil)
+	case "bt.report": // for whoever helps with it: no messages, only what the connection did
+		b, _ := os.ReadFile(e.dataPath("tandem.log"))
+		reply(w, nil, e.opt.Desktop.SetClipboard(e.bluetoothReport(string(b))))
 	case "bt.stop":
 		reply(w, nil, e.stopBluetooth(p.Device))
 	case "googletexts":

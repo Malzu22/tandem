@@ -17,7 +17,7 @@ API = sh('getprop ro.build.version.sdk').strip()
 
 
 def check(name, ok, extra=''):
-    print(('PASS  ' if ok else 'FAIL  ') + name, str(extra)[:600] if extra != '' else '', flush=True)
+    print(('PASS  ' if ok else 'FAIL  ') + name, str(extra)[:1500] if extra != '' else '', flush=True)
     if not ok: failed.append(name)
     return ok
 
@@ -312,7 +312,7 @@ sh(f'am start -n {PKG}/app.tandem.MainActivity')
 check('connects again with the texts off', until(lambda: dev()['online'] and dev()['info']['caps']['sms'] is False, 60), dev().get('info'))
 adb('emu', 'sms', 'send', '2105550144', 'Only in a notification')
 r = until(lambda: [x for x in [ask('msg.threads')] if any('Only in a notification' in t['snippet'] for t in x['threads'])], 30)
-if check('a text shows up without the permission', r and r[0]['problem'] == 'permission:sms', r or (ask('msg.threads'), [(n['pkg'], n['title'], n.get('chat')) for n in dev()['notifs']])):
+if check('a text shows up without the permission', r and r[0]['problem'] == 'permission:sms', r or ([(n['pkg'], n['title'], n.get('chat')) for n in dev()['notifs'] if n.get('chat')], ask('msg.threads'))):
     t = [t for t in r[0]['threads'] if 'Only in' in t['snippet']][0]; print('info ', t)
     if not t.get('no'):
         do('msg.send', id=t['id'], text='Answered without it'); check('and can be answered', until(lambda: 'Answered without it' in sh('content query --uri content://sms/sent --projection body'), 20), ask('msg.messages', id=t['id']))

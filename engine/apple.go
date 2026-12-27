@@ -402,6 +402,29 @@ func (e *Engine) stopBluetooth(device string) error {
 	return err
 }
 
+func (e *Engine) bluetoothReport(logs string) string {
+	var keep []string
+	for _, l := range strings.Split(logs, "\n") {
+		if strings.Contains(l, "iPhone") || strings.Contains(l, "Bluetooth") {
+			keep = append(keep, strings.TrimSpace(l))
+		}
+	}
+	out := []string{"Tandem " + Version + " and an iPhone over Bluetooth"}
+	if e.opt.Radio != nil {
+		l, err := e.opt.Radio.Phones()
+		out = append(out, fmt.Sprintf("paired phones: %d, problem: %v", len(l), err))
+	}
+	e.mu.Lock()
+	for _, s := range e.sessions {
+		if s.apple != nil {
+			st := s.apple.link.Status()
+			out = append(out, fmt.Sprintf("notifications %s, texts %s, contacts %s", st.Notes, st.Texts, st.Contacts))
+		}
+	}
+	e.mu.Unlock()
+	return strings.Join(append(out, keep[max(0, len(keep)-60):]...), "\n")
+}
+
 func (e *Engine) bluetoothPhones() (any, error) {
 	if e.opt.Radio == nil {
 		return nil, errors.New("this computer can't use Bluetooth with Tandem")
