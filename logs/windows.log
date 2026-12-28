@@ -1,0 +1,24 @@
+ok  	github.com/Malzu22/tandem/engine	12.870s
+ok  	github.com/Malzu22/tandem/iphone	24.083s
+PASS  starts 
+PASS  its window opens [('Tandem', 'Chrome_WidgetWin_1', True), ('C:\\ProgramData\\GitHub\\HostedComputeAgent\\hosted-compute-agent', 'CASCADIA_HOSTING_WINDOW_CLASS', True), ('System Properties', '#32770', True), ('Program Manager', 'Progman', True)]
+PASS  the icon next to the clock 
+info  folder C:\Users\runneradmin\Downloads\Tandem name runnervm8z2it
+PASS  a phone pairs 
+PASS  phone to Windows clipboard 'مرحبا from the phone'
+PASS  Windows to phone clipboard 
+PASS  a file from the phone C:\Users\runneradmin\Downloads\Tandem\report.bin
+PASS  a file to the phone 
+PASS  comes back to the front 
+PASS  start with Windows: on "D:\a\tandem\tandem\out\Tandem.exe" -background
+PASS  start with Windows: off 
+PASS  a second start only shows the first one 
+disconnected: EOF
+PASS  an update closes the older one 
+PASS  and takes its place, with the phone 1.3.0
+PASS  quits 
+PASS  Windows accepts the pop-ups 
+2026/12/28 02:15:08 Tandem 1.3.0 is running
+2026/12/28 02:15:08 window: msedge.exe
+
+Everything passed

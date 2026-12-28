@@ -1,0 +1,786 @@
+12-28 02:16:52.824   945   945 D ImsResolver: maybeAddedImsService, packageName: com.malzu.tandem
+12-28 02:16:53.232   520  2060 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.MainActivity} from uid 2000
+12-28 02:16:53.291   750   808 D StartingSurfaceDrawer: addSplashScreen com.malzu.tandem theme=7f0a0000 task=12 suggestType=3
+12-28 02:16:53.358   520   564 I ActivityManager: Start proc 2718:com.malzu.tandem/u0a145 for pre-top-activity {com.malzu.tandem/app.tandem.MainActivity}
+12-28 02:16:53.657  2718  2718 V GraphicsEnvironment: ANGLE Developer option for 'com.malzu.tandem' set to: 'default'
+12-28 02:16:54.017  2718  2764 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.malzu.tandem/app_webview/variations_seed_new"
+12-28 02:16:54.017  2718  2764 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.malzu.tandem/app_webview/variations_seed"
+12-28 02:16:54.075   520   564 I ActivityManager: Start proc 2780:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.malzu.tandem/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 02:16:54.210   520   685 D ConnectivityService: requestNetwork for uid/pid:10145/2718 activeRequest: null callbackRequest: 63 [NetworkRequest [ REQUEST id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.malzu.tandem] ]] callback flags: 0 priority: 2147483647
+12-28 02:16:54.230   520   692 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.malzu.tandem] ]
+12-28 02:16:54.231   520   692 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.malzu.tandem] ]
+12-28 02:16:54.238   520   692 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.malzu.tandem] ]
+12-28 02:16:55.335   520   552 I ActivityTaskManager: Displayed com.malzu.tandem/app.tandem.MainActivity: +2s4ms
+12-28 02:16:55.368   520  2116 W InputManager-JNI: Input channel object '3cfba5c Splash Screen com.malzu.tandem (client)' was disposed without first being removed with the input manager!
+12-28 02:16:57.522   520   555 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{a929fce u0 com.malzu.tandem/app.tandem.MainActivity t12}
+12-28 02:16:57.575   520   555 W ActivityTaskManager: Activity pause timeout for ActivityRecord{a929fce u0 com.malzu.tandem/app.tandem.MainActivity t12}
+12-28 02:17:00.560   520  3167 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.malzu.tandem flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-28 02:17:00.571   520   563 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.malzu.tandem flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-28 02:17:00.571   520   563 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.malzu.tandem flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-28 02:17:00.572   520   563 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.malzu.tandem flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-28 02:17:00.572   520   563 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.malzu.tandem flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-28 02:17:00.594  1035  2898 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.malzu.tandem flg=0x4000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-28 02:17:00.598  1035  3171 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.malzu.tandem flg=0x4000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-28 02:17:00.826   520   972 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=tandem://pair?h=10.0.2.2&p=47820&c=c9b9T3aV7pVG&f=KafhlUL0uTvjToH6p40V_7qXl9w3lh8gzir6aYS3NKg flg=0x10000000 pkg=com.malzu.tandem cmp=com.malzu.tandem/app.tandem.MainActivity} from uid 2000
+12-28 02:17:01.156   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:01.156   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:01.159   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:01.160   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:01.178   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:01.201   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:05.450   520  2060 I ConditionProviders:  Allowing condition provider com.malzu.tandem/app.tandem.NotifService (userSet: true)
+12-28 02:17:05.451   520  2060 I NotificationListeners:  Allowing notification listener com.malzu.tandem/app.tandem.NotifService (userSet: true)
+12-28 02:17:05.451   520  2060 V NotificationListeners: enabling notification listener for 0: ComponentInfo{com.malzu.tandem/app.tandem.NotifService}
+12-28 02:17:05.451   520  2060 V NotificationListeners: binding: Intent { act=android.service.notification.NotificationListenerService cmp=com.malzu.tandem/app.tandem.NotifService (has extras) }
+12-28 02:17:05.919   520   584 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #2119} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (0 skipped)
+12-28 02:17:06.050   520   555 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{a929fce u0 com.malzu.tandem/app.tandem.MainActivity t12}
+12-28 02:17:06.670   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:06.670   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:06.976   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:07.372   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:07.372   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:07.830   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:08.167   520   520 V NotificationListeners: 0 notification listener service connected: ComponentInfo{com.malzu.tandem/app.tandem.NotifService}
+12-28 02:17:08.266   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:08.266   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:08.268   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:09.211   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:09.211   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:09.295   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:09.992  3674  3674 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:17:10.025  3674  3674 I AndroidRuntime: Using default boot image
+12-28 02:17:10.025  3674  3674 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:17:10.236  3674  3674 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-28 02:17:10.306  3674  3674 D AndroidRuntime: Shutting down VM
+12-28 02:17:10.316  3674  3720 I AndroidRuntime: NOTE: attach of thread 'Binder:3674_2' failed
+12-28 02:17:11.185  3842  3842 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:17:11.187  3842  3842 I AndroidRuntime: Using default boot image
+12-28 02:17:11.187  3842  3842 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:17:11.259  3842  3842 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-28 02:17:11.267  3842  3842 D AndroidRuntime: Shutting down VM
+12-28 02:17:11.278  3842  3875 I AndroidRuntime: NOTE: attach of thread 'Binder:3842_2' failed
+12-28 02:17:12.222  3935  3935 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:17:12.234  3935  3935 I AndroidRuntime: Using default boot image
+12-28 02:17:12.234  3935  3935 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:17:12.344  3935  3935 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-28 02:17:12.400  3935  3935 D AndroidRuntime: Shutting down VM
+12-28 02:17:13.297  4042  4042 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:17:13.301  4042  4042 I AndroidRuntime: Using default boot image
+12-28 02:17:13.301  4042  4042 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:17:13.378  4042  4042 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-28 02:17:13.392  4042  4042 D AndroidRuntime: Shutting down VM
+12-28 02:17:15.935   520  1900 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #3443} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (1259 skipped)
+12-28 02:17:17.836   520   563 W BroadcastQueue: Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{21e56c4 2718:com.malzu.tandem/u0a145} (pid=2718, uid=10145) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+12-28 02:17:18.472   520   563 W BroadcastQueue: Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{21e56c4 2718:com.malzu.tandem/u0a145} (pid=2718, uid=10145) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+12-28 02:17:18.739   520   563 W BroadcastQueue: Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{21e56c4 2718:com.malzu.tandem/u0a145} (pid=2718, uid=10145) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+12-28 02:17:19.173   520  2447 I Telecom : Event: RecordEntry TC@2: CREATED, com.malzu.tandem: TSI.pC@ANs
+12-28 02:17:19.348   520   563 W BroadcastQueue: Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{21e56c4 2718:com.malzu.tandem/u0a145} (pid=2718, uid=10145) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+12-28 02:17:21.752   520   563 W BroadcastQueue: Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{21e56c4 2718:com.malzu.tandem/u0a145} (pid=2718, uid=10145) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+12-28 02:17:23.240  1464  1536 I MediaProvider: Open with lower FS for /storage/emulated/0/Download/Tandem/.pending-1799029043-big file.bin. Uid: 10145
+12-28 02:17:24.808  1464  1536 W MediaProvider: Ignoring mutation of date_expires from com.malzu.tandem
+12-28 02:17:24.809  1464  1536 D MediaProvider: Moving /storage/emulated/0/Download/Tandem/.pending-1799029043-big file.bin to /storage/emulated/0/Download/Tandem/big file.bin
+12-28 02:17:24.826   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:17:24.826   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:17:24.826   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:24.837  1464  1536 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Tandem/.pending-1799029044-lot.jpg. Uid: 10145
+12-28 02:17:24.839  1464  1536 D MediaProvider: Moving /storage/emulated/0/Pictures/Tandem/.pending-1799029044-lot.jpg to /storage/emulated/0/Pictures/Tandem/lot.jpg
+12-28 02:17:24.884   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:17:24.884   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:17:24.884   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:25.165  1464  1536 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Tandem/lot.jpg. Uid: 10145
+12-28 02:17:25.192  1464  1536 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Tandem/lot.jpg. Uid: 10145
+12-28 02:17:25.193  1464  1536 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Tandem/lot.jpg. Uid: 10145
+12-28 02:17:25.610   520   813 I ActivityTaskManager: START u0 {act=android.intent.action.SEND typ=text/plain flg=0x10000000 cmp=com.malzu.tandem/app.tandem.ShareActivity (has extras)} from uid 2000
+12-28 02:17:26.035   520  2271 I ActivityTaskManager: START u0 {act=android.intent.action.SEND typ=image/jpeg flg=0x10000001 cmp=com.malzu.tandem/app.tandem.ShareActivity (has extras)} from uid 2000
+12-28 02:17:26.066   520  3339 I ActivityTaskManager: moveTaskToBack: Task{929913c #16 type=standard I=com.malzu.tandem/app.tandem.ShareActivity U=0 visible=true mode=fullscreen translucent=true sz=1}
+12-28 02:17:26.069   520   555 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #3990} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (610 skipped)
+12-28 02:17:26.097  1464  1545 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Tandem/lot.jpg. Uid: 10145
+12-28 02:17:26.098  1464  1545 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Tandem/lot.jpg. Uid: 10145
+12-28 02:17:27.409   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:17:27.409   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:17:27.409   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:27.549   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:17:27.549   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:17:27.549   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:28.150   520  1954 W NotificationService: Toast already killed. pkg=com.malzu.tandem token=android.os.BinderProxy@b9149d9
+12-28 02:17:30.744   520  3339 W NotificationService: Toast already killed. pkg=com.malzu.tandem token=android.os.BinderProxy@cc6f90e
+12-28 02:17:30.956   520   550 E ClipboardService: Denying clipboard access to com.malzu.tandem, application is not in focus nor is it a system service for user 0
+12-28 02:17:31.160   520   731 E ClipboardService: Denying clipboard access to com.malzu.tandem, application is not in focus nor is it a system service for user 0
+12-28 02:17:31.888   520   973 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.ClipActivity} from uid 0
+12-28 02:17:32.302   520   552 I ActivityTaskManager: Displayed com.malzu.tandem/app.tandem.ClipActivity: +404ms
+12-28 02:17:32.704   520   973 W InputManager-JNI: Input channel object '906087e com.malzu.tandem/app.tandem.ClipActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:17:33.432   520   520 W NotificationService: Package com.malzu.tandem is above allowed toast quota, the following toast was blocked and discarded: TextToastRecord{49ad20 2718:com.malzu.tandem/u0a145 isSystemToast=false token=android.os.BinderProxy@8dea6d9 text=Ready to paste on runnervmee2he duration=0}
+12-28 02:17:33.435   520  2271 W NotificationService: Toast already killed. pkg=com.malzu.tandem token=android.os.BinderProxy@279589e
+12-28 02:17:34.048  5013  5013 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 02:17:34.062  5013  5013 I AndroidRuntime: Using default boot image
+12-28 02:17:34.062  5013  5013 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:17:34.353  5013  5013 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:17:35.536  5013  5013 D AndroidRuntime: Shutting down VM
+12-28 02:17:36.098   520   562 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #5037} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (872 skipped)
+12-28 02:17:36.235   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:36.236   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:36.272   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:37.121  5301  5301 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 02:17:37.124  5301  5301 I AndroidRuntime: Using default boot image
+12-28 02:17:37.124  5301  5301 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:17:37.197  5301  5301 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:17:39.361  5603  5623 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 02:17:39.481   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:17:39.481   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:17:39.481   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:39.683  5301  5301 D AndroidRuntime: Shutting down VM
+12-28 02:17:41.114  5692  5692 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 02:17:41.132  5692  5692 I AndroidRuntime: Using default boot image
+12-28 02:17:41.132  5692  5692 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:17:41.330  5692  5692 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:17:41.940  5752  5766 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-28 02:17:42.545  5692  5692 D AndroidRuntime: Shutting down VM
+12-28 02:17:44.872   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:44.872   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:44.874   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:45.280   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|21|null|10145
+12-28 02:17:45.306   750   750 W NotifBindPipeline: Row is not set so pipeline will not run. notif = 0|com.malzu.tandem|21|null|10145
+12-28 02:17:45.308   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:45.315   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|21|null|10145
+12-28 02:17:45.315   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:17:45.315   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:17:45.315   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:45.325   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:45.326   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:45.326   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:45.331   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:45.333   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:45.421   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:45.422   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:45.522   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:45.522   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:45.697   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:45.698   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:45.701   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:46.109   520  1236 W ProcessStats: Tracking association SourceState{7287bde system/1000 BTopFgs #7061} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (1912 skipped)
+12-28 02:17:47.970   520  1774 I ConditionProviders:  Allowing condition provider com.malzu.tandem (userSet: true)
+12-28 02:17:48.028  1464  1536 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.malzu.tandem. Reason: op android:read_external_storage
+12-28 02:17:48.066   520  2447 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.MainActivity} from uid 0
+12-28 02:17:48.075   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:48.076   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:48.078   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:48.849   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:48.849   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:48.866   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:52.537   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:52.541   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:52.551   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:52.791   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:52.796   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:52.802   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:53.094   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:53.094   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:53.122   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:53.511   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:53.511   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:53.513   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:53.622   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:53.623   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:53.624   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:54.019   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:54.023   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:54.030   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:54.059   750   750 D InterruptionStateProvider: No alerting: filtered notification: 0|com.malzu.tandem|2147483647|ranker_group|10145|ranker_group
+12-28 02:17:54.059   750   750 D InterruptionStateProvider: No alerting: filtered notification: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:17:54.059   750   750 D InterruptionStateProvider: No alerting: filtered notification: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:17:54.059   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:54.075   750   750 D InterruptionStateProvider: No alerting: filtered notification: 0|com.malzu.tandem|2147483647|ranker_group|10145|ranker_group
+12-28 02:17:54.075   750   750 D InterruptionStateProvider: No alerting: filtered notification: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:17:54.075   750   750 D InterruptionStateProvider: No alerting: filtered notification: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:17:54.075   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:54.723   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:17:54.723   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:17:54.723   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:54.725   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:54.725   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:54.756   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:54.818   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:54.821   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:54.823   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:55.047   750   750 D InterruptionStateProvider: No alerting: filtered notification: 0|com.malzu.tandem|2147483647|ranker_group|10145|ranker_group
+12-28 02:17:55.048   750   750 D InterruptionStateProvider: No alerting: filtered notification: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:17:55.048   750   750 D InterruptionStateProvider: No alerting: filtered notification: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:17:55.051   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:55.112   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:55.113   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:55.116   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:55.388   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:17:55.389   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:17:55.389   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:55.392   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:55.394   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:55.395   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:55.427   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:55.427   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:55.507   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:55.808   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:55.809   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:17:55.815   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:17:56.111   520   881 W ProcessStats: Tracking association SourceState{7287bde system/1000 BTopFgs #8559} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (1635 skipped)
+12-28 02:17:57.609   520  3305 I PowerManagerService: Powering on display group fromAsleep (groupId=0, uid=10145, reason=WAKE_REASON_APPLICATION, details=tandem:wake)...
+12-28 02:17:57.609   520  3305 I PowerManagerService: Waking up from Asleep (uid=10145, reason=WAKE_REASON_APPLICATION, details=tandem:wake)...
+12-28 02:18:01.399   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:18:01.400   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:18:01.449   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:18:06.118   520  3305 W ProcessStats: Tracking association SourceState{7287bde system/1000 BTopFgs #10095} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (2941 skipped)
+12-28 02:18:08.570   520   809 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.MainActivity (has extras)} from uid 10145
+12-28 02:18:12.812  6993  6993 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 02:18:13.000  6993  6993 I AndroidRuntime: Using default boot image
+12-28 02:18:13.000  6993  6993 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:18:13.364  6993  6993 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-28 02:18:13.392  6993  6993 D AndroidRuntime: Shutting down VM
+12-28 02:18:14.312  1464  1536 I MediaProvider: Open with lower FS for /storage/emulated/0/Pictures/Tandem/lot.jpg. Uid: 10116
+12-28 02:18:14.763   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1580012148|null|10145
+12-28 02:18:14.763   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1580012148|null|10145
+12-28 02:18:14.764   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:18:14.770   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1580012148|null|10145
+12-28 02:18:14.770   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:18:14.770   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:18:14.770   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:18:15.197  1464  6773 I MediaProvider: Deleted 0 0 0 0 0 0 1 items on external_primary due to com.malzu.tandem
+12-28 02:18:16.161   520   550 W ProcessStats: Tracking association SourceState{7287bde system/1000 BTopFgs #11073} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (863 skipped)
+12-28 02:18:18.238   520  1274 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.ProjectionActivity} from uid 10145
+12-28 02:18:20.683  7076  7076 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 02:18:20.685  7076  7076 I AndroidRuntime: Using default boot image
+12-28 02:18:20.685  7076  7076 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:18:20.741  7076  7076 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:18:20.836   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:18:20.842   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:18:20.844   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:18:21.795  7076  7076 D AndroidRuntime: Shutting down VM
+12-28 02:18:21.833   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:18:21.833   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:18:21.836   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:18:23.158   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|2|null|10145
+12-28 02:18:23.159   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|2|null|10145
+12-28 02:18:23.161   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:18:23.163   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1580012148|null|10145
+12-28 02:18:23.164   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:18:23.164   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:18:23.164   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|2|null|10145
+12-28 02:18:23.164   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:18:23.352   520  1900 W InputManager-JNI: Input channel object '7829cc3 com.malzu.tandem/app.tandem.ProjectionActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:18:23.886   520   685 I DisplayDeviceRepository: Display device added: DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION}
+12-28 02:18:23.887   520   685 I LogicalDisplayMapper: Adding new display: 2: DisplayInfo{"Tandem", displayId 2", displayGroupId -1, FLAG_PRIVATE, FLAG_PRESENTATION, real 576 x 1280, largest app 576 x 1280, smallest app 576 x 1280, appVsyncOff 0, presDeadline 16666666, mode 2, defaultMode 2, modes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, type VIRTUAL, uniqueId "virtual:com.malzu.tandem,10145,Tandem,0", app 576 x 1280, density 420 (420.0 x 420.0) dpi, layerStack 2, colorMode 0, supportedColorModes [0], deviceProductInfo null, owner com.malzu.tandem (uid 10145), removeMode 1, refreshRateOverride 0.0, brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0}
+12-28 02:18:23.894   520   556 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:18:23.896   520   556 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:18:23.913   520   553 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:18:23.914   520   553 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:18:23.958   520   553 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:18:26.392   520   685 W ProcessStats: Tracking association SourceState{7287bde system/1000 BTopFgs #12118} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (1885 skipped)
+12-28 02:18:33.005   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1580012148|null|10145
+12-28 02:18:33.005   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:18:33.005   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:18:33.005   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|2|null|10145
+12-28 02:18:33.005   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:18:37.054   520  1774 W ProcessStats: Tracking association SourceState{7287bde system/1000 BTopFgs #12244} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (217 skipped)
+12-28 02:18:47.193   520   562 W ProcessStats: Tracking association SourceState{7287bde system/1000 BTopFgs #12526} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (265 skipped)
+12-28 02:18:53.229   520   555 I DisplayDeviceRepository: Display device changed: DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION}
+12-28 02:18:53.229   520   555 I DisplayDeviceRepository: Display device changed: DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state OFF, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION}
+12-28 02:18:53.229   520   555 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state OFF, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:18:53.231   520   556 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state OFF, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:18:53.303   520   555 I DisplayDeviceRepository: Display device changed: DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION}
+12-28 02:18:53.304   520   555 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:18:53.312   520   556 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:18:59.442   520   562 W ProcessStats: Tracking association SourceState{7287bde system/1000 BTopFgs #12659} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (237 skipped)
+12-28 02:19:02.117   520   555 I DisplayDeviceRepository: Display device changed: DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state OFF, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION}
+12-28 02:19:02.124   520   555 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state OFF, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:02.125   520   556 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state OFF, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:02.189   520   555 I DisplayDeviceRepository: Display device changed: DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION}
+12-28 02:19:02.189   520   555 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:02.203   520   556 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:09.212  2718  7090 I Tandem  : typing: 0 letters, at 0 to 0, told -1 to -1, hint true, 1 waiting
+12-28 02:19:09.285  2718  7090 I Tandem  : typing: 1 letters, at 1 to 1, told 1 to 1, hint false, 1 waiting
+12-28 02:19:09.361  2718  7090 I Tandem  : typing: 2 letters, at 2 to 2, told 2 to 2, hint false, 1 waiting
+12-28 02:19:09.418  2718  7090 I Tandem  : typing: 3 letters, at 3 to 3, told 3 to 3, hint false, 1 waiting
+12-28 02:19:09.482  2718  7090 I Tandem  : typing: 4 letters, at 4 to 4, told 4 to 4, hint false, 1 waiting
+12-28 02:19:09.597   520  3167 W ProcessStats: Tracking association SourceState{7287bde system/1000 BTopFgs #12868} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (333 skipped)
+12-28 02:19:09.848  2718  7090 I Tandem  : typing: 5 letters, at 5 to 5, told 5 to 5, hint false, 1 waiting
+12-28 02:19:10.156  2718  7090 I Tandem  : typing: 6 letters, at 6 to 6, told 6 to 6, hint false, 1 waiting
+12-28 02:19:19.169  2718  7090 I Tandem  : typing: 7 letters, at 7 to 7, told 7 to 7, hint false, 1 waiting
+12-28 02:19:19.961   520   881 W ProcessStats: Tracking association SourceState{7287bde system/1000 BTopFgs #12926} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (79 skipped)
+12-28 02:19:23.951  7909  7909 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-28 02:19:23.960  7909  7909 I AndroidRuntime: Using default boot image
+12-28 02:19:23.960  7909  7909 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:19:24.043  7909  7909 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:19:24.136   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:19:24.137   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:19:24.140   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:19:25.064  7909  7909 D AndroidRuntime: Shutting down VM
+12-28 02:19:25.102   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:19:25.103   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:19:25.113   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:19:30.027   520  1774 W ProcessStats: Tracking association SourceState{7287bde system/1000 BTopFgs #12992} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (92 skipped)
+12-28 02:19:34.117   520   555 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 2, defaultModeId 2, supportedModes [{id=2, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:34.498   410   410 E CompositionEngine: ANativeWindow::dequeueBuffer failed for display [Tandem] with error: -19
+12-28 02:19:34.498   410   410 W CompositionEngine: Dequeuing buffer for display [Tandem] failed, bailing out of client composition for this frame
+12-28 02:19:34.502   520   555 I DisplayDeviceRepository: Display device changed: DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 1280 x 576, modeId 3, defaultModeId 3, supportedModes [{id=3, width=1280, height=576, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION}
+12-28 02:19:34.503   520   555 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 1280 x 576, modeId 3, defaultModeId 3, supportedModes [{id=3, width=1280, height=576, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:34.508   520   553 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 1280 x 576, modeId 3, defaultModeId 3, supportedModes [{id=3, width=1280, height=576, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:34.515   520   553 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 1280 x 576, modeId 3, defaultModeId 3, supportedModes [{id=3, width=1280, height=576, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:34.557   520   556 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 1280 x 576, modeId 3, defaultModeId 3, supportedModes [{id=3, width=1280, height=576, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:39.266   520   555 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 1280 x 576, modeId 3, defaultModeId 3, supportedModes [{id=3, width=1280, height=576, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:39.438   520   555 I DisplayDeviceRepository: Display device changed: DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 4, defaultModeId 4, supportedModes [{id=4, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION}
+12-28 02:19:39.439   520   555 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 4, defaultModeId 4, supportedModes [{id=4, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:39.439   520   553 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 4, defaultModeId 4, supportedModes [{id=4, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:39.458   520   553 W DisplayManagerService: Display DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 4, defaultModeId 4, supportedModes [{id=4, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION} does not support input device matching.
+12-28 02:19:41.361   520  1189 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #13047} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (63 skipped)
+12-28 02:19:44.260   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1580012148|null|10145
+12-28 02:19:44.260   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:19:44.260   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:19:44.260   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|2|null|10145
+12-28 02:19:44.260   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:19:49.587   520  2271 I DisplayDeviceRepository: Display device removed: DisplayDeviceInfo{"Tandem": uniqueId="virtual:com.malzu.tandem,10145,Tandem,0", 576 x 1280, modeId 4, defaultModeId 4, supportedModes [{id=4, width=576, height=1280, fps=60.0, alternativeRefreshRates=[]}], colorMode 0, supportedColorModes [0], hdrCapabilities null, allmSupported false, gameContentTypeSupported false, density 420, 420.0 x 420.0 dpi, appVsyncOff 0, presDeadline 16666666, touch NONE, rotation 0, type VIRTUAL, deviceProductInfo null, state ON, owner com.malzu.tandem (uid 10145), frameRateOverride , brightnessMinimum 0.0, brightnessMaximum 0.0, brightnessDefault 0.0, FLAG_PRIVATE, FLAG_PRESENTATION}
+12-28 02:19:49.636   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:19:51.595   520  2922 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.CameraActivity} from uid 10145
+12-28 02:19:51.599   750   808 D StartingSurfaceDrawer: addSplashScreen com.malzu.tandem theme=7f0a0001 task=26 suggestType=3
+12-28 02:19:52.257   520   552 I ActivityTaskManager: Displayed com.malzu.tandem/app.tandem.CameraActivity: +662ms
+12-28 02:19:52.285   520  1045 W InputManager-JNI: Input channel object '2f060ff Splash Screen com.malzu.tandem (client)' was disposed without first being removed with the input manager!
+12-28 02:19:52.527   458  1896 I CameraService: CameraService::connect call (PID -1 "com.malzu.tandem", camera ID 0) and Camera API version 2
+12-28 02:19:52.530   458  1896 I Camera2ClientBase: Camera 0: Opened. Client: com.malzu.tandem (PID 2718, UID 10145)
+12-28 02:19:57.564   458   458 I CameraService: CameraService::connect call (PID -1 "com.malzu.tandem", camera ID 1) and Camera API version 2
+12-28 02:19:57.564   458   458 I Camera2ClientBase: Camera 1: Opened. Client: com.malzu.tandem (PID 2718, UID 10145)
+12-28 02:20:00.754   520  1045 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #13132} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (87 skipped)
+12-28 02:20:01.219  2718  8270 E BufferQueueProducer: [SurfaceView[com.malzu.tandem/app.tandem.CameraActivity]#6(BLAST Consumer)6](id:a9e00000009,api:4,p:458,c:2718) cancelBuffer: BufferQueue has been abandoned
+12-28 02:20:01.253   520  3305 W InputManager-JNI: Input channel object 'bf485e7 com.malzu.tandem/app.tandem.CameraActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:20:01.253  2718  4188 E BufferQueueProducer: [SurfaceView[com.malzu.tandem/app.tandem.CameraActivity]#6(BLAST Consumer)6](id:a9e00000009,api:4,p:458,c:2718) cancelBuffer: BufferQueue has been abandoned
+12-28 02:20:06.436   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:20:06.436   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:20:06.453   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:20:21.577   520   973 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #13313} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (29 skipped)
+12-28 02:20:33.314   520   973 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #13322} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (5 skipped)
+12-28 02:21:06.604   520   973 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #13324} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (1 skipped)
+12-28 02:21:21.636   520   973 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #13328} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (3 skipped)
+12-28 02:21:23.847  2718  3218 I Tandem  : link: java.io.EOFException
+12-28 02:21:23.880  2718  3218 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 59136) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:21:24.223   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:24.223   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:24.236   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:24.240   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:24.240   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:24.243   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:25.303  2718  3218 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 59156) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:21:29.220   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:29.221   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:29.223   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:29.223   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:29.224   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:29.226   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:29.255   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:29.255   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:29.267   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:29.654  2718  3218 I Tandem  : link: java.net.SocketException: Software caused connection abort
+12-28 02:21:29.682   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:29.684   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:29.689   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:30.655  2718  3218 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /:: (port 0) after 2500ms: connect failed: ENETUNREACH (Network is unreachable)
+12-28 02:21:32.635   520  3167 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #13651} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (377 skipped)
+12-28 02:21:33.356   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1580012148|null|10145
+12-28 02:21:33.356   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:21:33.356   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:21:33.356   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:33.515   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:33.515   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:33.519   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:33.524   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:33.525   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:33.528   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:33.555   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:33.555   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:33.562   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:34.196   458   769 I Camera2ClientBase: Closed Camera 1. Client was: com.malzu.tandem (PID 2718, UID 10145)
+12-28 02:21:34.196   458  8493 I Camera2ClientBase: Closed Camera 0. Client was: com.malzu.tandem (PID 2718, UID 10145)
+12-28 02:21:38.553   520  1232 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.MainActivity} from uid 2000
+12-28 02:21:40.720  8679  8679 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:21:40.723  8679  8679 I AndroidRuntime: Using default boot image
+12-28 02:21:40.723  8679  8679 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:21:40.825  8679  8679 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:21:40.988   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:40.990   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:40.993   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:41.856  8679  8679 D AndroidRuntime: Shutting down VM
+12-28 02:21:41.945   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:41.946   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:41.949   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:43.749  8705  8705 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:21:43.752  8705  8705 I AndroidRuntime: Using default boot image
+12-28 02:21:43.752  8705  8705 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:21:43.845  8705  8705 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:21:44.249   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:44.249   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:44.253   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:45.503  8705  8705 D AndroidRuntime: Shutting down VM
+12-28 02:21:45.569   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:45.569   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:45.571   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:47.456  8731  8731 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:21:47.459  8731  8731 I AndroidRuntime: Using default boot image
+12-28 02:21:47.459  8731  8731 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:21:47.603  8731  8731 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:21:47.873   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:47.874   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:47.879   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:49.563  8731  8731 D AndroidRuntime: Shutting down VM
+12-28 02:21:49.591   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:49.592   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:49.593   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:51.820  8764  8764 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:21:51.822  8764  8764 I AndroidRuntime: Using default boot image
+12-28 02:21:51.823  8764  8764 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:21:51.901  8764  8764 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:21:51.954   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:51.954   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:51.956   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:53.455  8764  8764 D AndroidRuntime: Shutting down VM
+12-28 02:21:53.490   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:53.490   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:53.492   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:57.797  8804  8804 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:21:57.799  8804  8804 I AndroidRuntime: Using default boot image
+12-28 02:21:57.799  8804  8804 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:21:57.843  8804  8804 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:21:57.878   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:57.878   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:57.882   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:59.062  8804  8804 D AndroidRuntime: Shutting down VM
+12-28 02:21:59.103   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:59.103   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:21:59.105   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:21:59.922  2718  3218 I Tandem  : link: java.net.SocketException: Socket closed
+12-28 02:21:59.933   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:22:01.778  8848  8848 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:22:01.779  8848  8848 I AndroidRuntime: Using default boot image
+12-28 02:22:01.779  8848  8848 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:22:01.826  8848  8848 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:22:03.181  8848  8848 D AndroidRuntime: Shutting down VM
+12-28 02:22:04.071  8869  8869 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:22:04.072  8869  8869 I AndroidRuntime: Using default boot image
+12-28 02:22:04.072  8869  8869 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:22:04.122  8869  8869 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:22:05.450  8869  8869 D AndroidRuntime: Shutting down VM
+12-28 02:22:13.717   520  1045 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.MainActivity} from uid 2000
+12-28 02:22:15.807  8942  8942 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:22:15.811  8942  8942 I AndroidRuntime: Using default boot image
+12-28 02:22:15.811  8942  8942 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:22:15.899  8942  8942 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:22:17.213  8942  8942 D AndroidRuntime: Shutting down VM
+12-28 02:22:38.530  8986  8986 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:22:38.532  8986  8986 I AndroidRuntime: Using default boot image
+12-28 02:22:38.532  8986  8986 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:22:38.580  8986  8986 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:22:39.793  8986  8986 D AndroidRuntime: Shutting down VM
+12-28 02:22:40.668   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:40.670   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:40.670   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:22:40.673   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1580012148|null|10145
+12-28 02:22:40.673   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:22:40.673   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:22:40.673   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:40.681   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:40.681   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:40.682   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:22:41.612   520   555 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #14230} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (41 skipped)
+12-28 02:22:41.669   520   555 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{a929fce u0 com.malzu.tandem/app.tandem.MainActivity t12}
+12-28 02:22:42.178   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:42.179   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:42.181   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:42.182   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:22:42.182   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:42.184   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:42.186   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:22:42.186   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:42.202   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:22:42.309  2718  9011 I Tandem  : link: java.io.EOFException
+12-28 02:22:42.330  2718  9011 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 57774) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:22:42.487   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:42.487   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:22:42.491   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:22:45.743  2718  9011 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 47932) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:22:51.150  2718  9011 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 47950) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:22:52.803   520  2014 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #14262} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (31 skipped)
+12-28 02:23:00.558  2718  9011 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 52216) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:23:04.638   520   809 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #14268} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (7 skipped)
+12-28 02:23:09.965  2718  9011 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 41588) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:23:15.517   520  2922 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #14276} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (9 skipped)
+12-28 02:23:19.372  2718  9011 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 41636) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:23:28.779  2718  9011 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 37768) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:23:30.568   520  3339 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #14279} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (3 skipped)
+12-28 02:23:38.189  2718  9011 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 49902) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:23:41.845   520  1045 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #14770} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (907 skipped)
+12-28 02:23:42.365   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:24:10.762  2718  9642 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 38298) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:24:12.205  2718  9642 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 38312) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:24:15.612  2718  9642 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 32782) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:24:21.020  2718  9642 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 32800) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:24:37.871   520  2447 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.MainActivity} from uid 2000
+12-28 02:24:38.004  2718  9683 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 54078) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:24:40.181  9693  9693 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:24:40.184  9693  9693 I AndroidRuntime: Using default boot image
+12-28 02:24:40.184  9693  9693 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:24:40.259  9693  9693 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:24:41.446  2718  9683 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 54100) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:24:41.470  9693  9693 D AndroidRuntime: Shutting down VM
+12-28 02:24:46.852  2718  9683 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 41596) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:24:56.260  2718  9683 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 54204) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:25:05.667  2718  9683 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 35130) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:25:15.074  2718  9683 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 35142) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:25:24.482  2718  9683 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 34110) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:25:33.889  2718  9683 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 41366) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:25:48.374   520   973 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.MainActivity} from uid 2000
+12-28 02:25:48.441  2718  9743 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 50732) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:25:50.556  9753  9753 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:25:50.568  9753  9753 I AndroidRuntime: Using default boot image
+12-28 02:25:50.568  9753  9753 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:25:50.722  9753  9753 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:25:51.855  2718  9743 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 50748) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:25:51.961  9753  9753 D AndroidRuntime: Shutting down VM
+12-28 02:25:56.191  9782  9782 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:25:56.193  9782  9782 I AndroidRuntime: Using default boot image
+12-28 02:25:56.193  9782  9782 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:25:56.237  9782  9782 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:25:57.262  2718  9743 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 35422) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:25:57.427  9782  9782 D AndroidRuntime: Shutting down VM
+12-28 02:26:06.673  2718  9743 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 40516) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:26:16.079  2718  9743 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 47916) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:26:25.487  2718  9743 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 44984) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:26:34.894  2718  9743 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 45006) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:26:44.300  2718  9743 I Tandem  : 10.0.2.2: java.net.ConnectException: failed to connect to /10.0.2.2 (port 47820) from /10.0.2.16 (port 40128) after 2500ms: isConnected failed: ECONNREFUSED (Connection refused)
+12-28 02:27:10.292   520  1232 I ActivityManager: Background started FGS: Allowed [callingPackage: com.malzu.tandem; callingUid: 10145; uidState: BFGS; intent: Intent { cmp=com.malzu.tandem/app.tandem.LinkService }; code:ACTIVITY_STARTER; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null]
+12-28 02:27:10.297   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:10.297   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:10.299   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:10.299   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1580012148|null|10145
+12-28 02:27:10.299   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:27:10.299   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:27:10.299   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:10.322   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:10.322   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:10.327   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:10.327   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:10.327   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:10.327   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:10.714   520  2447 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.MainActivity} from uid 2000
+12-28 02:27:12.825  9883  9883 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:27:12.828  9883  9883 I AndroidRuntime: Using default boot image
+12-28 02:27:12.829  9883  9883 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:27:12.915  9883  9883 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:27:13.140   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:13.141   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:13.142   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:14.312  9883  9883 D AndroidRuntime: Shutting down VM
+12-28 02:27:14.357   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:14.358   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:14.363   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:15.332   520   555 W ProcessStats: Tracking association SourceState{7287bde system/1000 BTopFgs #15348} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (17 skipped)
+12-28 02:27:15.423   750   750 D QSTileHost: Creating tile: custom(com.malzu.tandem/app.tandem.LinkTile)
+12-28 02:27:15.652   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:15.653   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:15.660   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:21.541  2718  9842 I Tandem  : link: java.net.SocketException: Socket closed
+12-28 02:27:21.546   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:24.135   520  1232 I ActivityManager: Background started FGS: Allowed [callingPackage: com.malzu.tandem; callingUid: 10145; uidState: BFGS; intent: Intent { cmp=com.malzu.tandem/app.tandem.LinkService }; code:ACTIVITY_STARTER; tempAllowListReason:<null>; targetSdkVersion:34; callerTargetSdkVersion:34; startForegroundCount:0; bindFromPackage:null]
+12-28 02:27:24.141   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:24.141   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:24.142   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:24.174   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1580012148|null|10145
+12-28 02:27:24.174   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:27:24.174   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:27:24.174   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:24.175   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:24.175   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:24.176   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:24.643   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:24.643   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:24.645   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:24.685   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:24.685   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:24.704   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:24.730   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:24.731   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:24.735   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:25.061   750   750 D QSTileHost: Destroying tile: custom(com.malzu.tandem/app.tandem.LinkTile)
+12-28 02:27:25.208   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:25.209   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:25.216   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:26.032   520   582 I ActivityManager: Killing 2718:com.malzu.tandem/u0a145 (adj 50): permissions revoked
+12-28 02:27:26.033   520   582 W ActivityManager: Scheduling restart of crashed service com.malzu.tandem/app.tandem.LinkService in 1000ms for start-requested
+12-28 02:27:26.033   520   582 W ActivityManager: Scheduling restart of crashed service com.malzu.tandem/app.tandem.NotifService in 11000ms for connection
+12-28 02:27:26.033   520   582 W ActivityManager: Scheduling restart of crashed service com.malzu.tandem/app.tandem.TouchService in 21000ms for connection
+12-28 02:27:26.042   520   562 W UsageStatsService: Unexpected activity event reported! (com.malzu.tandem/app.tandem.MainActivity event : 23 instanceId : 200189085)
+12-28 02:27:26.064   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:26.067   520  1232 V ActivityManager: Got obituary of 2718:com.malzu.tandem
+12-28 02:27:26.068   520   699 D ConnectivityService: releasing NetworkRequest [ REQUEST id=64, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.malzu.tandem] ] (release request)
+12-28 02:27:26.069   520  1274 I WindowManager: WIN DEATH: Window{ed0161d u0 com.malzu.tandem/app.tandem.MainActivity}
+12-28 02:27:26.069   520  1274 W InputManager-JNI: Input channel object 'ed0161d com.malzu.tandem/app.tandem.MainActivity (client)' was disposed without first being removed with the input manager!
+12-28 02:27:26.070   520   520 V NotificationListeners: 0 notification listener connection lost: ComponentInfo{com.malzu.tandem/app.tandem.NotifService}
+12-28 02:27:26.070   520  2060 D NotificationListeners: Removing active service ComponentInfo{com.malzu.tandem/app.tandem.NotifService}
+12-28 02:27:26.131   520  1274 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.MainActivity} from uid 2000
+12-28 02:27:26.136   750   808 D StartingSurfaceDrawer: addSplashScreen com.malzu.tandem theme=7f0a0000 task=12 suggestType=3
+12-28 02:27:26.146   520   564 I ActivityManager: Start proc 9997:com.malzu.tandem/u0a145 for pre-top-activity {com.malzu.tandem/app.tandem.MainActivity}
+12-28 02:27:26.161   520   555 W ActivityManager: Stopping service due to app idle: u0a145 -2s26ms com.malzu.tandem/app.tandem.LinkService
+12-28 02:27:26.415  9997  9997 V GraphicsEnvironment: ANGLE Developer option for 'com.malzu.tandem' set to: 'default'
+12-28 02:27:26.580  9997 10022 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.malzu.tandem/app_webview/variations_seed_new"
+12-28 02:27:26.580  9997 10022 I cr_VariationsUtils: Failed reading seed file "/data/user/0/com.malzu.tandem/app_webview/variations_seed"
+12-28 02:27:26.600   520   564 I ActivityManager: Start proc 10026:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.malzu.tandem/org.chromium.content.app.SandboxedProcessService0:0}
+12-28 02:27:26.657   520  3339 D ConnectivityService: requestNetwork for uid/pid:10145/9997 activeRequest: null callbackRequest: 181 [NetworkRequest [ REQUEST id=182, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.malzu.tandem] ]] callback flags: 0 priority: 2147483647
+12-28 02:27:26.661   520   692 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=182, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.malzu.tandem] ]
+12-28 02:27:26.661   520   692 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=182, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.malzu.tandem] ]
+12-28 02:27:26.661   520   692 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=182, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10145 RequestorUid: 10145 RequestorPkg: com.malzu.tandem] ]
+12-28 02:27:26.713   520   520 V NotificationListeners: 0 notification listener service connected: ComponentInfo{com.malzu.tandem/app.tandem.NotifService}
+12-28 02:27:26.910   520   552 I ActivityTaskManager: Displayed com.malzu.tandem/app.tandem.MainActivity: +776ms
+12-28 02:27:26.966   520  3159 W InputManager-JNI: Input channel object '88cf152 Splash Screen com.malzu.tandem (client)' was disposed without first being removed with the input manager!
+12-28 02:27:27.109   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:27.109   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:27.109   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:27.110   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:27.110   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:27.110   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:27.124   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1580012148|null|10145
+12-28 02:27:27.124   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|352589764|null|10145
+12-28 02:27:27.125   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|-1442824011|null|10145
+12-28 02:27:27.125   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:27.155   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:27.156   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:27.157   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:27.157   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:27.157   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:27.157   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:30.080 10161 10161 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:27:30.082 10161 10161 I AndroidRuntime: Using default boot image
+12-28 02:27:30.082 10161 10161 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:27:30.151 10161 10161 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-28 02:27:30.164 10161 10161 D AndroidRuntime: Shutting down VM
+12-28 02:27:31.090   520  3159 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.MainActivity (has extras)} from uid 10145
+12-28 02:27:31.945   520 10133 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~QuaJ7JJg7wnPmG4ZU_ivCQ==/com.malzu.tandem-dEgvnzXBOW2-vqdmT0wX-g==/base.apk pkg=com.malzu.tandem isa=x86_64 dexoptFlags=boot_complete,public,enable_hidden_api_checks targetFilter=extract oatDir=null classLoaderContext=PCL[]{}
+12-28 02:27:31.945   462   536 V installd: DexInv: --- BEGIN '/data/app/~~QuaJ7JJg7wnPmG4ZU_ivCQ==/com.malzu.tandem-dEgvnzXBOW2-vqdmT0wX-g==/base.apk' ---
+12-28 02:27:31.945   462   536 V installd: Running /apex/com.android.art/bin/dex2oat64 in=base.apk out=/data/dalvik-cache/x86_64/data@app@~~QuaJ7JJg7wnPmG4ZU_ivCQ==@com.malzu.tandem-dEgvnzXBOW2-vqdmT0wX-g==@base.apk@classes.dex
+12-28 02:27:31.972 10195 10195 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=8 --zip-location=base.apk --oat-fd=9 --oat-location=/data/dalvik-cache/x86_64/data@app@~~QuaJ7JJg7wnPmG4ZU_ivCQ==@com.malzu.tandem-dEgvnzXBOW2-vqdmT0wX-g==@base.apk@classes.dex --input-vdex-fd=-1 --output-vdex-fd=10 --swap-fd=11 --classpath-dir=/data/app/~~QuaJ7JJg7wnPmG4ZU_ivCQ==/com.malzu.tandem-dEgvnzXBOW2-vqdmT0wX-g== --class-loader-context=PCL[]{} --compact-dex-level=none --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=extract --compilation-reason=post-boot --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:34 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m
+12-28 02:27:31.972 10195 10195 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --input-vdex-fd=-1 --output-vdex-fd=10 --classpath-dir=/data/app/~~QuaJ7JJg7wnPmG4ZU_ivCQ==/com.malzu.tandem-dEgvnzXBOW2-vqdmT0wX-g== --class-loader-context=PCL[]{} --compact-dex-level=none --compiler-filter=extract --compilation-reason=post-boot --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info
+12-28 02:27:32.127   462   536 V installd: DexInv: --- END '/data/app/~~QuaJ7JJg7wnPmG4ZU_ivCQ==/com.malzu.tandem-dEgvnzXBOW2-vqdmT0wX-g==/base.apk' (success) ---
+12-28 02:27:32.438   520 10133 I BackgroundDexOptService: Pinning optimized code {android, com.malzu.tandem}
+12-28 02:27:35.237 10206 10206 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:27:35.240 10206 10206 I AndroidRuntime: Using default boot image
+12-28 02:27:35.240 10206 10206 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:27:35.333 10206 10206 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:27:35.367   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:35.368   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:35.388   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:36.482 10206 10206 D AndroidRuntime: Shutting down VM
+12-28 02:27:36.587   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:36.587   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:36.591   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:37.768 10226 10226 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:27:37.770 10226 10226 I AndroidRuntime: Using default boot image
+12-28 02:27:37.770 10226 10226 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:27:37.838 10226 10226 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:27:37.866   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:37.867   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:37.869   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:39.053 10226 10226 D AndroidRuntime: Shutting down VM
+12-28 02:27:39.082   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:39.082   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:39.083   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:43.286 10298 10298 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:27:43.292 10298 10298 I AndroidRuntime: Using default boot image
+12-28 02:27:43.292 10298 10298 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:27:43.378 10298 10298 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:27:43.430   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:43.431   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:43.435   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:44.416 10298 10298 D AndroidRuntime: Shutting down VM
+12-28 02:27:44.481   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:44.481   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:44.487   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:45.290 10335 10335 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:27:45.292 10335 10335 I AndroidRuntime: Using default boot image
+12-28 02:27:45.292 10335 10335 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:27:45.340 10335 10335 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:27:45.397   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:45.397   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:45.400   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:46.361 10335 10335 D AndroidRuntime: Shutting down VM
+12-28 02:27:46.389   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:46.389   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:46.395   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:47.233 10372 10372 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:27:47.234 10372 10372 I AndroidRuntime: Using default boot image
+12-28 02:27:47.234 10372 10372 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:27:47.284 10372 10372 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:27:47.302   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:47.303   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:47.314   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:48.306 10372 10372 D AndroidRuntime: Shutting down VM
+12-28 02:27:48.328   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:48.329   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:48.335   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:49.243   759   759 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.SMS uid=10145 selectedLocations=0 package=com.malzu.tandem presentedButtons=9 clickedButton=8 sessionId=-5924444486593213842 targetSdk=34
+12-28 02:27:49.247   759   759 V GrantPermissionsViewModel: Permission grant result requestId=-5924444486593213842 callingUid=10145 callingPackage=com.malzu.tandem permission=android.permission.READ_SMS isImplicit=false result=6
+12-28 02:27:49.247   759   759 V GrantPermissionsViewModel: Permission grant result requestId=-5924444486593213842 callingUid=10145 callingPackage=com.malzu.tandem permission=android.permission.SEND_SMS isImplicit=false result=6
+12-28 02:27:49.686   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:49.686   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:49.700   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:51.266 10399 10399 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:27:51.271 10399 10399 I AndroidRuntime: Using default boot image
+12-28 02:27:51.271 10399 10399 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:27:51.415 10399 10399 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:27:51.917   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:51.917   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:51.937   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:53.260 10399 10399 D AndroidRuntime: Shutting down VM
+12-28 02:27:53.371   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:53.371   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:53.384   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:54.745 10434 10434 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:27:54.748 10434 10434 I AndroidRuntime: Using default boot image
+12-28 02:27:54.748 10434 10434 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:27:54.799 10434 10434 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:27:54.848   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:54.848   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:54.851   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:56.041 10434 10434 D AndroidRuntime: Shutting down VM
+12-28 02:27:56.081   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:56.081   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:56.094   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:56.911 10464 10464 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:27:56.913 10464 10464 I AndroidRuntime: Using default boot image
+12-28 02:27:56.913 10464 10464 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:27:56.960 10464 10464 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:27:56.991   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:56.991   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:56.993   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:58.182 10464 10464 D AndroidRuntime: Shutting down VM
+12-28 02:27:58.220   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:58.220   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:27:58.221   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:27:59.036   520  2060 I ActivityTaskManager: START u0 {act=android.settings.APPLICATION_DETAILS_SETTINGS dat=package:com.malzu.tandem cmp=com.android.settings/.applications.InstalledAppDetails} from uid 10145
+12-28 02:28:00.582   759  1921 I Role    : com.malzu.tandem not qualified for android.app.role.HOME due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.intent.action.MAIN', mCategories='[android.intent.category.HOME]', mDataScheme='null', mDataType='null'}, mPermission='null'}
+12-28 02:28:00.582   759  1921 I Role    : com.malzu.tandem not qualified for android.app.role.DIALER due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.intent.action.DIAL', mCategories='[]', mDataScheme='null', mDataType='null'}, mPermission='null'}
+12-28 02:28:00.583   759  1921 I Role    : com.malzu.tandem not qualified for android.app.role.SMS due to missing RequiredComponent{mIntentFilterData=IntentFilterData{mAction='android.provider.Telephony.SMS_DELIVER', mCategories='[]', mDataScheme='null', mDataType='null'}, mPermission='android.permission.BROADCAST_SMS'}
+12-28 02:28:00.772   520   549 W ProcessStats: Tracking association SourceState{2c559db system/1000 BTopFgs #15925} whose proc state 2 is better than process ProcessState{235b8b7 com.malzu.tandem/10145 pkg=com.malzu.tandem} proc state 3 (49 skipped)
+12-28 02:28:01.635   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:28:01.635   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:28:01.640   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:28:03.873 10652 10652 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:28:03.877 10652 10652 I AndroidRuntime: Using default boot image
+12-28 02:28:03.877 10652 10652 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:28:03.951 10652 10652 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:28:03.988   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:28:03.989   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:28:03.991   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:28:05.176 10652 10652 D AndroidRuntime: Shutting down VM
+12-28 02:28:05.200   750   750 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.malzu.tandem|1|null|10145
+12-28 02:28:05.200   750   750 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.malzu.tandem|1|null|10145
+12-28 02:28:05.202   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:28:06.008   520   823 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.malzu.tandem/app.tandem.MainActivity} from uid 2000
+12-28 02:28:09.380  9997 10017 I Tandem  : link: java.net.SocketException: Socket closed
+12-28 02:28:09.391   750   872 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.malzu.tandem
+12-28 02:28:12.778 10697 10697 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-28 02:28:12.780 10697 10697 I AndroidRuntime: Using default boot image
+12-28 02:28:12.780 10697 10697 I AndroidRuntime: Leaving lock profiling enabled
+12-28 02:28:12.827 10697 10697 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-28 02:28:13.841 10697 10697 D AndroidRuntime: Shutting down VM

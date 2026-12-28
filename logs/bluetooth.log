@@ -1,0 +1,22 @@
+=== RUN   TestRecords
+--- PASS: TestRecords (0.00s)
+=== RUN   TestLayouts
+--- PASS: TestLayouts (0.00s)
+=== RUN   TestStringsAndBytes
+--- PASS: TestStringsAndBytes (0.00s)
+=== RUN   TestClasses
+--- PASS: TestClasses (0.08s)
+=== RUN   TestCallback
+--- PASS: TestCallback (0.20s)
+=== RUN   TestWithoutRadio
+    calls_windows_amd64_test.go:121: paired over LE: [], <nil>
+    calls_windows_amd64_test.go:126: phones: [], Bluetooth is off
+    calls_windows_amd64_test.go:139: serve: Bluetooth is off (10050)
+    calls_windows_amd64_test.go:145: offer: Bluetooth is off, ask: <nil>
+--- PASS: TestWithoutRadio (0.59s)
+PASS
+ok  	github.com/Malzu22/tandem/bluetooth	0.899s
+=== RUN   TestSeal
+--- PASS: TestSeal (0.00s)
+PASS
+ok  	github.com/Malzu22/tandem/desktop	0.034s
