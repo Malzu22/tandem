@@ -13,7 +13,7 @@ android {
         // reach a computer on the local network.
         targetSdk = 34
         versionCode = (System.getenv("TANDEM_BUILD") ?: "1").toInt()
-        versionName = "1.2.0"
+        versionName = "1.3.0"
     }
     // Not signed here: the signing key is private and isn't in this repository.
     buildTypes { release { isMinifyEnabled = false; signingConfig = null } }

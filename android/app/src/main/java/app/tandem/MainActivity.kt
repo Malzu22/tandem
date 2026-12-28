@@ -55,7 +55,6 @@ class MainActivity : Activity() {
             override fun onPageFinished(v: WebView, u: String) { ready = true; web.evaluateJavascript(edges, null); draw() }
         }
         web.loadUrl("https://tandem.invalid/index.html")
-        if (Link.paired) LinkService.start(this)
         if (b == null) incoming(intent)
     }
 
@@ -65,7 +64,9 @@ class MainActivity : Activity() {
         super.onResume()
         visible = true
         Link.watchers += redraw
-        Link.nudge()
+        // Looking is shown on this screen, so it needs no notification.
+        Link.start()
+        if (Link.connected && LinkService.live == null) LinkService.start(this)
         LinkService.watch(this)
         Hub.info()
         if (Link.paired && NotifService.allowed()) NotifService.sendAll()
@@ -111,6 +112,7 @@ class MainActivity : Activity() {
         if (!ready) return@runOnUiThread
         val pm = getSystemService(PowerManager::class.java)
         val s = json("sdk" to Build.VERSION.SDK_INT, "status" to Link.status, "paired" to Link.paired, "pc" to Link.pc, "busy" to busy, "trouble" to trouble, "version" to Link.version(),
+            "tile" to (Build.VERSION.SDK_INT < 33 || Prefs["tile"].isNotEmpty()),
             "caps" to Hub.caps().put("battery", pm.isIgnoringBatteryOptimizations(packageName)).put("notify", Build.VERSION.SDK_INT < 33 || Hub.has(POST_NOTIFICATIONS)))
         web.evaluateJavascript("draw(${JSONObject.quote(s.toString())})", null)
         if (point.isNotEmpty() && visible) { val k = JSONObject.quote(point); point = ""; web.postDelayed({ web.evaluateJavascript("point($k)", null) }, 400) }
@@ -141,6 +143,16 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Android asks whether the switch may go into the pull-down panel. */
+    private fun addTile() {
+        if (Build.VERSION.SDK_INT < 33) return
+        getSystemService(android.app.StatusBarManager::class.java).requestAddTileService(ComponentName(this, LinkTile::class.java), "Tandem",
+            android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_notify), mainExecutor) { r ->
+            if (r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED || r == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) Prefs["tile"] = "1"
+            draw()
+        }
+    }
+
     private fun ask(code: Int, vararg p: String) = requestPermissions(p, code)
 
     override fun onRequestPermissionsResult(code: Int, p: Array<String>, r: IntArray) {
@@ -167,7 +179,9 @@ class MainActivity : Activity() {
                 "clip" -> Clip.send(this@MainActivity)
                 "files" -> @Suppress("DEPRECATION") startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 7)
                 "forget" -> Link.forget()
-                "retry" -> { LinkService.start(this@MainActivity); Link.nudge() }
+                "retry" -> Link.turn(true)
+                "link" -> Link.turn(arg == "on")
+                "tile" -> addTile()
             }
         }
     }

@@ -21,7 +21,7 @@ import (
 )
 
 // Version is a variable so that tests can pretend to be an older one.
-var Version = "1.2.0"
+var Version = "1.3.0"
 
 const defaultPort = 47820
 

@@ -23,6 +23,8 @@ Your phone on your laptop, on a home screen made of glass: calls, texts, music, 
 - If Samsung blocks the install: Settings, Security and privacy, **Auto Blocker**, off. You can turn it on again afterwards.
 - If Texts, Notifications or Screen control won't turn on: Android holds them back for apps that aren't from a store. Tap the switch once, then the app shows the steps: open the app info, tap the three dots, choose **Allow restricted settings**, and allow it.
 
+**Turning it off.** The app has a switch called **Connection**. While it's off, nothing of Tandem runs on the phone and there's no notification. **Turn off** on the notification does the same. On Android 13 or newer the app can also add the switch to the phone's pull-down panel. With the switch on, the phone looks for the computer for a minute after losing it, then stops and takes its notification away. It checks again for a few seconds when you unlock the phone or join a Wi‑Fi (this needs Notifications to be on), and when you open the app.
+
 **iPhone.** Tap Connect this iPhone. To keep it, tap Share in Safari and Add to Home Screen. This part is for photos, files and copying.
 
 **The iPhone's texts, notifications, calls and music** come over Bluetooth, the way a car gets them, with nothing installed on the iPhone. On Tandem's home screen click **Get its texts and notifications**:

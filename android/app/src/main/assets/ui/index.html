@@ -16,7 +16,7 @@ main { padding: calc(var(--t) + 14px) 16px calc(var(--b) + 26px); max-width: 560
 .link { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px; }
 .orb { width: 82px; height: 82px; border-radius: 41px; display: grid; place-items: center; font-size: 38px; color: #fff; background: linear-gradient(170deg, rgba(255,255,255,.5), rgba(255,255,255,.14)); -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); box-shadow: inset 0 1.4px .8px rgba(255,255,255,.95), inset 0 -1px .8px rgba(255,255,255,.4), 0 16px 30px -14px rgba(20,0,60,.6); }
 .wire { display: flex; gap: 8px; } .wire i { width: 8px; height: 8px; border-radius: 4px; background: #fff; opacity: .4; animation: go 1.5s infinite; } .wire i:nth-child(2) { animation-delay: .18s; } .wire i:nth-child(3) { animation-delay: .36s; } .wire i:nth-child(4) { animation-delay: .54s; }
-@keyframes go { 30% { opacity: 1; transform: scale(1.35); } 60% { opacity: .4; transform: none; } } .on .wire i { animation-duration: 2.6s; background: #7dffb4; } .none .wire { display: none; } .none .orb + .wire + .orb { display: none; }
+@keyframes go { 30% { opacity: 1; transform: scale(1.35); } 60% { opacity: .4; transform: none; } } .on .wire i { animation-duration: 2.6s; background: #7dffb4; } .rest .wire i { animation: none; opacity: .3; } .gone .orb:first-child, .off .orb:last-child { opacity: .5; } .none .wire { display: none; } .none .orb + .wire + .orb { display: none; }
 h1 { font-size: 34px; line-height: 1.08; font-weight: 740; letter-spacing: -.045em; text-wrap: balance; } .hero p { font-size: 17px; font-weight: 520; opacity: .95; margin-top: 6px; min-height: 24px; }
 h2 { font-size: 20px; letter-spacing: -.03em; line-height: 1.2; padding: 16px 18px 2px; } .say { color: var(--ink2); padding: 0 18px 6px; font-size: 15px; }
 .big { width: 100%; min-height: 60px; border-radius: 30px; font-weight: 640; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; color: #fff; background: linear-gradient(180deg, #6db0ff, #1a62f4); box-shadow: inset 0 1.3px .6px rgba(255,255,255,.8), 0 16px 30px -14px rgba(20,70,255,.8); transition: transform .35s var(--spring); } .big:active, .act:active { transform: scale(.95); } .big svg { font-size: 24px; }
@@ -40,9 +40,11 @@ ol { list-style: none; padding: 16px 20px 8px; margin: 0; counter-reset: s; } li
   <button class="big" data-act="scan"><svg class="i"><use href="icons.svg#qr"/></svg><span id="scan">Scan the code</span></button></section>
 <section id="home" hidden style="display:grid;gap:14px">
   <button class="big" id="retry" data-act="retry" hidden>Try again now</button>
+  <div class="g list" style="padding:0"><button class="row" id="link" data-act="link" role="switch" aria-label="Connection" style="min-height:78px"><span class="ic" style="--a:#6bc1ff;--c:#1467f2"><svg class="i"><use href="icons.svg#power"/></svg></span><span><h3>Connection</h3><p id="say"></p></span><span class="sw"></span></button>
+  <button class="row" id="tile" data-act="tile"><span class="ic" style="--a:#a7b4cb;--c:#48546e"><svg class="i"><use href="icons.svg#shade"/></svg></span><span><h3>Add it to the pull-down panel</h3><p>Switch it without opening the app</p></span><svg class="i" style="font-size:22px;opacity:.55"><use href="icons.svg#plus"/></svg></button></div>
   <div class="two"><button class="g act" data-act="files"><span class="ic" style="--a:#ffd976;--c:#ff7426"><svg class="i"><use href="icons.svg#photos"/></svg></span>Send photos and files</button><button class="g act" data-act="clip"><span class="ic" style="--a:#cfa7ff;--c:#7433ee"><svg class="i"><use href="icons.svg#clipboard"/></svg></span>Send what I copied</button></div>
   <div id="lists" style="display:grid;gap:14px"></div>
-  <div class="g foot"><p>Copied something here that you want on your computer? Tap Copy to laptop on Tandem’s notification.</p><button id="forget">Disconnect this phone</button><p id="ver" style="padding-top:8px"></p></div>
+  <div class="g foot"><p>Copied something here that you want on your computer? Tap Copy to laptop on Tandem’s notification.</p><button id="forget">Forget this computer</button><p id="ver" style="padding-top:8px"></p></div>
 </section>
 </main>
 <script>
@@ -85,10 +87,14 @@ function draw(raw) {
   const s = JSON.parse(raw), on = s.status === 'on';
   $('bad').hidden = !s.trouble; $('bad').textContent = s.trouble;
   $('first').hidden = s.paired; $('home').hidden = !s.paired;
-  $('hero').className = 'hero' + (s.busy ? '' : !s.paired ? ' none' : on ? ' on' : '');
-  $('title').textContent = s.busy ? 'Connecting' : !s.paired ? 'Connect your computer' : on ? s.pc : 'Looking for your computer';
-  $('sub').textContent = s.paired ? on ? 'Connected' : 'Open Tandem on ' + s.pc + ', on the same Wi‑Fi' : 'Your laptop and this phone, together';
-  $('scan').textContent = s.busy ? 'Connecting' : 'Scan the code'; $('retry').hidden = on; $('ver').textContent = 'Tandem ' + s.version;
+  const off = s.status === 'off', idle = s.status === 'idle', name = s.pc || 'your computer';
+  $('hero').className = 'hero' + (s.busy ? '' : !s.paired ? ' none' : on ? ' on' : off ? ' rest off' : idle ? ' rest gone' : '');
+  $('title').textContent = s.busy ? 'Connecting' : !s.paired ? 'Connect your computer' : on ? s.pc : off ? 'Turned off' : idle ? 'Not connected' : 'Looking for your computer';
+  $('sub').textContent = s.paired ? on ? 'Connected' : off ? 'Turn on Connection to use it with ' + name : 'Open Tandem on ' + name + ', on the same Wi‑Fi' : 'Your laptop and this phone, together';
+  $('scan').textContent = s.busy ? 'Connecting' : 'Scan the code'; $('retry').hidden = !idle; $('tile').hidden = !!s.tile;
+  $('link').classList.toggle('on', !off); $('link').setAttribute('aria-checked', !off); $('link').dataset.arg = off ? 'on' : 'off';
+  $('say').textContent = off ? 'Off until you turn it on' : on ? 'Turn it off whenever you like' : idle ? s.caps.notifs ? 'Checks again when you unlock' : 'Stopped looking' : 'Stops looking after a minute';
+  $('ver').textContent = 'Tandem ' + s.version;
   $('lists').replaceChildren(...groups.map(([title, rows]) => {
     const g = document.createElement('div'); g.className = 'g list';
     const h = document.createElement('h2'); h.textContent = title; h.style.paddingBottom = '6px'; g.append(h);
@@ -111,6 +117,6 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'on' && b.dataset.arg !== 'info') { tried.add(b.dataset.arg); lastTried = b.dataset.arg; stuck = ''; back = false; }
   phone.act(b.dataset.act, b.dataset.arg || '');
 });
-$('forget').onclick = e => { const b = e.target; if (b.dataset.sure) return phone.act('forget', ''); b.dataset.sure = 1; b.textContent = 'Tap again to disconnect'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Disconnect this phone'; }, 4000); };
+$('forget').onclick = e => { const b = e.target; if (b.dataset.sure) return phone.act('forget', ''); b.dataset.sure = 1; b.textContent = 'Tap again to forget it'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Forget this computer'; }, 4000); };
 </script>
 </body></html>

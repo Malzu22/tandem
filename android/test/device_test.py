@@ -305,6 +305,26 @@ pc.kill(); pc.wait(); time.sleep(4); start_pc(); check('reconnects after the com
 sh('svc wifi disable'); sh('svc data disable'); time.sleep(3); sh('svc wifi enable'); sh('svc data enable')
 time.sleep(6); check('reconnects after the network drops', until(lambda: dev()['online'] and ask('apps'), 90), getattr(until, 'why', ''))
 
+# the switch, and what happens when the computer is gone
+shown = lambda: bool(re.search(r'NotificationRecord\([^\n]*pkg=' + re.escape(PKG) + r'[^\n]*id=1 ', sh('dumpsys notification --noredact')))
+running = lambda: 'LinkService' in sh(f'dumpsys activity services {PKG}')
+screen = lambda: (sh('input keyevent KEYCODE_SLEEP'), time.sleep(3), sh('input keyevent KEYCODE_WAKEUP'), sh('wm dismiss-keyguard'))
+app = lambda: sh(f'am start -n {PKG}/app.tandem.MainActivity')
+home = lambda: sh('input keyevent HOME')
+app(); time.sleep(3); shot('3-switch'); check('connected, with its notification', until(lambda: dev()['online'] and shown() and running(), 20), (shown(), running()))
+check('the switch is there', tap('Connection', secs=20)); check('turning it off disconnects', until(lambda: not dev()['online'], 10)); check('and takes the notification away', until(lambda: not shown() and not running(), 10), (shown(), running()))
+time.sleep(1); shot('3-off'); check('the app says so', 'Turned off' in [t for t, _, _ in nodes()], [t for t, _, _ in nodes()][:8])
+home(); screen(); time.sleep(4); app(); time.sleep(20); check('it stays off', not dev()['online'] and not shown() and not running(), (dev()['online'], shown(), running()))
+tap('Connection', secs=20); check('turning it on connects', until(lambda: dev()['online'], 20)); check('and the notification is back', until(shown, 10)); home(); time.sleep(1)
+pc.kill(); pc.wait(); check('looks for a computer that is gone', until(lambda: 'Looking for' in sh('dumpsys notification --noredact'), 8)); t0 = time.time(); shot('3-looking')
+gone = until(lambda: not shown() and not running(), 90); check('and stops after a minute', gone and 40 < time.time() - t0 < 80, (round(time.time() - t0), shown(), running()))
+time.sleep(25); screen(); time.sleep(2); check('without showing it when the screen comes on', not shown() and not running(), (shown(), running())); time.sleep(25)
+app(); time.sleep(3); home(); time.sleep(1); check('nor when the app was just open', not shown() and not running(), (shown(), running())); time.sleep(62); app(); time.sleep(3); shot('3-idle'); print('info ', [t for t, _, _ in nodes()][:8]); home(); time.sleep(65)
+start_pc(); time.sleep(3); check('the computer sees it as away', not dev()['online']); screen(); check('connects when the phone is unlocked', until(lambda: dev()['online'], 25)); print('info  with the notification:', shown(), running())
+check('and works', until(lambda: ask('apps'), 15)); app(); check('opening the app brings the notification back', until(lambda: shown() and running(), 10), (shown(), running())); home()
+T = f'{PKG}/app.tandem.LinkTile'; sh(f'cmd statusbar add-tile {T}'); time.sleep(3); sh('cmd statusbar expand-settings'); time.sleep(3); shot('3-tile'); sh(f'cmd statusbar click-tile {T}')
+check('the switch in the panel turns it off', until(lambda: not dev()['online'] and not shown(), 15), (dev()['online'], shown())); time.sleep(2); shot('3-tile-off'); sh(f'cmd statusbar click-tile {T}'); check('and on', until(lambda: dev()['online'] and shown(), 30), (dev()['online'], shown())); sh('cmd statusbar collapse'); sh('cmd statusbar remove-tile ' + T); time.sleep(1)
+
 # texts that Android holds back
 sh(f'appops set {PKG} ACCESS_RESTRICTED_SETTINGS deny'); print('info  held back:', sh(f'appops get {PKG} ACCESS_RESTRICTED_SETTINGS').strip()[:200])
 for x in ('READ_SMS', 'SEND_SMS'): sh(f'pm revoke {PKG} android.permission.{x}')

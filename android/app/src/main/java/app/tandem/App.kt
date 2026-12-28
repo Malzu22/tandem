@@ -19,7 +19,7 @@ class App : Application() {
         nm.createNotificationChannel(NotificationChannel("link", "Connection to your computer", NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel("ask", "Requests from your computer", NotificationManager.IMPORTANCE_HIGH))
         nm.createNotificationChannel(NotificationChannel("files", "Received files", NotificationManager.IMPORTANCE_DEFAULT))
-        if (Link.paired) LinkService.start(this)
+        Watch.start()
     }
 
     companion object {

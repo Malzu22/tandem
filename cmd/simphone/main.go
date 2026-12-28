@@ -205,7 +205,7 @@ func ago(d time.Duration) int64 { return now.Add(-d).UnixMilli() }
 
 func (s *sim) hello() {
 	s.info = map[string]any{
-		"v": 3, "app": "1.2.0", "model": "Galaxy S24 Ultra", "android": 16, "battery": 82, "charging": true, "chargeMins": 34, "volume": 9, "maxVolume": 15,
+		"v": 4, "app": "1.3.0", "model": "Galaxy S24 Ultra", "android": 16, "battery": 82, "charging": true, "chargeMins": 34, "volume": 9, "maxVolume": 15,
 		"volumes": map[string][]int{"media": {9, 15}, "ring": {11, 15}, "alarm": {12, 15}, "call": {5, 8}, "notif": {8, 15}},
 		"ringer":  "normal", "dnd": false, "torch": false, "bright": 0.62, "autoBright": false, "rotate": true, "timeout": 60000, "bt": true, "airplane": false,
 		"storage": []int64{143_000_000_000, 256_000_000_000}, "ram": []int64{4_600_000_000, 12_000_000_000}, "temp": 31.4,

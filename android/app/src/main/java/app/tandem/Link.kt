@@ -6,6 +6,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
 import android.util.Log
@@ -65,11 +66,19 @@ class Wire(val socket: SSLSocket) {
     companion object { val EMPTY = ByteArray(0) }
 }
 
-/** Keeps the phone connected to the paired computer. */
+/**
+ * Keeps the phone connected to the paired computer, while the switch in the app is on.
+ * When the computer is gone it looks for a minute, and then stops. After that it only checks for a few
+ * seconds when the screen comes on or the phone joins a Wi-Fi, without showing anything.
+ */
 object Link {
     private const val TAG = "Tandem"
-    @Volatile var status = "off" // off, looking, on
-        private set
+    private const val LOOK = 60_000L
+    private const val CHECK = 12_000L
+    @Volatile private var state = "rest" // rest, looking, on
+    @Volatile private var until = 0L // looks, and shows it, until then
+    @Volatile private var quietly = 0L // checks, without showing it, until then
+    @Volatile private var calm = 0L // no new check before then
     @Volatile private var wire: Wire? = null
     @Volatile private var turn = 0 // goes up each time the loop starts or stops
     @Volatile private var running = false
@@ -80,16 +89,34 @@ object Link {
     val watchers = java.util.concurrent.CopyOnWriteArrayList<() -> Unit>()
 
     val paired get() = Prefs["key"].isNotEmpty()
+    /** The switch. While it's off, nothing of this runs. */
+    val wanted get() = paired && Prefs["off"].isEmpty()
     val pc get() = Prefs["pc"]
-    val connected get() = status == "on"
+    val connected get() = state == "on"
+    /** on, looking, idle (the switch is on, but the computer isn't there), or off. */
+    val status get() = if (state != "rest") state else if (wanted) "idle" else "off"
+    /** Whether there's a reason for the notification. */
+    val busy get() = state != "rest"
 
     val deviceId: String
         get() = Prefs["id"].ifEmpty { UUID.randomUUID().toString().also { Prefs["id"] = it } }
 
-    private fun setStatus(s: String) {
-        if (status == s) return
-        status = s
+    private fun now() = SystemClock.elapsedRealtime()
+
+    @Synchronized private fun become(s: String) {
+        if (state == s) return
+        state = s
         watchers.forEach { it() }
+    }
+
+    private val expire = Runnable { synchronized(this) { if (state == "looking" && now() >= until) become("rest") } }
+
+    /** Looks for the computer for a minute, and says so. */
+    @Synchronized private fun look() {
+        until = now() + LOOK
+        App.main.removeCallbacks(expire)
+        App.main.postDelayed(expire, LOOK + 50)
+        become("looking")
     }
 
     fun changed() = watchers.forEach { it() }
@@ -184,6 +211,7 @@ object Link {
             val r = w.json()
             if (r.optString("t") != "ok") return if (r.optString("why") == "code") "That code has expired. Show a new one on the computer and scan it." else "The computer didn’t accept this phone."
             Prefs["key"] = r.getString("key")
+            Prefs["off"] = ""
             Prefs["pc"] = r.getString("pc")
             Prefs["pcid"] = r.getString("pcid")
             Prefs["fp"] = fp
@@ -195,7 +223,7 @@ object Link {
             return "The connection was lost. Try again."
         } finally {
             w.close()
-            if (paired) { stopLoop(); LinkService.start(App.app); start() }
+            if (wanted) { stopLoop(); Watch.start(); start(); LinkService.start(App.app) }
         }
     }
 
@@ -204,10 +232,9 @@ object Link {
     fun forget(tell: Boolean = true) {
         if (tell && connected) send("forget")
         App.main.postDelayed({
-            for (k in listOf("key", "pc", "pcid", "fp", "host", "hosts", "port")) Prefs[k] = ""
+            for (k in listOf("key", "pc", "pcid", "fp", "host", "hosts", "port", "off")) Prefs[k] = ""
             stopLoop()
-            LinkService.stop(App.app)
-            setStatus("off")
+            Watch.stop()
             changed()
         }, if (tell) 400 else 0)
     }
@@ -216,44 +243,73 @@ object Link {
 
     // ---- staying connected ----
 
-    @Synchronized fun start() {
-        if (running || !paired) return
+    /** The switch in the app, in the notification and in the phone's pull-down panel. */
+    fun turn(on: Boolean) {
+        if (!paired) return
+        Prefs["off"] = if (on) "" else "1"
+        if (on) { Watch.start(); start(); LinkService.start(App.app) } else { stopLoop(); Watch.stop() }
+        changed()
+    }
+
+    /** Looks for the computer now. Quietly: only for a few seconds, and without showing it. */
+    @Synchronized fun start(quiet: Boolean = false) {
+        if (!wanted || connected) return
+        if (!quiet) look()
+        else if (running || now() >= calm) { quietly = now() + CHECK; calm = now() + 2 * CHECK }
+        else return
+        if (running) { wake.offer(1); return }
         running = true
+        wake.clear()
         val t = ++turn
         thread = Thread({ loop(t) }, "link").also { it.start() }
     }
 
+    /** The phone joined a network, so the computer may be near. */
+    fun joined() { calm = 0; start(quiet = true) }
+
     @Synchronized fun stopLoop() {
         running = false
         turn++
-        wire?.close()
+        until = 0
+        quietly = 0
+        calm = 0
+        // Closing says goodbye to the computer, and Android doesn't allow that on the main thread.
+        wire?.let { w -> Thread { w.close() }.start() }
+        wire = null
         thread?.interrupt()
         thread = null
+        become("rest")
     }
 
-    /** Try again now: the network came back or the person opened the app. */
-    fun nudge() { if (!connected) wake.offer(1) }
+    /** Whether to stop looking. */
+    @Synchronized private fun enough(t: Int): Boolean {
+        if (turn != t) return true
+        if (now() >= until) become("rest")
+        if (now() < until || now() < quietly || MainActivity.visible) return false // still shown as not connected
+        running = false
+        return true
+    }
 
     private fun loop(t: Int) {
         var wait = 1
-        while (turn == t && paired) {
-            setStatus("looking")
+        while (turn == t && wanted) {
             var up = false
             for (h in Prefs["hosts"].split(",").filter { it.isNotEmpty() }) {
                 if (session(t, h, Prefs["port"].toIntOrNull() ?: 47820)) { up = true; break }
-                if (turn != t || !paired) break
+                if (turn != t || !wanted) break
             }
-            if (turn != t || !paired) break
+            if (turn != t || !wanted) break
             if (!up) discover()?.let { (h, p) ->
                 Prefs["port"] = p.toString()
                 Prefs["hosts"] = (listOf(h) + Prefs["hosts"].split(",")).distinct().take(6).joinToString(",")
                 up = session(t, h, p)
             }
             if (turn != t) break
-            wait = if (up) 1 else minOf(wait * 2, 60)
+            wait = if (up) 1 else minOf(wait * 2, 8)
             try { if (wake.poll(wait.toLong(), TimeUnit.SECONDS) != null) wait = 1 } catch (e: InterruptedException) { }
+            if (enough(t)) return
         }
-        if (turn == t) { running = false; setStatus("off") }
+        synchronized(this) { if (turn == t) { running = false; become("rest") } }
     }
 
     /** Runs one connection until it ends. Returns whether it was ever up. */
@@ -267,13 +323,18 @@ object Link {
                 if (r.optString("why") == "unpaired") { w.close(); forget(tell = false) }
                 return false
             }
-            up = true
             Prefs["host"] = host
             Prefs["pc"] = r.optString("pc", pc)
             Prefs["hosts"] = (listOf(host) + strings(r.optJSONArray("hosts"))).distinct().joinToString(",")
             w.socket.soTimeout = 65000
-            wire = w
-            setStatus("on")
+            synchronized(this) {
+                if (turn != t) return false // turned off in the meantime
+                up = true
+                wire = w
+                become("on")
+            }
+            // Android may refuse this while the app isn't on the screen. The connection works without it, too.
+            LinkService.start(App.app)
             Hub.greet()
             while (turn == t) {
                 val (kind, b) = w.read()
@@ -282,9 +343,11 @@ object Link {
         } catch (e: Exception) {
             Log.i(TAG, "link: $e")
         } finally {
-            if (wire === w) wire = null
             w.close()
-            if (up && turn == t) setStatus("looking")
+            synchronized(this) {
+                if (wire === w) wire = null
+                if (up && turn == t) look()
+            }
             if (up) Hub.lost()
         }
         return up

@@ -204,7 +204,7 @@ function appPic(n) {
   const t = TILES[n.pkg], c = faces[[...n.pkg].reduce((a, x) => (a * 31 + x.codePointAt(0)) >>> 0, 0) % faces.length];
   return h('span.app.tile', { style: t ? `--a:${t[1]};--b:${t[2]}` : `--a:${c}bb;--b:${c}` }, t ? icon(t[0]) : ([...(n.app || '?')][0] || '?').toUpperCase());
 }
-const oldApp = d => d?.kind === 'android' && d.online && !!d.info && !(d.info.v >= 3);
+const oldApp = d => d?.kind === 'android' && d.online && !!d.info && !(d.info.v >= 4);
 const badges = k => !dev ? 0 : k === 'alerts' ? real(dev.notifs).length : k === 'messages' ? real(dev.notifs).filter(n => n.kind === 'msg').length : 0;
 const usable = k => dev && (iphone() ? IPHONE.includes(k) || !!dev.radio && (k === 'messages' || ['alerts', 'music'].includes(k) && dev.radio.notes === 'ready') : dev.online || ['settings', 'files', 'clipboard'].includes(k));
 
@@ -333,7 +333,7 @@ VIEWS.home = () => {
           S.devices.filter(d => d.id !== dev.id).map(d => btn('Switch to ' + d.name, 'screen', () => { chosen = d.id; store('device', d.id); update(); go('home'); }, 'small', { style: 'margin-top:12px' }))));
         for (const x of real(dev.notifs).slice(0, 5)) w.push(noteCard(x, glass));
       } else if (!dev.online) {
-        w.push(glass('wide', 'div', {}, h('h3', { style: 'font-size:19px;margin-bottom:6px' }, dev.name + ' isn’t connected'), h('p', 'Put it on the same Wi‑Fi as this computer. It connects by itself, usually within a few seconds. If it doesn’t, open Tandem on the phone.')));
+        w.push(glass('wide', 'div', {}, h('h3', { style: 'font-size:19px;margin-bottom:6px' }, dev.name + ' isn’t connected'), h('p', 'Unlock it, on the same Wi‑Fi as this computer. If it doesn’t connect within a few seconds, open Tandem on the phone and check that Connection is on.')));
       } else {
         const len = 201;
         const g = h('div.gauge' + (i.battery <= 20 && !i.charging ? '.low' : ''), svg('g', 74, () => [['circle', { cx: 37, cy: 37, r: 32 }], ['circle', { cx: 37, cy: 37, r: 32, 'stroke-dasharray': len, 'stroke-dashoffset': len * (1 - i.battery / 100) }]]), icon(i.charging ? 'bolt' : 'screen'));
@@ -344,7 +344,7 @@ VIEWS.home = () => {
         const nav = dev.notifs.find(n => n.kind === 'navigation');
         if (nav) w.push(glass('wide', 'button', { onclick: () => startScreen({ pkg: nav.pkg }), 'data-tint': '.02,.5,.36,.72' }, h('div.navcard', { style: 'padding:0' }, h('span.arrow', icon('maps')), h('div', { style: 'min-width:0' }, h('h3', nav.title), h('p.cut', nav.text)))));
         if (dev.media) w.push(nowPlaying());
-        if (oldApp(dev)) w.push(glass('wide', 'button', { onclick: () => go('update') }, h('h3', 'Update Tandem on your phone'), h('p', i.v ? 'The new one shows your chats here, and helps when Android blocks Texts. Click to see how.' : 'The new version adds the flashlight, camera, sound, calendar and more. Click to see how.')));
+        if (oldApp(dev)) w.push(glass('wide', 'button', { onclick: () => go('update') }, h('h3', 'Update Tandem on your phone'), h('p', i.v ? 'The new one has an off switch, and it stops searching when this computer is off. Click to see how.' : 'The new version adds the flashlight, camera, sound, calendar and more. Click to see how.')));
         if (i.v) w.push(h('div.w.glass.wide.quick', { 'data-g': 'panel' }, flip('torch'), flip('dnd'), flip('silent'), h('button.kn', { title: 'Screenshot', 'aria-label': 'Screenshot', onclick: screenshot }, icon('shot')), h('button.kn', { title: 'Lock the phone', 'aria-label': 'Lock the phone', onclick: () => attempt(ask('ctl.set', { k: 'lock', v: true }), 'Your phone is locked') }, icon('lock'))));
         for (const x of real(dev.notifs).slice(0, 4)) w.push(noteCard(x, glass));
       }

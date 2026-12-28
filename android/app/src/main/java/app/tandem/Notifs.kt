@@ -30,7 +30,7 @@ class NotifService : NotificationListenerService() {
         }
         sendAll()
         Hub.info()
-        if (Link.paired) LinkService.start(this)
+        Link.start(quiet = true)
     }
 
     override fun onListenerDisconnected() {
