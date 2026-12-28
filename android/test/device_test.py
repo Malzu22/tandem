@@ -309,7 +309,12 @@ time.sleep(6); check('reconnects after the network drops', until(lambda: dev()['
 shown = lambda: bool(re.search(r'NotificationRecord\([^\n]*pkg=' + re.escape(PKG) + r'[^\n]*id=1 ', sh('dumpsys notification --noredact')))
 running = lambda: 'LinkService' in sh(f'dumpsys activity services {PKG}')
 screen = lambda: (sh('input keyevent KEYCODE_SLEEP'), time.sleep(3), sh('input keyevent KEYCODE_WAKEUP'), sh('wm dismiss-keyguard'))
-app = lambda: (sh(f'am start -n {PKG}/app.tandem.MainActivity'), time.sleep(2), [sh('input swipe 540 700 540 2000 120') for _ in range(4)], time.sleep(1))
+def app():
+    sh(f'am start -n {PKG}/app.tandem.MainActivity'); time.sleep(2)
+    w, h = map(int, re.findall(r'(\d+)x(\d+)', sh('wm size'))[-1])
+    for _ in range(8): # back to the top, along the edge where there's nothing to press
+        if [1 for t, _, y in nodes() if t == 'Connection' and y > h * .2]: break
+        sh(f'input swipe {w - 14} {int(h * .3)} {w - 14} {int(h * .8)} 350'); time.sleep(.6)
 home = lambda: sh('input keyevent HOME')
 app(); time.sleep(3); shot('3-switch'); check('connected, with its notification', until(lambda: dev()['online'] and shown() and running(), 20), (shown(), running()))
 check('the switch is there', tap('Connection', secs=20)); check('turning it off disconnects', until(lambda: not dev()['online'], 10)); check('and takes the notification away', until(lambda: not shown() and not running(), 10), (shown(), running()))
